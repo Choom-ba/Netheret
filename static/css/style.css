@@ -112,3 +112,9 @@ nav a[aria-current="page"] {
     font-size: 13px;
     margin: 0;
 }
+
+.button-secondary {
+    background: var(--white);
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
