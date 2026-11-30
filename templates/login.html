@@ -6,11 +6,17 @@
     {% if error %}
     <p role="alert" class="error" >{{error}}</p>
     {% endif %}
-    <form method="post" action="{{url_for('login') }}">
+    <form method="post" action="{{url_for('login') }}" novalidate>
         <label for="email">Email address</label>
-        <input type="email" id="email" name="email">
+        <input aria-describedby="email-error" type="email" id="email" name="email">
+        {% if errors.email %}
+        <p class="field-error" id="email-error">{{errors.email}}</p>
+        {% endif %}
         <label for="password">Password</label>
-        <input type="password" id="password" name="password">
+        <input aria-describedby="password-error" type="password" id="password" name="password">
+        {% if errors.password %}
+        <p class="field-error" id="password-error">{{errors.password}}</p>
+        {% endif %}
         <button type="submit">Log in</button>
     </form>
     {% endblock %}

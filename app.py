@@ -6,7 +6,7 @@ app = Flask(__name__)
 app.secret_key = "7t3rxnop§o2rm3r§p3[]rtmtoin3[§2nt2i§[nt3gme,tp'kto3[rtmr[§23mtr[23r§omrt2t0§84p7"
 
 USERS = {
-    "user@netheret.com": "scrypt:32768:8:1$ZhOdjjCLxK3zxgsi$8f477c39b5d5341219a304d5366945a71031a42c2e53d34c763c0da3b87adb3c16dd97f68e1c2e3f7ac0bdea2e163441587536e48b325312c9be724f6bfbfd16"
+    "user@netheret.com": "scrypt:32768:8:1$y026LMitqHTCUFGQ$310a10afc661dbe516c385fbbb3f94ee6d6c8d0a48fdbcb983701b2101eef36e16aa3f2d80e6533405f99a4c3c25bd52075ca65c636387c8fd44f9834a8920e7"
 }
 
 @app.route("/")
@@ -16,13 +16,20 @@ def home():
 @app.route("/login", methods=["GET","POST"])
 def login():
     error = None
+    errors = {}
     if request.method == "POST":
         email = request.form.get("email","").strip()
         password = request.form.get("password","").strip()
 
-        if not email or not password:
-            error = ("Please enter your email and password")
-        else:
+        if not email:
+            errors["email"] = "Enter your email address"
+        elif "@" not in email or "." not in email or len(email) > 254:
+            errors["email"] = "Enter an email address like name@company.co.uk"
+
+        if len(password) < 12:
+            errors["password"] = "Your password must be at least 12 characters"
+
+        if not errors:
             stored_hash = USERS.get(email)
         
             if stored_hash is None or not check_password_hash(stored_hash, password):
@@ -31,7 +38,7 @@ def login():
                 session["user"] = email
                 return redirect(url_for("dashboard"))
 
-    return render_template("login.html", error=error)
+    return render_template("login.html", error=error, errors=errors)
 
 @app.route("/logout")
 def logout():
