@@ -19,7 +19,8 @@
             <nav>
                 <a href="{{url_for('home')}}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
                 {% if session.user %}
-                    <a href="{{ url_for('logout')}}">Log out</a>
+                    <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+                    <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
                 <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
                 {% endif %}
