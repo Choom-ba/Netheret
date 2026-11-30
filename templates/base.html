@@ -13,9 +13,16 @@
     <body>
         <header>
             Netheret ServiceHub
+            {% if session.user %}
+            <span>Logged in as {{ session.user }}</span>
+            {% endif %}
             <nav>
                 <a href="{{url_for('home')}}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+                {% if session.user %}
+                    <a href="{{ url_for('logout')}}">Log out</a>
+                {% else %}
                 <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+                {% endif %}
             </nav>
         </header>
         <main>{% block content %}{% endblock %}</main>
