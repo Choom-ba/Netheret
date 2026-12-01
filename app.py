@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for
+from flask import Flask, render_template, request, session, redirect, url_for, abort
 from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
@@ -43,7 +43,11 @@ def login():
             else:
                 session["user"] = email
                 session["role"] = user["role"]
-                return redirect(url_for("dashboard"))
+
+                if user["role"] == "customer":
+                    return redirect(url_for("my_tickets"))
+                else:
+                    return redirect(url_for("dashboard"))
 
     return render_template("login.html", error=error, errors=errors)
 
@@ -55,9 +59,27 @@ def logout():
 
 @app.route("/dashboard")
 def dashboard():
-    if "user" not in session:
+    if "role" not in session:
         return redirect(url_for("login"))
+
+    if session["role"] == "customer":
+        abort(403)
+
     return render_template ("dashboard.html")
+
+@app.route("/my-tickets")
+def my_tickets():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "customer":
+        abort(403)
+
+    return render_template ("customer/my_tickets.html")
+
+@app.errorhandler(403)
+def not_found(error):
+    return render_template("403.html"), 403
 
 
 if __name__ == "__main__":

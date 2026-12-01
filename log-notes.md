@@ -1,124 +1,599 @@
-# Log notes – 30/11/2026
+# Netheret ServiceHub – Change, Source and Test Log notes
 
-Rough notes to copy into the Change/Source Log and Test Log.
-Test account details are in dev-notes.md (never put the password in a log).
+Rough notes to copy into the real Change Log, Source Log and Test Log.
+This is the **only** notes file. It combines the old dev-notes.md (Tasks 1–11) and the old log-notes.md (30/11/2026).
+Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are now **T22–T37**.
+
+**Rules for this file**
+- Every change (one per commit) gets a **C** entry with what changed, why and the sources.
+- Every test gets a **T** row, including tests that failed before a fix.
+- Every bug gets a **B** row with the cause and the fix.
+- Write it straight after each step, not at the end of the day.
+- **Never write a real password here.** This file is on GitHub. The test account emails are in app.py; the test password is kept privately.
 
 ---
 
-## Change / Source Log
+## Summary
 
-### C1 – Log in and log out with sessions (commit 09415a8)
-- **Files:** app.py, templates/base.html
-- **What changed:**
-  - Login form now checks the email and password against a stored user.
-  - Passwords are stored as a **hash**, not plain text. The hash is made with Werkzeug `generate_password_hash` and checked with `check_password_hash`.
-  - On success the email is saved in a Flask `session` (signed cookie) and the user is sent to the dashboard.
-  - Added a `/logout` route that removes the user from the session with `session.pop("user", None)`.
-  - The nav shows Dashboard + Log out when logged in, and Log in when logged out. The header shows "Logged in as …".
-- **Why:** FR (log in / log out) and NFR security (no plain-text passwords).
-- **Design change to record:** the design said **bcrypt**; I used Werkzeug's default **scrypt** instead. Reason: it comes with Flask, so there's no extra library, and it's just as secure for this prototype.
-- **Sources:** Flask docs (sessions, `redirect`, `url_for`); Werkzeug docs (`werkzeug.security`); Claude (AI tutor) explained concepts and checked my code. I wrote the code myself.
+| Change | Date | Version | Commit | What |
+|---|---|---|---|---|
+| C1 | 17/11/2026 | Pre-Alpha V0.1 | ce2e6bc | Flask set up |
+| C2 | 18/11/2026 | Pre-Alpha V0.2 | b92927b | Home page as an HTML template |
+| C3 | 18/11/2026 | Pre-Alpha V0.3 | a528b44 | Shared base layout (template inheritance) |
+| C4 | 19/11/2026 | Pre-Alpha V0.4 | 259601a | CSS with design colours and Lexend font |
+| C5 | 20/11/2026 | Pre-Alpha V0.5 | 240eb9b | Log in page (form only) |
+| C6 | 23/11/2026 | Pre-Alpha V0.6 | b28c1a9 | Style the log in form |
+| C7 | 23/11/2026 | Pre-Alpha V0.7 | ccf79d0 | Log in form validation |
+| C8 | 23/11/2026 | Pre-Alpha V0.8 | 4595dfd | Style the log in error message |
+| C9 | 23/11/2026 | Pre-Alpha V0.9 | 1726db1 | Nav bar |
+| C10 | 26/11/2026 | Pre-Alpha V0.10 | 7a29120 | Style the footer |
+| C11 | 26/11/2026 | Pre-Alpha V0.11 | f908c05 | Highlight the current page in the nav |
+| C12 | 30/11/2026 | Pre-Alpha V0.12 | 09415a8 | Log in and log out with sessions |
+| C13 | 30/11/2026 | Pre-Alpha V0.13 | dabf9e8 | Protected dashboard page |
+| C14 | 30/11/2026 | Pre-Alpha V0.14 | a297579 | Server-side validation with per-field errors |
+| C15 | 30/11/2026 | Pre-Alpha V0.15 | 1f62271 | Show/hide password button |
+| C16 | 30/11/2026 | Pre-Alpha V0.16 | 8a5b8c8 | Browser-side validation for the log in form |
+| C17 | 01/12/2026 | Pre-Alpha V0.17 | 9db3cdd | User roles saved at log in |
+| C18 | 01/12/2026 | Pre-Alpha V0.18 | not committed yet | Customer "My tickets" page |
+| C19 | 01/12/2026 | Pre-Alpha V0.19 | not committed yet | Role-specific home page after log in |
+| C20 | 01/12/2026 | Pre-Alpha V0.20 | not committed yet | Block the wrong roles with 403 |
+| C21 | 01/12/2026 | Pre-Alpha V0.21 | not committed yet | Custom 403 "Access denied" page |
 
-### C2 – Protected dashboard page (commit dabf9e8)
-- **Files:** app.py, templates/dashboard.html (new), templates/base.html
-- **What changed:**
-  - New `/dashboard` page that says "Welcome back, <email>".
-  - If no one is logged in, it redirects to the login page.
-  - The Dashboard nav link is highlighted when on that page.
-- **Why:** pages for logged-in users must not be reachable by guests (security NFR).
-- **Sources:** Flask docs; Claude (AI tutor).
+---
 
-### C3 – Server-side validation with per-field errors (commit a297579)
-- **Files:** app.py, templates/login.html, static/css/style.css
-- **What changed:**
-  - Python checks each field and stores messages in an `errors` dictionary:
-    - Empty email: "Enter your email address".
-    - Email without `@` or `.`, or over 254 characters: "Enter an email address like name@company.co.uk".
-    - Password under 12 characters: "Your password must be at least 12 characters".
-  - Each message appears under its own field (`.field-error`, red text). It is linked to the input with `aria-describedby` so screen readers read it.
-  - The username/password are only checked if there are no field errors. A wrong login shows one general message, "Incorrect email or password". It doesn't say which part was wrong, which is safer.
-  - Added `novalidate` to the form, so my own messages show instead of the browser's.
-  - The test user was given a new password of 12+ characters to meet the new rule.
-- **Why:** validation rules from the design and accessibility NFRs (clear error messages linked to fields).
-- **Sources:** Flask docs (`request.form`); Claude (AI tutor).
+## Change and Source Log
 
-### C4 – Show/hide password button (commit 1f62271)
-- **Files:** static/js/validation.js (new), templates/base.html, templates/login.html, static/css/style.css
-- **What changed:**
-  - First **JavaScript** file (my second programming language).
-  - A "Show"/"Hide" button switches the password box between hidden and visible.
-  - The button uses `aria-pressed` so screen readers know if it's on or off. `type="button"` stops it from submitting the form.
-  - New `.button-secondary` style (white with a green border).
-  - The script is linked in base.html with `url_for('static', filename='js/validation.js')`.
-- **Why:** accessibility / usability (users can check what they typed).
-- **Sources:** MDN docs (`getElementById`, `addEventListener`); Claude (AI tutor).
+### C1 – Flask set up
+**Date:** 17/11/2026 · **Version:** Pre-Alpha V0.1 · **Commit:** "Flask set up" (ce2e6bc)
+**Files:** app.py, requirements.txt
 
-### C5 – Browser-side validation for the login form (commit 8a5b8c8)
-- **Files:** static/js/validation.js, templates/login.html
-- **What changed:**
-  - JavaScript checks the form **before** it is sent. It uses the **same rules and messages** as the server.
-  - If something is wrong, it stops the form being sent (`event.preventDefault()`), shows the messages and moves the cursor to the first problem (`.focus()`).
-  - The form was given `id="login-form"`.
-  - The error `<p>` tags now always exist, so JavaScript has somewhere to write.
-  - The server checks are kept as a backup in case JavaScript is turned off.
-- **Why:** faster feedback for users (no page reload); two layers of validation.
-- **Sources:** MDN docs (submit event, `preventDefault`, `includes`); Claude (AI tutor).
+**What changed**
+- Created app.py: imports Flask, creates the app, one route for "/" that returns the text "Netheret ServiceHub", and starts the server with debug=True when run directly.
+- Created requirements.txt listing Flask.
 
-### C6 – User roles saved at login (Step 3A)
-- **Files:** app.py, templates/base.html
-- **What changed:**
-  - `USERS` is now a dictionary of dictionaries. Each email has a `"hash"` and a `"role"`.
-  - There is one test user for each role from FR02: customer, tier1, tier2, tier3, manager, admin.
-  - One test hash is stored in `TEST_HASH` and reused, so it isn't repeated six times. All test users share the same test password; this is OK for a prototype only.
-  - At login the role is saved in the session (`session["role"]`). Only the role is saved, never the hash, because the session is a cookie sent to the browser.
-  - Log out removes the role too.
-  - The header shows "Logged in as <email> (<role>)".
-- **Why:** FR02 role-based access control (first step).
-- **Sources:** Claude (AI tutor).
+**Sources**
+- Flask (flask.palletsprojects.com, BSD-3-Clause licence), used in app.py.
+- Claude (AI) explained the code line by line. I typed it and tested it myself, and fixed the indentation bug after Claude pointed it out.
+
+**Questions I answered**
+- Changing the return text changes what the browser shows.
+- Without @app.route("/") there's no route for "/", so the page gives a 404 Not Found.
+
+**Tests:** T1–T3 · **Bugs:** B1–B2
+
+---
+
+### C2 – Home page as an HTML template
+**Date:** 18/11/2026 · **Version:** Pre-Alpha V0.2 · **Commit:** "Home page template" (b92927b)
+**Files:** app.py, templates/home.html, .gitignore
+
+**What changed**
+- app.py imports render_template, and the "/" route returns render_template("home.html") instead of plain text.
+- Created templates/home.html: a basic HTML page with a title (the browser tab text) and an h1 heading "Netheret ServiceHub".
+- .gitignore: added dev-notes.md (my old private notes file).
+
+**Sources**
+- Flask's render_template (Flask docs, BSD-3-Clause licence).
+- Claude (AI) gave hints and checked my code. I wrote home.html and the app.py changes myself.
+
+**Questions I answered**
+- Keep HTML separate from Python: they're different languages, and it's easier to maintain and reuse (separation of concerns).
+- Flask finds templates because it looks in a folder called "templates" next to app.py by default (set up by Flask(__name__)). A different folder name gives a TemplateNotFound error.
+
+**Tests:** T4–T5 · **Bugs:** B3–B4
+
+---
+
+### C3 – Shared base layout with template inheritance
+**Date:** 18/11/2026 · **Version:** Pre-Alpha V0.3 · **Commit:** "Base layout template" (a528b44)
+**Files:** templates/base.html (new), templates/home.html
+
+**What changed**
+- Created base.html: the shared page structure for every screen, with lang="en", meta charset and viewport tags, a title block, and header / main / footer sections. The main section holds a content block.
+- home.html now starts with {% extends "base.html" %} and only fills in the title and content blocks (h1 and a welcome paragraph).
+- Accessibility / WCAG: lang="en" for screen readers; header/main/footer landmarks so screen-reader users can jump between sections; viewport tag so it works on phones.
+
+**Sources**
+- Jinja2 template inheritance (comes with Flask, BSD-3-Clause licence; docs at jinja.palletsprojects.com).
+- Claude (AI) gave the task, hints and code checks. I wrote both templates myself.
+
+**Questions I answered**
+- Changing the footer on 10 pages means editing one file (base.html), because every page extends it.
+- If a page doesn't fill in the title block, the title is empty and the tab shows the URL instead. You can fix this by putting default text inside the block in base.html.
+
+**Tests:** T6 · **Bugs:** B5–B8
+
+---
+
+### C4 – CSS with design colours and Lexend font
+**Date:** 19/11/2026 · **Version:** Pre-Alpha V0.4 · **Commit:** "CSS colours and font" (259601a)
+**Files:** static/css/style.css (new), templates/base.html
+
+**What changed**
+- base.html: added "Netheret ServiceHub" as the default title. Linked the Lexend font from Google Fonts, and linked style.css using url_for('static', ...).
+- style.css: colour variables in :root, taken from the Task 1 Design Document (page 4, plus the field border from page 5): primary #1F5C4C, background #F4F6F5, text #1E2420, white #FFFFFF, amber #F2A900, field border #7A858D.
+- body: Lexend font, 15px (as in the design), no margin, text colour and light grey background.
+- header: green background with white text (7.80:1 contrast, passes WCAG AA and AAA, as checked on page 5 of the design doc). main: padding.
+
+**Sources**
+- Lexend font: Google Fonts (fonts.google.com/specimen/Lexend), SIL Open Font Licence 1.1, loaded in base.html.
+  Legal note: loading it from Google's servers sends the user's IP address to Google (GDPR). Self-hosting the font file later would avoid this.
+- Claude (AI) explained CSS variables with one example and checked my code. I wrote style.css myself.
+
+**Tests:** T7 · **Bugs:** B9–B14
+
+---
+
+### C5 – Log in page (form only)
+**Date:** 20/11/2026 · **Version:** Pre-Alpha V0.5 · **Commit:** "Log in page" (240eb9b)
+**Files:** app.py, templates/login.html (new)
+
+**What changed**
+- app.py: new route /login that returns login.html.
+- login.html extends base.html. It has the title "Log in", an h1, and a form with an email box, a password box and a submit button. Based on the wireframe (page 7) and mockup (page 14) of the design doc.
+- Each input has a label linked by for/id (accessibility: screen readers read the label, and clicking the label focuses the box). Each input has a name, so Flask can read the value later.
+
+**Sources**
+- Claude (AI) gave the task, showed the label/input pattern for the email field, and checked the code. I wrote the route, the password field and the button myself.
+
+**Questions I answered**
+- type="password" masks the characters as dots so nobody can read the password over your shoulder. This is masking, not encryption. The password is still sent as plain text, so HTTPS and hashing on the server are what keep it secure.
+- type="email" makes the browser check the format: "hello" (no @) is rejected with a message before the form is sent. This is client-side validation only and can be bypassed, so the server (Flask) must check it as well.
+
+**Tests:** T8 · **Bugs:** B15–B18
+
+---
+
+### C6 – Style the log in form
+**Date:** 23/11/2026 · **Version:** Pre-Alpha V0.6 · **Commit:** "Style login form" (b28c1a9)
+**Files:** static/css/style.css
+
+**What changed**
+- form: flex column (display: flex; flex-direction: column), so the labels, inputs and button stack top to bottom with an 8px gap between them. max-width 320px, so the form doesn't stretch across wide screens.
+- input: 1px border in the field border colour (#7A858D, from the design doc), 8px padding, 4px rounded corners, and font: inherit so the inputs use Lexend instead of the browser's default font.
+- button: green background, white text, no border, 10px 16px padding, rounded corners, Lexend at weight 600, and cursor: pointer so it shows a hand on hover.
+- Accessibility / WCAG: input:focus-visible and button:focus-visible get a 2px green outline with a 2px gap, so keyboard users can see which field they're on. The green outline on the light grey background is 7.18:1, and the field border on white is 3.77:1 (WCAG 1.4.11 needs 3:1 for parts of a control).
+
+**Sources**
+- Claude (AI) explained flexbox (what a flex column is), shorthand values, font: inherit and :focus-visible, and checked my code after each step. I wrote the CSS myself.
+
+**Questions I answered**
+- Comma vs space in selectors: a comma means "both of these", a space means "the second one inside the first".
+
+**Tests:** T9 · **Bugs:** B19–B24
+
+---
+
+### C7 – Log in form validation
+**Date:** 23/11/2026 · **Version:** Pre-Alpha V0.7 · **Commit:** "Login form validation" (ccf79d0)
+**Files:** templates/login.html, app.py
+
+**What changed**
+- login.html: the form has method="post" and action="{{ url_for('login') }}". POST sends the data in the request body, not the URL, so the password doesn't show in the address bar or browser history.
+- app.py: imports request. The /login route accepts both GET (show the page) and POST (form submitted): `@app.route("/login", methods=["GET","POST"])`.
+- app.py: login() starts with error = None. On POST it reads the email and password with request.form.get("email", "").strip(), and if either is empty it sets error to "Please enter your email and password". .strip() removes spaces, so a field with only spaces counts as empty.
+- app.py: render_template("login.html", error=error) sends the error to the template.
+- login.html: {% if error %} shows <p role="alert">{{error}}</p> under the h1, only when there is an error. role="alert" makes screen readers read the message out as soon as it appears (WCAG 3.3.1 Error Identification).
+- This is server-side validation, so it works even if someone bypasses the browser's type="email" check.
+
+**Sources**
+- Flask request object and route methods (Flask docs, BSD-3-Clause licence).
+- Claude (AI) explained GET vs POST, attributes vs tags, url_for, decorators, request.form.get and print vs return values, and gave a skeleton with blanks for login() that I filled in. I wrote the code and fixed each bug after Claude pointed it out.
+
+**Questions I answered**
+- Why POST for log in: GET puts the form data in the URL, so the password would show in the address bar, history and server logs.
+- Why 405: a Flask route only allows GET unless methods says otherwise.
+
+**Tests:** T10–T14 · **Bugs:** B25–B33
+
+---
+
+### C8 – Style the log in error message
+**Date:** 23/11/2026 · **Version:** Pre-Alpha V0.8 · **Commit:** "Style login error message" (4595dfd)
+**Files:** templates/login.html, static/css/style.css
+
+**What changed**
+- login.html: the error <p> has class="error".
+- style.css: new colour variable --error: #B42318 (dark red).
+- .error rule: red text on a pale red background (#FDECEA), a 4px red stripe on the left, 8px 12px padding, rounded corners and max-width 320px to match the form.
+- Accessibility / WCAG: the error text on its background is 5.75:1 (passes AA for normal text). The message is also in words, not just shown by colour (WCAG 1.4.1).
+
+**Sources**
+- Claude (AI) explained classes and suggested the colour values. I wrote the class and CSS rule myself.
+
+**Tests:** T15 · **Bugs:** B34
+
+---
+
+### C9 – Nav bar
+**Date:** 23/11/2026 · **Version:** Pre-Alpha V0.9 · **Commit:** "Add nav bar" (1726db1)
+**Files:** templates/base.html, static/css/style.css
+
+**What changed**
+- base.html: the header holds the site name and a <nav> with two links, Home ({{url_for('home')}}) and Log in ({{url_for('login')}}). It's in base.html, so it shows on every page. url_for builds the URLs from the function names, so the links keep working if a URL changes.
+- header: flex row with justify-content: space-between (site name on the left, links on the right) and align-items: center.
+- nav: flex with a 16px gap between the links.
+- nav a: white, bold (600), no underline. nav a:hover brings the underline back.
+- Accessibility / WCAG: <nav> is a landmark that screen-reader users can jump to. nav a:focus-visible gives keyboard users a 2px amber outline. Amber is used instead of green because a green outline wouldn't show on the green header (amber on green is 3.88:1, which passes the 3:1 needed for focus indicators).
+
+**Sources**
+- Claude (AI) explained flex rows, justify-content / align-items, descendant selectors and :hover. I wrote the HTML and CSS myself.
+
+**Tests:** T16–T17 · **Bugs:** B35
+
+---
+
+### C10 – Style the footer
+**Date:** 26/11/2026 · **Version:** Pre-Alpha V0.10 · **Commit:** "Style footer" (7a29120)
+**Files:** static/css/style.css
+
+**What changed**
+- footer: green background, white text, 16px padding, centred text, 13px font (smaller than the 15px body text).
+- Sticky footer: body is a flex column with min-height: 100vh (at least the height of the browser window), and main has flex: 1 so it fills the leftover space. This keeps the footer at the bottom of the screen on short pages like log in.
+
+**Sources**
+- Claude (AI) explained vh, min-height and flex: 1. I wrote the CSS myself.
+
+**Tests:** T18–T19 · **Bugs:** none
+
+---
+
+### C11 – Highlight the current page in the nav
+**Date:** 26/11/2026 · **Version:** Pre-Alpha V0.11 · **Commit:** "Highlight current page in nav" (f908c05)
+**Files:** templates/base.html, static/css/style.css
+
+**What changed**
+- base.html: each nav link has {% if request.endpoint == 'home' %}aria-current="page"{% endif %} (and the same for 'login') inside its opening tag. request.endpoint is the function name of the page being shown, so only the current page's link gets the attribute.
+- style.css: nav a[aria-current="page"] gets a 2px amber bottom border with 2px padding. This is different from the hover underline, so "current page" and "hovering" look different.
+- Accessibility / WCAG: aria-current="page" makes screen readers say "current page" on that link, so the highlight isn't only visual.
+
+**Sources**
+- Claude (AI) explained request.endpoint, aria-current and attribute selectors, and checked my code. I wrote the template and CSS changes myself.
+
+**Tests:** T20–T21 · **Bugs:** B36–B37
+
+---
+
+### C12 – Log in and log out with sessions
+**Date:** 30/11/2026 · **Version:** Pre-Alpha V0.12 · **Commit:** "Log in and log out with session" (09415a8)
+**Files:** app.py, templates/base.html
+
+**What changed**
+- The log in form now checks the email and password against a stored test user in a `USERS` dictionary (email → password hash).
+- Passwords are stored as a **hash**, not plain text. The hash is made with Werkzeug `generate_password_hash` and checked with `check_password_hash`.
+- `app.secret_key` is set, because Flask uses it to sign the session cookie.
+- A wrong email or password shows one general message, "Incorrect email or password".
+- On success the email is saved in the Flask `session` (a signed cookie) and the user is sent to the home page (changed to the dashboard in C13).
+- New `/logout` route that removes the user from the session with `session.pop("user", None)` and goes back to the home page.
+- base.html: the nav shows Log out when logged in and Log in when logged out. The header shows "Logged in as …".
+
+**Why:** FR (log in / log out) and NFR security (no plain-text passwords).
+
+**Design change to record:** the design said **bcrypt**; I used Werkzeug's default **scrypt** instead. Reason: it comes with Flask, so there's no extra library, and it's just as secure for this prototype.
+
+**Sources**
+- Flask docs (sessions, `redirect`, `url_for`); Werkzeug docs (`werkzeug.security`).
+- Claude (AI tutor) explained the concepts and checked my code. I wrote the code myself.
+
+**Tests:** T22–T25 · **Bugs:** B38–B45
+
+---
+
+### C13 – Protected dashboard page
+**Date:** 30/11/2026 · **Version:** Pre-Alpha V0.13 · **Commit:** "Protected dashboard page" (dabf9e8)
+**Files:** app.py, templates/dashboard.html (new), templates/base.html, templates/home.html, .gitignore
+
+**What changed**
+- New `/dashboard` page that says "Welcome back, <email>".
+- If no one is logged in, it redirects to the log in page.
+- A successful log in now goes to the dashboard instead of the home page.
+- The nav shows a Dashboard link when logged in, and it's highlighted (aria-current) on that page.
+- Fixed the test user's email (it was misspelt) and the `session.pop` default (B44, B45).
+
+**Why:** pages for logged-in users must not be reachable by guests (security NFR).
+
+**Sources**
+- Flask docs.
+- Claude (AI tutor).
+
+**Tests:** T26 · **Bugs:** B46
+
+---
+
+### C14 – Server-side validation with per-field errors
+**Date:** 30/11/2026 · **Version:** Pre-Alpha V0.14 · **Commit:** "Server-side validation with per-field errors" (a297579)
+**Files:** app.py, templates/login.html, static/css/style.css
+
+**What changed**
+- Python checks each field and stores messages in an `errors` dictionary:
+  - Empty email: "Enter your email address".
+  - Email without `@` or `.`, or over 254 characters: "Enter an email address like name@company.co.uk".
+  - Password under 12 characters: "Your password must be at least 12 characters".
+- Each message appears under its own field (`.field-error`, red 13px text). It's linked to the input with `aria-describedby`, so screen readers read it.
+- The email and password are only checked against `USERS` if there are no field errors. A wrong log in still shows one general message, "Incorrect email or password". It doesn't say which part was wrong, which is safer.
+- Added `novalidate` to the form, so my own messages show instead of the browser's.
+- The test user was given a new password of 12+ characters to meet the new rule.
+
+**Why:** validation rules from the design, and accessibility NFRs (clear error messages linked to fields).
+
+**Sources**
+- Flask docs (`request.form`).
+- Claude (AI tutor).
+
+**Tests:** T27–T29 · **Bugs:** B47–B48
+
+---
+
+### C15 – Show/hide password button
+**Date:** 30/11/2026 · **Version:** Pre-Alpha V0.15 · **Commit:** "Show/hide password button" (1f62271)
+**Files:** static/js/validation.js (new), templates/base.html, templates/login.html, static/css/style.css
+
+**What changed**
+- First **JavaScript** file (my second programming language).
+- A "Show"/"Hide" button switches the password box between hidden and visible.
+- The button uses `aria-pressed`, so screen readers know if it's on or off. `type="button"` stops it from submitting the form.
+- New `.button-secondary` style (white with a green border).
+- The script is linked in base.html with `url_for('static', filename='js/validation.js')`.
+
+**Why:** accessibility and usability (users can check what they typed).
+
+**Sources**
+- MDN docs (`getElementById`, `addEventListener`).
+- Claude (AI tutor).
+
+**Tests:** T30 · **Bugs:** B49–B51
+
+---
+
+### C16 – Browser-side validation for the log in form
+**Date:** 30/11/2026 · **Version:** Pre-Alpha V0.16 · **Commit:** "Browser-side validation for login form" (8a5b8c8)
+**Files:** static/js/validation.js, templates/login.html
+
+**What changed**
+- JavaScript checks the form **before** it's sent. It uses the **same rules and messages** as the server.
+- If something is wrong, it stops the form being sent (`event.preventDefault()`), shows the messages and moves the cursor to the first problem (`.focus()`).
+- The form was given `id="login-form"`.
+- The error `<p>` tags now always exist, so JavaScript has somewhere to write.
+- The server checks are kept as a backup in case JavaScript is turned off.
+
+**Why:** faster feedback for users (no page reload); two layers of validation.
+
+**Sources**
+- MDN docs (submit event, `preventDefault`, `includes`).
+- Claude (AI tutor).
+
+**Tests:** T31–T34 · **Bugs:** B52
+
+---
+
+### C17 – User roles saved at log in
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.17 · **Commit:** "Change" (9db3cdd) – this was "Step 3A"
+**Files:** app.py, templates/base.html
+
+**What changed**
+- `USERS` is now a dictionary of dictionaries. Each email has a `"hash"` and a `"role"`.
+- There's one test user for each role from FR02: customer, tier1, tier2, tier3, manager, admin.
+- One test hash is stored in `TEST_HASH` and reused, so it isn't repeated six times. All test users share the same test password; this is OK for a prototype only.
+- At log in the role is saved in the session (`session["role"]`). Only the role is saved, never the hash, because the session is a cookie sent to the browser.
+- Log out removes the role too.
+- The header shows "Logged in as <email> (<role>)".
+
+**Why:** FR02 role-based access control (first step).
+
+**Sources**
+- Claude (AI tutor).
+
+**Tests:** T35–T37 · **Bugs:** B53–B56
+
+---
+
+### C18 – Customer "My tickets" page
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.18 · **Commit:** not committed yet (suggested: "My tickets page")
+**Files:** app.py, templates/customer/my_tickets.html (new)
+
+**What changed**
+- New route `/my-tickets` (function `my_tickets`). Like the dashboard, it sends anyone who isn't logged in to the log in page.
+- New template `templates/customer/my_tickets.html`, extending base.html, with the heading "My Tickets" and the placeholder text "You have no open tickets yet". Real tickets will come from the database in Week 3.
+- First page in the `customer/` subfolder, so customer and staff templates are kept apart (easier for someone else to maintain). render_template takes the path from the templates folder: `"customer/my_tickets.html"`.
+- Template file names are all lowercase, because Linux servers treat capitals as different letters.
+
+**Why:** first step of Week 2 Task 7 – each role gets its own home page (FR01: "user is redirected to their role-specific home page"; FR14 customer portal; user story "see the progress of my request").
+
+**Sources**
+- Flask docs (render_template, redirect, url_for).
+- Claude (AI tutor) explained template subfolders and checked my code. I wrote the route and template myself. Claude ran the tests with Flask's test client.
+
+**Tests:** T38–T41 · **Bugs:** B57–B59
+
+---
+
+### C19 – Role-specific home page after log in
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.19 · **Commit:** not committed yet (suggested: "Role-specific home page after log in")
+**Files:** app.py
+
+**What changed**
+- After a successful log in, `login()` checks `user["role"]`: customers are sent to My tickets (`url_for("my_tickets")`), and all staff roles (tier1, tier2, tier3, manager, admin) to the dashboard.
+
+**Why:** FR01 – "user is redirected to their role-specific home page"; FR02 role-based access control (Week 2 Task 7).
+
+**Sources**
+- Claude (AI tutor) gave the if/else shape with blanks and checked my code. I filled it in myself. Claude ran the tests with Flask's test client.
+
+**Tests:** T42–T44 · **Bugs:** B60
+
+---
+
+### C20 – Block the wrong roles with 403
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.20 · **Commit:** not committed yet (suggested: "Block wrong roles with 403")
+**Files:** app.py
+
+**What changed**
+- app.py imports `abort` from Flask.
+- `dashboard()`: after the log in check, customers get `abort(403)` (Forbidden), so only staff can open the dashboard.
+- `my_tickets()`: after the log in check, anyone whose role isn't "customer" gets `abort(403)`.
+- The role check comes **after** the log in check on purpose: a logged-out visitor has no role in the session, so they must be sent to log in first.
+- 403 means "logged in, but not allowed here"; being sent to log in is for people who aren't logged in.
+
+**Why:** FR02 role-based access control and its acceptance criterion: a user who opens a page for another role by URL is denied with a 403 (principle of least privilege; data protection NFR).
+
+**Sources**
+- Flask docs (`abort`).
+- Claude (AI tutor) explained 403 vs redirecting to log in, `abort()` and `!=`, gave the if shape with blanks, and checked my code. I wrote the checks myself. Claude ran the tests with Flask's test client.
+
+**Tests:** T45–T47 · **Bugs:** B61–B63
+
+---
+
+### C21 – Custom 403 "Access denied" page
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.21 · **Commit:** not committed yet (suggested: "Custom 403 page")
+**Files:** app.py, templates/403.html (new)
+
+**What changed**
+- New template `templates/403.html` (in the main templates folder, because any role can see it). It extends base.html, so the header, nav and footer stay, with the heading "Access denied", the message "You don't have permission to view this page" (wording from my design document) and a link back to the home page using `url_for('home')`.
+- app.py: `@app.errorhandler(403)` – whenever any page calls `abort(403)`, Flask shows this page. It returns `render_template("403.html"), 403`, so the page is still sent with the 403 code, not 200 OK.
+- Fixed B63: the log in check in dashboard() and my_tickets() now looks for `"role"` instead of `"user"`, so an old session without a role goes to log in instead of crashing.
+- UX: a blocked user now gets a clear message and a way back, in the same layout as the rest of the site, instead of a plain white "Forbidden" page.
+
+**Why:** FR02 acceptance criterion ("Access is denied (403 page)") and the design's error message for the wrong role. Clear error messages NFR.
+
+**Sources**
+- Flask docs (`errorhandler`, returning a status code with a template).
+- Claude (AI tutor) explained error handlers and gave a 404 example, and checked my code. I wrote the handler and the template myself. Claude ran the tests (Flask test client, and Playwright + Chromium for the screenshot).
+
+**Tests:** T48–T52 · **Bugs:** B64–B65 (B63 fixed here)
 
 ---
 
 ## Test Log
 
-| ID | What I tested | Input | Expected | Actual | Pass/Fail |
-|----|---------------|-------|----------|--------|-----------|
-| T1 | Log in with correct details | Test account email + password | Go to dashboard; nav shows Dashboard + Log out; header shows "Logged in as …" | As expected | Pass |
-| T2 | Log in with wrong password | Test email + wrong password (12+ chars) | Stay on login, "Incorrect email or password" | As expected | Pass |
-| T3 | Log in with unknown email | Email that isn't stored + any 12+ char password | "Incorrect email or password" | As expected | Pass |
-| T4 | Log out | Click Log out | Back to home page; nav shows Log in again | As expected | Pass |
-| T5 | Dashboard when logged out | Go straight to /dashboard | Redirected to login page | As expected | Pass |
-| T6 | Server: empty form (JS off) | Both boxes empty | "Enter your email address" + "Your password must be at least 12 characters" under each field | As expected | Pass |
-| T7 | Server: bad email | `abc` | "Enter an email address like name@company.co.uk" | As expected | Pass |
-| T8 | Server: short password | Valid email + password under 12 chars | "Your password must be at least 12 characters" | As expected | Pass |
-| T9 | Show/hide password | Type password, click Show, click again | Text visible + button says Hide; then hidden + says Show | *fill in* | |
-| T10 | JS: empty form | Both boxes empty, press Log in | Both messages, no page reload, cursor in email box | *fill in* | |
-| T11 | JS: bad email + short password | `abc` + short password | Both messages, no reload | *fill in* | |
-| T12 | JS: good email, short password | Valid email + short password | Only the password message, cursor in password box | *fill in* | |
-| T13 | JS: correct login still works | Test account | Go to dashboard | *fill in* | |
+**How the tests were run**
+- T1–T29 and T35–T37: manual tests in the browser, or with Flask's test client.
+- T30–T34: automated browser tests, run by Claude (AI) on 01/12/2026 with **Playwright** (Microsoft, Apache 2.0 licence) driving the **Chromium** browser, against the app running locally. Playwright was only used for testing and isn't part of the solution. The test script checked each result, took a screenshot (saved in `evidence/`) and checked for JavaScript errors (none found).
+- T34 needs a correct password. The real test password isn't written anywhere, so the test script gave the test accounts a temporary password in memory only while it ran. app.py was not changed.
 
-| T14 | Role saved at login | customer@netheret.com + test password | Header shows "Logged in as customer@netheret.com (customer)" | As expected | Pass |
-| T15 | Different role | admin@netheret.com + test password | Header shows "(admin)" | As expected | Pass |
-| T16 | Log out clears role | Log out, then go to /dashboard | Redirected to login | As expected | Pass |
+| ID | Change | What I tested | Input / steps | Expected | Actual | Pass/Fail |
+|----|--------|---------------|---------------|----------|--------|-----------|
+| T1 | C1 | Start the app | Ran `venv\Scripts\python app.py` with app.py and requirements.txt not saved | Server starts | Nothing to run, the files were empty (B1) | Fail |
+| T2 | C1 | Start the app | Ran `python app.py` | Server starts on http://127.0.0.1:5000 | Program ended straight away, no server, no error (B2) | Fail |
+| T3 | C1 | Retest T2 | Ran `python app.py`, opened http://127.0.0.1:5000 | Page shows "Netheret ServiceHub" | As expected | Pass |
+| T4 | C2 | Home page uses the template | Refreshed the page after editing | HTML page | Still plain text, the edits weren't saved (B3) | Fail |
+| T5 | C2 | Retest T4 | Ran the app, opened http://127.0.0.1:5000 | "Netheret ServiceHub" heading, and the tab shows the title | As expected | Pass |
+| T6 | C3 | Page built from base.html | Opened http://127.0.0.1:5000 | Tab shows "Home"; header, content and footer all show | As expected | Pass |
+| T7 | C4 | CSS loads and is applied | Opened http://127.0.0.1:5000 and /static/css/style.css | style.css gives 200 OK; green header with white text, light grey page, Lexend font | As expected | Pass |
+| T8 | C5 | Log in form shows | Opened /login, clicked "Email address" | Form shows; clicking the label puts the cursor in the email box | As expected | Pass |
+| T9 | C6 | Keyboard focus and fonts | Opened /login, pressed Tab | Email box, password box and button each get a green outline in turn; inputs and button use Lexend | As expected | Pass |
+| T10 | C7 | Form sends POST | Submitted the form before changing app.py | 405 Method Not Allowed (route only allows GET) | 405 | Pass |
+| T11 | C7 | Home page still works | GET / | Shows "Welcome to the Hub" | As expected | Pass |
+| T12 | C7 | Log in page with no error | GET /login | Form shows with no error message | As expected | Pass |
+| T13 | C7 | Empty fields | POST /login with empty or space-only fields | "Please enter your email and password" | As expected | Pass |
+| T14 | C7 | Both fields filled | POST /login with both fields filled | No error message | As expected | Pass |
+| T15 | C8 | Error message style | Submitted the empty form | Red text in a pale red box with a red left stripe, same width as the form | As expected | Pass |
+| T16 | C9 | Nav links built by url_for | Rendered the home page | `<a href="/">Home</a>` and `<a href="/login">Log in</a>` | As expected | Pass |
+| T17 | C9 | Nav layout and style | Reloaded the page, hovered, pressed Tab | Site name left, white bold links right, underline on hover, amber outline on Tab | As expected | Pass |
+| T18 | C10 | Footer position (before the fix) | Opened /login | Footer at the bottom of the window | Footer halfway up the screen, straight after the form | Fail |
+| T19 | C10 | Retest T18 | Opened /login, resized the window | Footer stays at the bottom of the window | As expected | Pass |
+| T20 | C11 | aria-current on the right link | Flask test client: GET / and GET /login | Only Home has aria-current="page" on /, only Log in has it on /login | As expected | Pass |
+| T21 | C11 | Current page highlight | Opened / and /login | Amber line under Home on /, and under Log in on /login | As expected | Pass |
+| T22 | C12/C13 | Log in with correct details | Test account email + password | Go to dashboard; nav shows Dashboard + Log out; header shows "Logged in as …" | As expected | Pass |
+| T23 | C12 | Log in with wrong password | Test email + wrong password (12+ chars) | Stay on log in, "Incorrect email or password" | As expected | Pass |
+| T24 | C12 | Log in with unknown email | Email that isn't stored + any 12+ char password | "Incorrect email or password" | As expected | Pass |
+| T25 | C12 | Log out | Click Log out | Back to home page; nav shows Log in again | As expected | Pass |
+| T26 | C13 | Dashboard when logged out | Go straight to /dashboard | Redirected to log in page | As expected | Pass |
+| T27 | C14 | Server: empty form (JS off) | Both boxes empty | "Enter your email address" + "Your password must be at least 12 characters" under each field | As expected | Pass |
+| T28 | C14 | Server: bad email | `abc` | "Enter an email address like name@company.co.uk" | As expected | Pass |
+| T29 | C14 | Server: short password | Valid email + password under 12 chars | "Your password must be at least 12 characters" | As expected | Pass |
+| T30 | C15 | Show/hide password (automated browser test) | Type `abcdef` in the password box, click Show, click again | Text visible + button says Hide; then hidden + says Show | After Show: type "text", button "Hide", aria-pressed "true". After Hide: type "password", "Show", "false". Screenshot: evidence/T30_password_shown.png | Pass |
+| T31 | C16 | JS: empty form (automated browser test) | Both boxes empty, press Log in | Both messages, no page reload, cursor in email box | Both messages shown, page not reloaded and no request sent to the server, cursor in email box. Screenshot: evidence/T31_empty_form.png | Pass |
+| T32 | C16 | JS: bad email + short password (automated browser test) | `abc` + `short` | Both messages, no reload | "Enter an email address like name@company.co.uk" + password message, no reload, cursor in email box. Screenshot: evidence/T32_bad_email_short_password.png | Pass |
+| T33 | C16 | JS: good email, short password (automated browser test) | customer@netheret.com + `short` | Only the password message, cursor in password box | No email message, only the password message, cursor in password box, no reload. Screenshot: evidence/T33_good_email_short_password.png | Pass |
+| T34 | C16 | JS: correct log in still works (automated browser test) | customer@netheret.com + a temporary test password (set in memory by the test script, see note below) | Go to dashboard | Form was sent (POST /login → 302), dashboard opened, header shows "Logged in as customer@netheret.com (customer)". Screenshot: evidence/T34_logged_in_dashboard.png | Pass |
+| T35 | C17 | Role saved at log in | customer@netheret.com + test password | Header shows "Logged in as customer@netheret.com (customer)" | As expected | Pass |
+| T36 | C17 | Different role | admin@netheret.com + test password | Header shows "(admin)" | As expected | Pass |
+| T37 | C17 | Log out clears role | Log out, then go to /dashboard | Redirected to log in | As expected | Pass |
+| T38 | C18 | My tickets when logged out | Flask test client: GET /my-tickets with an empty session | Redirected to the log in page | 500 error: BuildError, could not build url for endpoint 'customer' (B57) | Fail |
+| T39 | C18 | My tickets when logged in | Flask test client: GET /my-tickets logged in as customer@netheret.com | "My tickets" page shows | 500 error: TemplateNotFound: my_tickets.html (B58) | Fail |
+| T40 | C18 | Retest T38 | Flask test client: GET /my-tickets with an empty session | Redirected to the log in page | 302 redirect to /login | Pass |
+| T41 | C18 | Retest T39 | Flask test client: GET /my-tickets logged in as customer@netheret.com | "My tickets" page shows | 200 OK, page shows the "My Tickets" heading | Pass |
+| T42 | C19 | Each role goes to its own home page after log in | Flask test client: POST /login as customer, tier1 and admin (temporary test password set in memory by the test script) | customer → /my-tickets; tier1 and admin → /dashboard | All three went to /dashboard – the customer went to the wrong page (B60) | Fail |
+| T43 | C19 | Wrong password still rejected | Flask test client: POST /login as customer with a wrong 12+ character password | Stay on log in, "Incorrect email or password" | As expected | Pass |
+| T44 | C19 | Retest T42 | Flask test client: POST /login as customer, tier1 and admin (temporary test password in memory) | customer → /my-tickets; tier1 and admin → /dashboard | customer → /my-tickets, tier1 → /dashboard, admin → /dashboard | Pass |
+| T45 | C20 | Wrong role blocked (403) | Flask test client: GET /dashboard and /my-tickets logged out, and as customer, tier1 and admin | Logged out → /login; customer: /dashboard 403, /my-tickets 200; tier1 and admin: /dashboard 200, /my-tickets 403 | Logged out → /login (correct), but every role got 200 on both pages – nobody was blocked (B61, B62) | Fail |
+| T46 | C20 | Retest T45 | Same 8 requests as T45 | As T45 | Logged out → /login on both; customer: /dashboard 403, /my-tickets 200; tier1: 200 / 403; admin: 200 / 403 | Pass |
+| T47 | C20 | Old session with no role (edge case) | Flask test client: session has "user" but no "role", GET /dashboard | Sent to log in, or a friendly page – not a crash | 500 Internal Server Error (B63) | Fail – open |
+| T48 | C21 | App starts with the 403 error handler | Imported app.py (same as starting the server) | App starts | Crashed on start-up: AttributeError: 'int' object has no attribute 'startswith' (B64) | Fail |
+| T49 | C21 | Retest T48 | Imported app.py after changing 404 to 403 | App starts | Same crash – the decorator was still `@app.route(403)` (B64) | Fail |
+| T50 | C21 | Custom 403 page in the browser (automated browser test) | Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), then open /dashboard | Status 403; "Access denied" page with the site header, nav, footer, message and a link home | Status 403; page shows "Access denied", "You don't have permission to view this page" and "Go to the home page" inside the normal layout. Screenshot: evidence/T50_customer_403_page.png. Also noticed: the customer's nav still shows a Dashboard link (B65) | Pass |
+| T51 | C21 | 403 page content and role access (regression) | Flask test client: the 8 requests from T45, then the 403 page's content | As T46; 403 page has heading, message, header and a link to / | All 8 as expected; 403 page has all four | Pass |
+| T52 | C21 | Retest T47: old session with no role | Flask test client: session has "user" but no "role", GET /dashboard and /my-tickets | Sent to log in, no crash | Both 302 redirect to /login | Pass |
 
-**T9–T13:** tick these off after doing the browser tests.
+---
 
-### Bugs found and fixed today (good evidence for the Test Log)
+## Bugs found and fixed
 
-| Bug | Cause | Fix |
-|-----|-------|-----|
-| 500 error (UnboundLocalError) when submitting login | The second `if` was indented wrongly, so a variable was used before it was set | Fixed the indentation |
-| Correct password never accepted | `check_password_hash` was given the email instead of the stored hash | Pass `stored_hash` as the first argument |
-| SyntaxError on login | Wrote `"user": session["user"] = email` | Changed to `session["user"] = email` |
-| BuildError / TypeError on redirect | `url_for` was given a file name (`"home.html"`) or no quotes (`home`) | Use the function name in quotes: `url_for("home")` |
-| Login didn't redirect | `redirect(...)` without `return` | Added `return` |
-| KeyError on logout | Wrote `session.pop("user, None")` (one string) | `session.pop("user", None)` |
-| Whole error dictionary printed on page | Used `{{ errors }}` | Use `{{ errors.email }}` / `{{ errors.password }}` |
-| Password error showed under the wrong field | Password block checked `errors.email` | Changed to `errors.password` |
-| JS file 404 (not found) | File was in `static/css/js/` | Moved to `static/js/` |
-| Show button did nothing | Ids and values had no quotes, e.g. `getElementById(password)`, so JS read them as variable names | Added quotes, e.g. `"password"`, `"show-password"`, `"text"` |
-| JS form check did nothing | Used `getElementById("post")`; "post" is the method, not an id | Added `id="login-form"` and used that |
-| Typo stopped nav highlight working | `'dashbaord'` | `'dashboard'` |
-| Every user had role "customer" | Copied the same line six times | Gave each user their own role |
-| Password check would always fail | `check_password_hash(user, hash)`: passed the whole dictionary and Python's built-in `hash` | `check_password_hash(user["hash"], password)` |
-| Correct login would crash (500 KeyError) | `session["hash"] = user["password"]`: there's no "password" key, and the hash shouldn't go in a cookie | `session["role"] = user["role"]` |
-| Header email was blank | Read `session.email` but saved it as `session["user"]` | `session.user`; the name you save under is the name you read back |
+| ID | Change | Bug | Cause | Fix |
+|----|--------|-----|-------|-----|
+| B1 | C1 | Nothing ran when starting the app | app.py and requirements.txt weren't saved, so they were empty | Saved both files (Ctrl + S) |
+| B2 | C1 | Program ended straight away with no server | `if __name__ == "__main__":` and `app.run(debug=True)` were indented inside home(), after the return, so they never ran | Un-indented them to the left edge |
+| B3 | C2 | Page still showed plain text after editing | The edits to app.py and home.html weren't saved, so Flask ran the old code | Saved the files; tip: File > Auto Save |
+| B4 | C2 | Invalid HTML (found by checking the code) | body was inside title, and then inside head | Closed the title and head, then put body after them as a separate section |
+| B5 | C3 | "lang="en"" showed as text at the top of the page | It was written on its own line outside the html tag | Moved it inside the opening tag: `<html lang="en">` |
+| B6 | C3 | main was inside header | header wasn't closed first | Closed header, so header, main and footer are separate sections |
+| B7 | C3 | Page had two doctypes | home.html had its own `<!DOCTYPE html>` before `{% extends %}` | Removed it, so extends is the first line |
+| B8 | C3 | Title tags in home.html did nothing | Text outside blocks in a child template is ignored | Removed the `<title>` tags around the title block |
+| B9 | C4 | Styles matched nothing | Wrote body:root / header:root, but :root isn't attached to other selectors | One separate :root block for the variables, and plain body/header/main rules |
+| B10 | C4 | No styles loaded | style.css wasn't linked in base.html | Added the `<link>` with url_for |
+| B11 | C4 | Page background was dark green | --background was #143D33 (the dark sidebar green) | Changed it to the light grey #F4F6F5 |
+| B12 | C4 | Font wasn't applied | The rule was written as ":body", so the browser ignored it | Changed it to "body" |
+| B13 | C4 | Extra colours did nothing | They were "stored" in var{ } blocks | Moved them into :root; var() is only for using a variable |
+| B14 | C4 | Page stayed white | body didn't use the colour and background variables | Added color and background to body |
+| B15 | C5 | Invalid HTML: a button inside a button | Wrote `<input type="submit">` inside a `<button>` | One `<button type="submit">Log in</button>` |
+| B16 | C5 | Email box disappeared | The input's attributes were put on the label (`<label input type="email">`) | Label and input as two separate tags, linked with for="email" / id="email" |
+| B17 | C5 | Nothing would be sent to Flask | The inputs had no name attribute | Added name="email" and name="password" |
+| B18 | C5 | Wrong wording in the title | "Login" is a noun; "log in" is the action | Changed the title to "Log in" |
+| B19 | C6 | Input border stayed the browser default | Used `color` instead of the border colour | Put the colour variable in the border shorthand |
+| B20 | C6 | Border line ignored | Written with commas (1px, solid, ...); shorthand values are separated by spaces | `border: 1px solid var(--field-border);` |
+| B21 | C6 | Nothing changed when tabbing | The :focus-visible rule wasn't saved | Saved the file |
+| B22 | C6 | Every input had an outline all the time | `input, button:focus-visible` – each side of the comma is a separate selector | `input:focus-visible, button:focus-visible` |
+| B23 | C6 | Outline had no colour | The colour was missing from the outline | Added var(--primary) |
+| B24 | C6 | Focus rule matched nothing | A missing comma made it a descendant selector ("a button inside an input") | Put the comma back |
+| B25 | C7 | Form ignored method and action | Written as separate tags (`<method>`, `<action>`), which aren't HTML tags | Wrote them as attributes inside the opening `<form>` tag |
+| B26 | C7 | Form not closed | The closing `</form>` tag had been deleted | Put it back after the button |
+| B27 | C7 | url_for didn't work | Written without {{ }} and with the file name: url_for(login.html); then url_for('templates/login.html') | `{{ url_for('login') }}` – url_for takes the function name in quotes |
+| B28 | C7 | SyntaxError, and the route still only allowed GET | Added a second @app.route("/login", ...) with no function under it | Deleted the extra line and added methods=[...] to the original decorator |
+| B29 | C7 | Changes didn't take effect | app.py wasn't saved (several times) | Saved (Ctrl/Cmd + S); tip: File > Auto Save |
+| B30 | C7 | error was never set | `error = print("...")` – print only writes to the terminal and returns None | `error = "Please enter your email and password"` |
+| B31 | C7 | UnboundLocalError on submit | `request.form.get(email, "")` had no quotes, so Python read email as a variable; next attempt `.get(email, "email")` | `.get("email", "")` and `.get("password", "")` – first slot is the field name, second is the default |
+| B32 | C7 | Home page showed the log in form | error=error was added to the return in home(), which was changed to render login.html (with colour="green" copied from an example) | home() back to render_template("home.html"); error=error added to the return in login() |
+| B33 | C7 | Page printed the word "Error" instead of the message | Used `{% if post=error %}` and `<p> Error</p>` | `{% if error %}` and `{{error}}`, moved under the h1 |
+| B34 | C8 | Error message not styled | Wrote `error {` without the dot, so CSS looked for an `<error>` tag | `.error {` (a dot means a class) |
+| B35 | C9 | Layout and white links didn't apply | Three missing semicolons (justify-content and align-items in header, color in nav a), so CSS dropped those lines | Added the semicolons |
+| B36 | C11 | Nav links disappeared | Wrapped each whole link in `{% if error %}` – wrong condition, and it hid the link instead of adding the attribute | Put the if inside each `<a>` tag with request.endpoint |
+| B37 | C11 | Current page highlight didn't show | `nav a [aria-current="page"]` with a space means "something inside a link" | `nav a[aria-current="page"]` with no space |
+| B38 | C12 | 500 error (UnboundLocalError) when submitting log in | The second `if` was indented wrongly, so a variable was used before it was set | Fixed the indentation |
+| B39 | C12 | Correct password never accepted | `check_password_hash` was given the email instead of the stored hash | Pass `stored_hash` as the first argument |
+| B40 | C12 | SyntaxError on log in | Wrote `"user": session["user"] = email` | `session["user"] = email` |
+| B41 | C12 | BuildError / TypeError on redirect | `url_for` was given a file name (`"home.html"`) or no quotes (`home`) | Use the function name in quotes: `url_for("home")` |
+| B42 | C12 | Log in didn't redirect | `redirect(...)` without `return` | Added `return` |
+| B43 | C12 | KeyError on log out | Wrote `session.pop("user, None")` (one string) | `session.pop("user", None)` |
+| B44 | C12 | Test user's email was misspelt ("tnetheret"), so the intended address would count as unknown | Typo in the USERS key | Fixed in C13 (found in the git history) |
+| B45 | C12 | Wrong default in `session.pop("user", "None")` | None was written in quotes, so it was the text "None" | Fixed in C13: `None` without quotes (found in the git history) |
+| B46 | C13 | Dashboard nav highlight didn't work | Typo: `'dashbaord'` | `'dashboard'` |
+| B47 | C14 | Whole error dictionary printed on the page | Used `{{ errors }}` | `{{ errors.email }}` / `{{ errors.password }}` |
+| B48 | C14 | Password error showed under the wrong field | The password block checked `errors.email` | Changed it to `errors.password` |
+| B49 | C15 | JS file 404 (not found) | The file was in `static/css/js/` | Moved it to `static/js/` |
+| B50 | C15 | Show button did nothing | Ids and values had no quotes, e.g. `getElementById(password)`, so JS read them as variable names | Added quotes, e.g. `"password"`, `"show-password"`, `"text"` |
+| B51 | C15 | A stray "2" after `</html>` in base.html, which browsers show at the bottom of the page | Typo when adding the script tag | Fixed in C17 (found in the git history) |
+| B52 | C16 | JS form check did nothing | Used `getElementById("post")`; "post" is the method, not an id | Added `id="login-form"` and used that |
+| B53 | C17 | Every user had role "customer" | Copied the same line six times | Gave each user their own role |
+| B54 | C17 | Password check would always fail | `check_password_hash(user, hash)` passed the whole dictionary and Python's built-in `hash` | `check_password_hash(user["hash"], password)` |
+| B55 | C17 | Correct log in would crash (500 KeyError) | `session["hash"] = user["password"]`: there's no "password" key, and the hash shouldn't go in a cookie | `session["role"] = user["role"]` |
+| B56 | C17 | Header email was blank | Read `session.email` but saved it as `session["user"]` | `session.user` – the name you save under is the name you read back |
+| B57 | C18 | 500 BuildError on /my-tickets when logged out | `redirect(url_for("customer"))` – there's no function called customer | First changed to `url_for("dashboard")`, which worked but took a detour (two redirects); then `url_for("login")` |
+| B58 | C18 | 500 TemplateNotFound on /my-tickets | `render_template("my_tickets.html")` left out the `customer/` subfolder | `render_template("customer/my_tickets.html")` |
+| B59 | C18 | Template file named `My_tickets.html` | Capital M; Windows and Mac ignore capitals, but Linux servers don't, so it would break when deployed | Renamed to `my_tickets.html` |
+| B60 | C19 | Customers went to the dashboard instead of My tickets | `if user["role"] == "My tickets"` compared the role with the page name; roles are stored as "customer", "tier1" etc., so it was never true | `if user["role"] == "customer":` |
+| B61 | C20 | Role checks never ran, so every role could open every page | The new `if` was indented inside the "not logged in" `if`, after its `return`, so Python never reached it | Moved the role check back 4 spaces so it comes after the log in check, not inside it |
+| B62 | C20 | Role check incomplete | The blanks from the example were left in: `"___"` and `abort(___)` | `if session["role"] == "customer": abort(403)` in dashboard(); `!= "customer"` in my_tickets() |
+| B63 | C20 | 500 error (KeyError) on /dashboard for an old session that has "user" but no "role" (e.g. someone who logged in before C17 and still has the old cookie) | The log in check looks for "user", then `session["role"]` assumes the role is there | Fixed in C21: both routes check `if "role" not in session:` (retest T52) |
+| B64 | C21 | App crashed on start-up | Wrote `@app.route(404)` instead of `@app.errorhandler(403)`: route() expects a URL text starting with "/", not a number; and 404 was copied from the example instead of 403 | First changed 404 to 403 (still crashed, T49), then `route` to `errorhandler`: `@app.errorhandler(403)` |
+| B65 | C21 | Customers see a Dashboard link in the nav, which leads to "Access denied" | base.html shows Dashboard to every logged-in user; it doesn't check the role | **Open** – next step: show My tickets to customers and Dashboard to staff |
