@@ -19,10 +19,14 @@
             <nav>
                 <a href="{{url_for('home')}}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
                 {% if session.role %}
-                    <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-                    <a href="{{url_for('logout')}}">Log out</a>
+                    {% if session.role == "customer" %}
+                        <a href="{{url_for('my_tickets')}}" {% if request.endpoint == 'my_tickets' %}aria-current="page"{% endif %}>My tickets</a>
+                    {% else %}
+                        <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+                    {% endif %}
+                        <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
-                <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+                    <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
                 {% endif %}
             </nav>
         </header>

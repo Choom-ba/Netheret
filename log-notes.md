@@ -38,6 +38,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C19 | 01/12/2026 | Pre-Alpha V0.19 | not committed yet | Role-specific home page after log in |
 | C20 | 01/12/2026 | Pre-Alpha V0.20 | not committed yet | Block the wrong roles with 403 |
 | C21 | 01/12/2026 | Pre-Alpha V0.21 | not committed yet | Custom 403 "Access denied" page |
+| C22 | 01/12/2026 | Pre-Alpha V0.22 | not committed yet | Nav links match the user's role |
 
 ---
 
@@ -464,6 +465,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C22 – Nav links match the user's role
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.22 · **Commit:** not committed yet (suggested: "Role-aware nav")
+**Files:** templates/base.html
+
+**What changed**
+- The nav now asks two questions, one inside the other: "is anyone logged in?" (`{% if session.role %}`), and then "are they a customer?" (`{% if session.role == "customer" %}`).
+- Customers see Home, **My tickets**, Log out. Staff (tier1–3, manager, admin) see Home, **Dashboard**, Log out. Logged-out visitors see Home, Log in.
+- The My tickets link uses `url_for('my_tickets')` and gets `aria-current="page"` (amber underline) on its own page, like the other links.
+- Fixes B65: customers no longer get a Dashboard link that leads to "Access denied".
+
+**Why:** FR02 – "menus, pages and data restricted to that role"; usability NFR (consistent navigation, no links to pages the user can't open). Completes Week 2 Task 7.
+
+**Sources**
+- Jinja docs (nested if blocks).
+- Claude (AI tutor) explained nested ifs with a diagram and a nav shape with blanks, and checked my code. I wrote it myself. Claude ran the tests (Flask test client, and Playwright + Chromium for the screenshot).
+
+**Tests:** T53–T57 · **Bugs:** B66–B67 (B65 fixed here)
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -525,6 +546,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T50 | C21 | Custom 403 page in the browser (automated browser test) | Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), then open /dashboard | Status 403; "Access denied" page with the site header, nav, footer, message and a link home | Status 403; page shows "Access denied", "You don't have permission to view this page" and "Go to the home page" inside the normal layout. Screenshot: evidence/T50_customer_403_page.png. Also noticed: the customer's nav still shows a Dashboard link (B65) | Pass |
 | T51 | C21 | 403 page content and role access (regression) | Flask test client: the 8 requests from T45, then the 403 page's content | As T46; 403 page has heading, message, header and a link to / | All 8 as expected; 403 page has all four | Pass |
 | T52 | C21 | Retest T47: old session with no role | Flask test client: session has "user" but no "role", GET /dashboard and /my-tickets | Sent to log in, no crash | Both 302 redirect to /login | Pass |
+| T53 | C22 | Nav links match the role | Flask test client: open / logged out, /my-tickets as customer, /dashboard as tier1 and admin; read the nav links | Logged out: Home, Log in. Customer: Home, My tickets, Log out. Staff: Home, Dashboard, Log out | Every page crashed (500): TemplateSyntaxError in base.html (B66) | Fail |
+| T54 | C22 | Retest T53 | Same as T53 | As T53 | No crash (B66 fixed). Logged out and staff correct, but the customer still saw Dashboard instead of My tickets (B67) | Fail |
+| T55 | C22 | Retest T54 (plus role access check) | Same as T53, and the 8 requests from T45 | As T53; access as T46 | Role fixed, but every page a customer opened crashed (500): `url_for('not_found')` – not_found is the 403 error handler, not a page (B67). Staff and logged out still fine | Fail |
+| T56 | C22 | Retest T55: nav for each role | Flask test client as T53, plus Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory) | As T53; My tickets underlined in amber on its own page | Logged out: Home, Log in. Customer: Home, My tickets (current), Log out. tier1 and admin: Home, Dashboard (current), Log out. Screenshot: evidence/T56_customer_nav_my_tickets.png | Pass |
+| T57 | C22 | Regression: role access, 403 page, old sessions | Flask test client: the 8 requests from T45, the 403 page content, a session with no role | As T46, T51 and T52 | All as expected | Pass |
 
 ---
 
@@ -596,4 +622,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B62 | C20 | Role check incomplete | The blanks from the example were left in: `"___"` and `abort(___)` | `if session["role"] == "customer": abort(403)` in dashboard(); `!= "customer"` in my_tickets() |
 | B63 | C20 | 500 error (KeyError) on /dashboard for an old session that has "user" but no "role" (e.g. someone who logged in before C17 and still has the old cookie) | The log in check looks for "user", then `session["role"]` assumes the role is there | Fixed in C21: both routes check `if "role" not in session:` (retest T52) |
 | B64 | C21 | App crashed on start-up | Wrote `@app.route(404)` instead of `@app.errorhandler(403)`: route() expects a URL text starting with "/", not a number; and 404 was copied from the example instead of 403 | First changed 404 to 403 (still crashed, T49), then `route` to `errorhandler`: `@app.errorhandler(403)` |
-| B65 | C21 | Customers see a Dashboard link in the nav, which leads to "Access denied" | base.html shows Dashboard to every logged-in user; it doesn't check the role | **Open** – next step: show My tickets to customers and Dashboard to staff |
+| B65 | C21 | Customers see a Dashboard link in the nav, which leads to "Access denied" | base.html shows Dashboard to every logged-in user; it doesn't check the role | Fixed in C22: a second if inside the nav shows My tickets to customers and Dashboard to staff |
+| B66 | C22 | Every page crashed with a 500 TemplateSyntaxError | A stray quote mark in base.html: `{% if session.role "%}`. base.html is used by every page, so one mistake breaks the whole site | Deleted the stray `"` |
+| B67 | C22 | My tickets link incomplete, then customers still saw Dashboard | Blanks left in: `session.role == ""` and `url_for('___')`; then filled with "tickets", which is neither a role nor a function name; then `url_for('not_found')`, the 403 handler, which has no page | `session.role == "customer"` and `url_for('my_tickets')` – a role from USERS, and a page's function name |

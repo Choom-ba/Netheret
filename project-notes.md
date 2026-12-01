@@ -124,10 +124,10 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 _Last updated: 01/12/2026 (Windows PC)_
 
-**Finished:** C1–C21 (see log-notes.md). C1–C17 are committed (latest 9db3cdd). C18–C21 (My tickets page, role-specific home after log in, 403 role checks, custom 403 page) may not be committed yet – check `git status`.
+**Finished:** C1–C22 (see log-notes.md). Week 2 Task 7 (log in, log out and role checks) is complete. C1–C17 are committed (latest 9db3cdd). C18–C22 (My tickets page, role-specific home, 403 role checks, custom 403 page, role-aware nav) may not be committed yet – check `git status`.
 
-**Next step: B65 – role-aware nav** (customers see My tickets, staff see Dashboard; at the moment customers get a Dashboard link that leads to the 403 page). That finishes Week 2 Task 7.
-Then the customer screens: "Log a new request" form (ticket title 5–80, description 20–2000, validated in JS and on the server), then the staff screens.
+**Next step: customer screen "Log a new request"** (FR03): a form with ticket title (5–80 characters) and description (20–2000), validated in JS and on the server with the messages from the design. Customers only (403 for staff), with a link from My tickets. No database until Week 3, so on success just show a confirmation message.
+Then the staff screens (Ticket queue, Knowledge base, Scheduler, Dashboard).
 Testing scripts used so far (Flask test client and Playwright) are in Claude's scratch folder on the Windows PC; recreate them if needed.
 
 **Loose ends**
