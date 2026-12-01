@@ -5,8 +5,14 @@ app = Flask(__name__)
 
 app.secret_key = "7t3rxnop§o2rm3r§p3[]rtmtoin3[§2nt2i§[nt3gme,tp'kto3[rtmr[§23mtr[23r§omrt2t0§84p7"
 
+TEST_HASH = "scrypt:32768:8:1$y026LMitqHTCUFGQ$310a10afc661dbe516c385fbbb3f94ee6d6c8d0a48fdbcb983701b2101eef36e16aa3f2d80e6533405f99a4c3c25bd52075ca65c636387c8fd44f9834a8920e7"
 USERS = {
-    "user@netheret.com": "scrypt:32768:8:1$y026LMitqHTCUFGQ$310a10afc661dbe516c385fbbb3f94ee6d6c8d0a48fdbcb983701b2101eef36e16aa3f2d80e6533405f99a4c3c25bd52075ca65c636387c8fd44f9834a8920e7"
+    "customer@netheret.com": {"hash": TEST_HASH, "role": "customer"},
+    "tier1@netheret.com": {"hash": TEST_HASH, "role": "tier1"},
+    "tier2@netheret.com": {"hash": TEST_HASH, "role": "tier2"},
+    "tier3@netheret.com": {"hash": TEST_HASH, "role": "tier3"},
+    "manager@netheret.com": {"hash": TEST_HASH, "role": "manager"},
+    "admin@netheret.com": {"hash": TEST_HASH, "role": "admin"}
 }
 
 @app.route("/")
@@ -30,12 +36,13 @@ def login():
             errors["password"] = "Your password must be at least 12 characters"
 
         if not errors:
-            stored_hash = USERS.get(email)
+            user = USERS.get(email)
         
-            if stored_hash is None or not check_password_hash(stored_hash, password):
+            if user is None or not check_password_hash(user["hash"], password):
                 error = ("Incorrect email or password")
             else:
                 session["user"] = email
+                session["role"] = user["role"]
                 return redirect(url_for("dashboard"))
 
     return render_template("login.html", error=error, errors=errors)
@@ -43,6 +50,7 @@ def login():
 @app.route("/logout")
 def logout():
     session.pop("user", None)
+    session.pop("role", None)
     return redirect(url_for("home"))
 
 @app.route("/dashboard")

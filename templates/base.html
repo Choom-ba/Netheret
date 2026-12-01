@@ -13,12 +13,12 @@
     <body>
         <header>
             Netheret ServiceHub
-            {% if session.user %}
-            <span>Logged in as {{ session.user }}</span>
+            {% if session.role %}
+            <span>Logged in as {{ session.user }} ({{ session.role }})</span>
             {% endif %}
             <nav>
                 <a href="{{url_for('home')}}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
-                {% if session.user %}
+                {% if session.role %}
                     <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                     <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
@@ -31,4 +31,4 @@
     <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
     </body>
 
-</html>2
+</html>
