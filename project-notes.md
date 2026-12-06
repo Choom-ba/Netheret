@@ -124,7 +124,8 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 _Last updated: 01/12/2026 (Windows PC)_
 
-**Finished:** C1–C22 (see log-notes.md). Week 2 Task 7 (log in, log out and role checks) is complete. C1–C17 are committed (latest 9db3cdd). C18–C22 (My tickets page, role-specific home, 403 role checks, custom 403 page, role-aware nav) may not be committed yet – check `git status`.
+**Finished and committed:** C1–C22 (see log-notes.md). Week 2 Task 7 (log in, log out and role checks) is complete. Latest commit: 0e50ed6.
+**In progress (from 06/12/2026):** C23 "Log a new request". Step 1 (page, form, link from My tickets, textarea styling) finished and tested (T58–T65, B68–B73), not committed yet. **Now on Step 2:** server-side validation in `new_request()` – title 5–80, description 20–2000, per-field errors like login, and keep what the customer typed. Then Step 3 confirmation message, Step 4 JS validation.
 
 **Next step: customer screen "Log a new request"** (FR03): a form with ticket title (5–80 characters) and description (20–2000), validated in JS and on the server with the messages from the design. Customers only (403 for staff), with a link from My tickets. No database until Week 3, so on success just show a confirmation message.
 Then the staff screens (Ticket queue, Knowledge base, Scheduler, Dashboard).

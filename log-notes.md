@@ -34,11 +34,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C15 | 30/11/2026 | Pre-Alpha V0.15 | 1f62271 | Show/hide password button |
 | C16 | 30/11/2026 | Pre-Alpha V0.16 | 8a5b8c8 | Browser-side validation for the log in form |
 | C17 | 01/12/2026 | Pre-Alpha V0.17 | 9db3cdd | User roles saved at log in |
-| C18 | 01/12/2026 | Pre-Alpha V0.18 | not committed yet | Customer "My tickets" page |
-| C19 | 01/12/2026 | Pre-Alpha V0.19 | not committed yet | Role-specific home page after log in |
-| C20 | 01/12/2026 | Pre-Alpha V0.20 | not committed yet | Block the wrong roles with 403 |
-| C21 | 01/12/2026 | Pre-Alpha V0.21 | not committed yet | Custom 403 "Access denied" page |
-| C22 | 01/12/2026 | Pre-Alpha V0.22 | not committed yet | Nav links match the user's role |
+| C18 | 01/12/2026 | Pre-Alpha V0.18 | 4892a95 | Customer "My tickets" page |
+| C19 | 01/12/2026 | Pre-Alpha V0.19 | 4892a95 | Role-specific home page after log in |
+| C20 | 01/12/2026 | Pre-Alpha V0.20 | 4892a95 | Block the wrong roles with 403 |
+| C21 | 01/12/2026 | Pre-Alpha V0.21 | 4892a95 | Custom 403 "Access denied" page |
+| C22 | 01/12/2026 | Pre-Alpha V0.22 | 0e50ed6 | Nav links match the user's role |
+| C23 | 06/12/2026 | Pre-Alpha V0.23 | not yet | "Log a new request" page and form (in progress) |
 
 ---
 
@@ -389,7 +390,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C18 – Customer "My tickets" page
-**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.18 · **Commit:** not committed yet (suggested: "My tickets page")
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.18 · **Commit:** "Role checks and 403 page" (4892a95)
 **Files:** app.py, templates/customer/my_tickets.html (new)
 
 **What changed**
@@ -409,7 +410,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C19 – Role-specific home page after log in
-**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.19 · **Commit:** not committed yet (suggested: "Role-specific home page after log in")
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.19 · **Commit:** "Role checks and 403 page" (4892a95)
 **Files:** app.py
 
 **What changed**
@@ -425,7 +426,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C20 – Block the wrong roles with 403
-**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.20 · **Commit:** not committed yet (suggested: "Block wrong roles with 403")
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.20 · **Commit:** "Role checks and 403 page" (4892a95)
 **Files:** app.py
 
 **What changed**
@@ -446,7 +447,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C21 – Custom 403 "Access denied" page
-**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.21 · **Commit:** not committed yet (suggested: "Custom 403 page")
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.21 · **Commit:** "Role checks and 403 page" (4892a95)
 **Files:** app.py, templates/403.html (new)
 
 **What changed**
@@ -466,7 +467,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C22 – Nav links match the user's role
-**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.22 · **Commit:** not committed yet (suggested: "Role-aware nav")
+**Date:** 01/12/2026 · **Version:** Pre-Alpha V0.22 · **Commit:** "Role checks, 403 page and role-aware nav" (0e50ed6)
 **Files:** templates/base.html
 
 **What changed**
@@ -482,6 +483,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Claude (AI tutor) explained nested ifs with a diagram and a nav shape with blanks, and checked my code. I wrote it myself. Claude ran the tests (Flask test client, and Playwright + Chromium for the screenshot).
 
 **Tests:** T53–T57 · **Bugs:** B66–B67 (B65 fixed here)
+
+---
+
+### C23 – "Log a new request" page and form (in progress)
+**Date:** 06/12/2026 · **Version:** Pre-Alpha V0.23 · **Commit:** not yet
+**Files:** app.py, templates/customer/new_request.html (new), templates/customer/my_tickets.html, static/css/style.css
+
+**What changed (step 1 of 4: page and form)**
+- New route `/new-request` (function `new_request`, GET and POST). It has the same two checks as My tickets: not logged in → log in page; not a customer → 403.
+- New template `customer/new_request.html` with a form: a title box (`<input>`) and a description box (`<textarea>`, a box for several lines of text, 6 rows tall).
+- A link from My tickets to the new page.
+- style.css: the input rule and the keyboard focus rule now include `textarea`, so the description box has the same font, border and green focus outline as the title box. One rule can style several elements by listing them with commas.
+- **Step 1 finished 06/12/2026.** Still to come: server-side validation (title 5–80 characters, description 20–2000), a confirmation message, and JavaScript validation.
+
+**Why:** FR03 – customers log a support request online without phoning; acceptance point: a customer can log a request in 3 clicks or fewer (Log in → My tickets → Log a new request). FR02 – only customers can open it.
+
+**Sources**
+- MDN Web Docs (`<textarea>`, `rows`).
+- Claude (AI tutor) explained textarea and gave the step list, and checked my code. I wrote the route and templates myself. Claude ran the tests (Flask test client).
+
+**Tests:** T58–T65 · **Bugs:** B68–B73
 
 ---
 
@@ -551,6 +573,14 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T55 | C22 | Retest T54 (plus role access check) | Same as T53, and the 8 requests from T45 | As T53; access as T46 | Role fixed, but every page a customer opened crashed (500): `url_for('not_found')` – not_found is the 403 error handler, not a page (B67). Staff and logged out still fine | Fail |
 | T56 | C22 | Retest T55: nav for each role | Flask test client as T53, plus Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory) | As T53; My tickets underlined in amber on its own page | Logged out: Home, Log in. Customer: Home, My tickets (current), Log out. tier1 and admin: Home, Dashboard (current), Log out. Screenshot: evidence/T56_customer_nav_my_tickets.png | Pass |
 | T57 | C22 | Regression: role access, 403 page, old sessions | Flask test client: the 8 requests from T45, the 403 page content, a session with no role | As T46, T51 and T52 | All as expected | Pass |
+| T58 | C23 | Only customers can open /new-request | Flask test client: GET /new-request logged out, and as customer, tier1 and admin | Logged out → /login; customer 200 with the form; tier1 and admin 403 | Logged out → /login, tier1 403, admin 403 (all correct), but customer got 500: BuildError, could not build url for endpoint '' (B68) | Fail |
+| T59 | C23 | My tickets still works and links to the new page | Flask test client: GET /my-tickets as customer | 200; a link with href="/new-request" | 500: TemplateSyntaxError, expected token ',', got 'new_request' (B69). My tickets was working before this change (T56) | Fail |
+| T60 | C23 | Retest T58 and T59 | Flask test client: GET /new-request logged out, and as customer, tier1 and admin; GET /my-tickets as customer | As T58 and T59; the form posts to /new-request and has a textarea | Logged out → /login; customer 200 with the form (action="/new-request", textarea); tier1 403; admin 403. My tickets 200 with a link to /new-request | Pass |
+| T61 | C23 | Customer reaches and sends the form (automated browser test) | Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), click "Log a new request", fill title "Printer offline" and a description, click Send request | Form reached in 2 clicks after log in; both boxes inside the form; Send makes a POST to /new-request and shows the form again (no handling yet) | 2 clicks; both boxes inside the form; textarea 6 rows; POST /new-request → 200, form shown again; no JavaScript errors. Screenshot: evidence/T61_new_request_form.png. Noticed: the description box uses a different font and a black border (B72) | Pass |
+| T62 | C23 | Labels linked to their boxes (accessibility) | Playwright: count `label[for=...]` for title and description; click the Description label | Both labels linked; clicking Description puts the cursor in the box | Title linked; Description label has no `for`, so clicking it does nothing (B71, still open) | Fail |
+| T63 | C23 | Retest T62, and textarea style (B72) | Flask test client: read each label's `for` on /new-request; list the style.css rules that mention textarea | Description label `for="description"`; textarea in the input rule and the focus rule | Description label now says `for="title"` – both labels point at the title box (B71). No CSS rule mentions textarea yet (B72 – style.css not changed or not saved) | Fail |
+| T64 | C23 | Retest T63 | Same as T63 | As T63 | Description label now `for="submit"` – there's no box with that id (B71). CSS: `input, textarea` correct; but the focus rule says `textarea` instead of `textarea:focus-visible`, so the description box would always have the green outline, even when not selected (B73) | Fail |
+| T65 | C23 | Retest T64: labels, textarea style and focus (automated browser test) | Flask test client: label `for` values and CSS rules. Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), click through to the form, click the Description label, click Title then press Tab, fill in and send | Both labels linked; clicking Description puts the cursor in the box; textarea uses Lexend and the grey border; green outline only when focused; form still sends | Labels `for="title"` and `for="description"`; clicking Description focuses the box; Tab from Title goes to Description and shows the green outline; textarea font Lexend, border 1px solid #7A858D; still 2 clicks after log in; POST /new-request 200; no JavaScript errors. Screenshots: evidence/T65_description_focus.png, evidence/T65_new_request_form_styled.png | Pass |
 
 ---
 
@@ -625,3 +655,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B65 | C21 | Customers see a Dashboard link in the nav, which leads to "Access denied" | base.html shows Dashboard to every logged-in user; it doesn't check the role | Fixed in C22: a second if inside the nav shows My tickets to customers and Dashboard to staff |
 | B66 | C22 | Every page crashed with a 500 TemplateSyntaxError | A stray quote mark in base.html: `{% if session.role "%}`. base.html is used by every page, so one mistake breaks the whole site | Deleted the stray `"` |
 | B67 | C22 | My tickets link incomplete, then customers still saw Dashboard | Blanks left in: `session.role == ""` and `url_for('___')`; then filled with "tickets", which is neither a role nor a function name; then `url_for('not_found')`, the 403 handler, which has no page | `session.role == "customer"` and `url_for('my_tickets')` – a role from USERS, and a page's function name |
+| B68 | C23 | Customers got a 500 error on /new-request | The form's action was `url_for('')` – the function name was left empty, so Flask had no page to build a URL for | `url_for('new_request')` (retest T60) |
+| B69 | C23 | My tickets crashed (500) for customers | The link was written as `<link href="{{ url_for('filename='new_request') }}">`: `<link>` is for loading files like CSS, not a clickable link (that's `<a>`), and the quote marks were mixed up (`'filename='` then `new_request` outside the quotes), which Jinja can't read. `filename=` is only used for static files | `<a href="{{ url_for('new_request') }}">` (retest T60) |
+| B70 | C23 | Form boxes are outside the form, so Send would send nothing | `<form ...></form>` was opened and closed on the same line, before the boxes and button | Moved `</form>` to after the button (T61: both boxes inside the form) |
+| B71 | C23 | Description label not linked to its box; button says "Log in" | `<label>` had no `for="description"`, so clicking it doesn't go to the box and screen readers don't read it out; the button text was copied from login.html | Button changed to "Send request" (T61). Label `for` still open (T62); then `for="title"` was copied without changing it, so both labels pointed at the title box (T63); then `for="submit"`, which isn't the id of anything on the page (T64). Fixed: `for="description"`, matching the textarea's id (T65) |
+| B72 | C23 | Description box looks different from the title box: small monospace font and a thick black border | style.css only styles `input`, not `textarea`. Browsers give textareas their own font and border | Added textarea to the same rule: `input, textarea {` (T65) |
+| B73 | C23 | Description box would always show the green focus outline | In the focus rule, `textarea` was added without `:focus-visible`. A plain `textarea` means "every textarea, all the time", not "a textarea that has keyboard focus" | `textarea:focus-visible` (T65) |

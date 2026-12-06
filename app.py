@@ -77,6 +77,17 @@ def my_tickets():
 
     return render_template ("customer/my_tickets.html")
 
+@app.route("/new-request", methods=["GET", "POST"])
+def new_request():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] != "customer":
+        abort(403)
+
+    return render_template ("customer/new_request.html")
+
+
 @app.errorhandler(403)
 def not_found(error):
     return render_template("403.html"), 403
