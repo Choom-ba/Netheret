@@ -54,7 +54,7 @@ def login():
                 if user["role"] == "customer":
                     return redirect(url_for("my_tickets"))
                 elif user["role"] in ["tier1", "tier2", "tier3"]:
-                    return redirect(url_for("Ticket_queue"))
+                    return redirect(url_for('queue'))
                 else:
                     return redirect(url_for("dashboard"))
 

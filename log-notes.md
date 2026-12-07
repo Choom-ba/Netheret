@@ -512,14 +512,16 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ### C24 – Ticket queue for staff (in progress)
 **Date:** 07/12/2026 · **Version:** Pre-Alpha V0.24 · **Commit:** not yet
-**Files:** app.py, templates/staff/queue.html (new)
+**Files:** app.py, templates/staff/queue.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: page and table of sample tickets)**
 - New route `/queue` (function `queue`): not logged in → log in page; wrong role → 403. Allowed roles are checked with `not in [...]`, a list.
 - New folder templates/staff and template `staff/queue.html` with a `<table>`: `<thead>` with `<th scope="col">` headings (screen readers announce the column) and a `{% for ticket in tickets %}` loop that makes one row per ticket.
 - `TICKETS`: a list of 4 sample ticket dictionaries (ref, title, customer, priority, status, tier), until the database in Week 3. NH-1003 and NH-1004 written by Claude (AI) at my request – record in the Source Log.
 - **Step 1 finished 07/12/2026:** T97–T98 pass.
-- **Step 2 started 07/12/2026 (in progress):** login sends Tier 1–3 to the queue with an `elif ... in [...]`; base.html gets a Queue link hidden from the admin with `{% if session.role != "admin" %}`. First attempt: T99, B96–B97.
+- **Step 3 finished 07/12/2026 (priority badges, T104):** each priority is shown as a coloured pill with a symbol and the word (▲ High red, ● Medium amber, ▼ Low green), so it never relies on colour alone. The symbol has `aria-hidden="true"` so screen readers only say the word. The class comes from the data with the Jinja filter `|lower` (`badge-high` etc.). The six colours are new CSS variables in `:root` (`--high-bg`, `--high-text` …), and `.success` now uses `--low-bg`/`--low-text` instead of repeated hex codes. **Written by Claude (AI) at my request** – the template line, the variables and the badge rules (record in the Source Log).
+- **Design change (07/12/2026, T105):** removed the ▲ ● ▼ symbols; badges are now **colour + word** only. Reason: the word alone already means priority isn't shown by colour alone (WCAG 1.4.1 Use of Colour), and it's simpler. The design mentioned Tabler Icons; I chose not to add an icon library for this. Done by Claude (AI) at my request.
+- **Step 2 finished 07/12/2026 (T103):** login sends Tier 1–3 to the queue with an `elif ... in [...]`; base.html gets a Queue link hidden from the admin with `{% if session.role != "admin" %}`. First attempt: T99, B96–B97.
 
 **Why:** FR04 – staff see a queue of tickets to work on; FR02 – only Tier 1–3 and the Manager can see it.
 
@@ -527,7 +529,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - MDN Web Docs (`<table>`, `<th scope>`); Jinja docs (`for` loops).
 - Claude (AI tutor) gave the step list, the table shape and the first two sample tickets, wrote sample tickets NH-1003 and NH-1004 when I asked, checked my code and ran the tests (Flask test client). I wrote the route and template myself.
 
-**Tests:** T95–T101 · **Bugs:** B91–B98
+**Tests:** T95–T105 · **Bugs:** B91–B100
 
 ---
 
@@ -641,6 +643,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T99 | C24 | Each role lands on its home page with the right nav (step 2) | Flask test client: log in as each role (temporary test password in memory), follow the redirect, read the nav links | customer → /my-tickets; tier1–3 → /queue with Queue highlighted; manager and admin → /dashboard; admin has no Queue link | tier1–3 still go to /dashboard (B96). Every page, even Home, gives 500 TemplateSyntaxError (B97) | Fail |
 | T100 | C24 | Retest T99 | Same as T99 | Same as T99 | Still 500 on every page: now one `{% endif %}` too many (B97). tier1–3 still go to /dashboard (B96) | Fail |
 | T101 | C24 | Retest T100: home page and nav for each role | Flask test client: Home logged out; log in as each role (temporary test password in memory), follow the redirect, read the nav | No crashes; customer → My tickets; tier1–3 → queue with it highlighted; admin → Dashboard with no queue link | Logged out: Home, Log in. customer → /my-tickets (My tickets highlighted). tier1, tier2, tier3 → /queue (Queue highlighted, Dashboard, Log out). admin → /dashboard, no Queue link. manager → /queue (planned: Dashboard – see B98) | Pass |
+| T102 | C24 | Retest after B98 changes: tier1, manager, admin log in | Flask test client: log in as each (temporary test password in memory) | tier1 → /queue; manager → /dashboard; nav link text "Ticket queue" | tier1 log in crashes: 500 BuildError for `url_for("Ticket_queue")` (B99). Nav link still says "Queue". Commit 2927423 already includes this bug | Fail |
+| T103 | C24 | Retest T102: every role logs in to the right home page and nav | Flask test client: log in as each role (temporary test password in memory), follow the redirect, read the nav | customer → My tickets; tier1–3 → Ticket queue; manager and admin → Dashboard; admin has no queue link; link text "Ticket queue" | customer → /my-tickets; tier1, tier2, tier3 → /queue ("Ticket queue" highlighted); manager → /dashboard (can still use the Ticket queue link); admin → /dashboard, no queue link | Pass |
+| T104 | C24 | Priority badges (automated browser test) | Playwright + Chromium: log in as tier1 (temporary test password in memory), open the queue, read each badge's class, text and colours; work out the contrast ratio; check the symbol is hidden from screen readers | Red ▲ High, amber ● Medium, green ▼ Low; text contrast at least 4.5:1 (WCAG AA); symbol `aria-hidden` | First run: High text invisible (contrast 1.0:1, B100). After the fix: ▲ High 7.2:1, ● Medium 8.3:1, ▼ Low 7.2:1; all symbols `aria-hidden`; no JavaScript errors. Screenshot: evidence/T104_queue_priority_badges.png | Pass |
+| T105 | C24 | Priority badges after removing the symbols (automated browser test) | Same as T104 | Badges show only the word on the right colour; contrast at least 4.5:1 | High 7.2:1, Medium 8.3:1, Low 7.2:1; words only; no JavaScript errors. Screenshot: evidence/T105_queue_priority_badges_word_only.png | Pass |
 
 ---
 
@@ -745,4 +751,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B95 | C24 | `render_template ("...")` has a space before the bracket | Style only (PEP 8); works but looks different from the rest | Removed the space |
 | B96 | C24 | Tier 1–3 still sent to the dashboard after login | `elif user["role"] in [TICKETS]` – checks whether the role is inside a list containing the tickets list, which is never true; it should list the three tier roles | Fixed: `in ["tier1", "tier2", "tier3", "manager"]` (T101) |
 | B97 | C24 | Every page crashed (500 TemplateSyntaxError) | In base.html the new `{% if session.role != "admin" %}` was wrapped around both the Queue and Dashboard links, and its `{% endif %}` used up the one the outer `{% if session.role %}` needed, so the ifs and endifs don't pair up | Fixed: deleted the extra `{% endif %}` after Log out, so each `if` has exactly one `endif` (T101) |
-| B98 | C24 | Manager lands on the queue, not the Dashboard; nav says "Queue" but the page is "Ticket queue" | `manager` included in the login `elif` list; link text shortened | open (decide: manager home = Dashboard per plan) |
+| B98 | C24 | Manager lands on the queue, not the Dashboard; nav says "Queue" but the page is "Ticket queue" | `manager` included in the login `elif` list; link text shortened | Link text changed to "Ticket queue" in base.html (T103) |
+| B99 | C24 | Tier 1–3 log in crashed (500 BuildError) | The link-text change was made in the wrong file: `url_for("queue")` in app.py became `url_for("Ticket_queue")`. There's no function called Ticket_queue; the text to change was the words between `>` and `</a>` in base.html | Changed back to `url_for('queue')`; link text changed in base.html instead (T103) |
+| B100 | C24 | High badge text invisible (pale pink on pale pink) | An unfinished copy of the badge rules was left at the bottom of style.css with `color: #FEE4E2` (the background colour) and `background: ;`. CSS uses the **last** matching rule, so it overrode the correct one | Deleted the unfinished copy (T104) |

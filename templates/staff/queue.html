@@ -20,7 +20,7 @@
             <td>{{ ticket.ref }}</td>
             <td>{{ ticket.title }}</td>
             <td>{{ ticket.customer }}</td>
-            <td>{{ ticket.priority }}</td>
+            <td><span class="badge badge-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
             <td>{{ ticket.status }}</td>
             <td>{{ ticket.tier }}</td>
         </tr>

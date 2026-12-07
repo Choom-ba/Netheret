@@ -6,6 +6,12 @@
     --amber: #F2A900;
     --field-border:#7A858D;
     --error: #B42318;
+    --high-bg: #FEE4E2;
+    --high-text: #912018;
+    --medium-bg: #FEF0C7;
+    --medium-text: #7A2E0E;
+    --low-bg: #DCFAE6;
+    --low-text: #085D3A;
 }
 
 body {
@@ -118,11 +124,35 @@ nav a[aria-current="page"] {
     border: 1px solid var(--primary);
 }
 
-.success { 
-    background: #DCFAE6;
-    color: #085D3A;
-    border-left: 4px solid #085D3A;
+.success {
+    background: var(--low-bg);
+    color: var(--low-text);
+    border-left: 4px solid var(--low-text);
     padding: 8px 12px;
     border-radius: 4px;
     max-width: 320px;
+}
+
+/* Priority badges: colour + word, never colour alone */
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.badge-high {
+    background: var(--high-bg);
+    color: var(--high-text);
+}
+
+.badge-medium {
+    background: var(--medium-bg);
+    color: var(--medium-text);
+}
+
+.badge-low {
+    background: var(--low-bg);
+    color: var(--low-text);
 }
