@@ -156,3 +156,22 @@ nav a[aria-current="page"] {
     background: var(--low-bg);
     color: var(--low-text);
 }
+
+/* Tables: white box, lines between rows */
+table {
+    border-collapse: collapse;
+    background: var(--white);
+    width: 100%;
+    max-width: 900px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--field-border);
+}
+
+th {
+    background: var(--primary);
+    color: var(--white);
+}

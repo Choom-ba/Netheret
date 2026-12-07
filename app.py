@@ -21,6 +21,11 @@ TICKETS = [
     {"ref": "NH-1003", "title": "New starter needs an account", "customer": "Acme Dental", "priority": "Low", "status": "Open", "tier": 1},
     {"ref": "NH-1004", "title": "Server room switch failing", "customer": "Carter & Co Solicitors", "priority": "High", "status": "Escalated", "tier": 3},
 ]
+ARTICLES = [
+    {"title": "Reset a user's password", "category": "Accounts", "summary": "Steps to reset a password in the admin portal."},
+    {"title": "Printer shows offline", "category": "Printers", "summary": "Check the cable, restart the print spooler, re-add the printer."},
+    {"title": "Email not syncing on phone", "category": "Email", "summary": "Remove and re-add the account; check the server settings."},
+]
 
 @app.route("/")
 def home():
@@ -126,6 +131,23 @@ def queue():
         abort(403)
 
     return render_template("staff/queue.html", tickets=TICKETS)
+
+@app.route("/knowledge-base")
+def knowledge_base():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    search = request.args.get("q", "").strip()
+
+    results = []
+    for article in ARTICLES:
+        if search.lower() in article["title"].lower():
+            results.append(article)
+
+    return render_template("staff/knowledge_base.html", articles=results, search=search)
 
 @app.errorhandler(403)
 def not_found(error):

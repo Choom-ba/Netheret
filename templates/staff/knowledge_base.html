@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+    {% block title %}Knowledge base{% endblock %}
+    {% block content %}
+    <h1>Knowledge base</h1>
+    <form method="get" action="{{ url_for('knowledge_base') }}" role="search">
+        <label for="q">Search articles</label>
+        <input type="search" id="q" name="q" value="{{ search }}">
+        <button type="submit">Search</button>
+    </form>
+
+    {% for article in articles %}
+    <article>
+        <h2>{{ article.title }}</h2>
+        <p>{{ article.category }} · {{ article.summary }}</p>
+    </article>
+    {% else %}
+    <p>No articles match "{{ search }}".</p>
+    {% endfor %}
+    {% endblock %}

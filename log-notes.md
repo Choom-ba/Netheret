@@ -510,7 +510,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C24 – Ticket queue for staff (in progress)
+### C24 – Ticket queue for staff
 **Date:** 07/12/2026 · **Version:** Pre-Alpha V0.24 · **Commit:** not yet
 **Files:** app.py, templates/staff/queue.html (new), templates/base.html, static/css/style.css
 
@@ -520,6 +520,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - `TICKETS`: a list of 4 sample ticket dictionaries (ref, title, customer, priority, status, tier), until the database in Week 3. NH-1003 and NH-1004 written by Claude (AI) at my request – record in the Source Log.
 - **Step 1 finished 07/12/2026:** T97–T98 pass.
 - **Step 3 finished 07/12/2026 (priority badges, T104):** each priority is shown as a coloured pill with a symbol and the word (▲ High red, ● Medium amber, ▼ Low green), so it never relies on colour alone. The symbol has `aria-hidden="true"` so screen readers only say the word. The class comes from the data with the Jinja filter `|lower` (`badge-high` etc.). The six colours are new CSS variables in `:root` (`--high-bg`, `--high-text` …), and `.success` now uses `--low-bg`/`--low-text` instead of repeated hex codes. **Written by Claude (AI) at my request** – the template line, the variables and the badge rules (record in the Source Log).
+- **Step 4 started 07/12/2026 (table styles):** `table` (border-collapse, width 100% up to 900px), one `th, td` rule for padding, left alignment and a line under each row, and a green heading row. First attempt: T106, B101–B102; fixed by Claude (AI) at my request (T107). **C24 finished 07/12/2026.**
 - **Design change (07/12/2026, T105):** removed the ▲ ● ▼ symbols; badges are now **colour + word** only. Reason: the word alone already means priority isn't shown by colour alone (WCAG 1.4.1 Use of Colour), and it's simpler. The design mentioned Tabler Icons; I chose not to add an icon library for this. Done by Claude (AI) at my request.
 - **Step 2 finished 07/12/2026 (T103):** login sends Tier 1–3 to the queue with an `elif ... in [...]`; base.html gets a Queue link hidden from the admin with `{% if session.role != "admin" %}`. First attempt: T99, B96–B97.
 
@@ -529,7 +530,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - MDN Web Docs (`<table>`, `<th scope>`); Jinja docs (`for` loops).
 - Claude (AI tutor) gave the step list, the table shape and the first two sample tickets, wrote sample tickets NH-1003 and NH-1004 when I asked, checked my code and ran the tests (Flask test client). I wrote the route and template myself.
 
-**Tests:** T95–T105 · **Bugs:** B91–B100
+**Tests:** T95–T107 · **Bugs:** B91–B102
+
+---
+
+### C25 – Knowledge base with search (in progress)
+**Date:** 07/12/2026 · **Version:** Pre-Alpha V0.25 · **Commit:** not yet
+**Files:** app.py, templates/staff/knowledge_base.html (new)
+
+**What changed (step 1: page, sample articles, search)**
+- `ARTICLES`: 3 sample help articles (title, category, summary) until the database in Week 3.
+- New route `/knowledge-base` (function `knowledge_base`) for tier1–3 and manager; others get 403, logged-out visitors go to log in.
+- Search form uses **GET** (it only reads, nothing changes) with `role="search"` and a labelled `type="search"` box. The route reads `request.args.get("q")`, loops through the articles and keeps those whose title contains the search words, ignoring capitals (`.lower()` on both sides). An empty search shows everything.
+- The template uses `{% for %} … {% else %}` to show "No articles match …" when nothing is found, and keeps the search words in the box.
+
+**Why:** FR07 – Tier 1 staff search the knowledge base to fix common problems; FR02 – staff only.
+
+**Sources**
+- Flask docs (`request.args`); Jinja docs (`for … else`); MDN (`<input type="search">`, `role="search"`, `<article>`).
+- Claude (AI tutor) gave the step list and code with blanks. I wrote the route shape and copied in the template; **Claude filled in the blanks at my request** (`.lower()`, `results.append(article)`, `articles=results, search=search`, `value="{{ search }}"`, `article.category` and `article.summary`). Claude ran the tests (Flask test client).
+
+**Tests:** T108–T109
 
 ---
 
@@ -647,6 +668,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T103 | C24 | Retest T102: every role logs in to the right home page and nav | Flask test client: log in as each role (temporary test password in memory), follow the redirect, read the nav | customer → My tickets; tier1–3 → Ticket queue; manager and admin → Dashboard; admin has no queue link; link text "Ticket queue" | customer → /my-tickets; tier1, tier2, tier3 → /queue ("Ticket queue" highlighted); manager → /dashboard (can still use the Ticket queue link); admin → /dashboard, no queue link | Pass |
 | T104 | C24 | Priority badges (automated browser test) | Playwright + Chromium: log in as tier1 (temporary test password in memory), open the queue, read each badge's class, text and colours; work out the contrast ratio; check the symbol is hidden from screen readers | Red ▲ High, amber ● Medium, green ▼ Low; text contrast at least 4.5:1 (WCAG AA); symbol `aria-hidden` | First run: High text invisible (contrast 1.0:1, B100). After the fix: ▲ High 7.2:1, ● Medium 8.3:1, ▼ Low 7.2:1; all symbols `aria-hidden`; no JavaScript errors. Screenshot: evidence/T104_queue_priority_badges.png | Pass |
 | T105 | C24 | Priority badges after removing the symbols (automated browser test) | Same as T104 | Badges show only the word on the right colour; contrast at least 4.5:1 | High 7.2:1, Medium 8.3:1, Low 7.2:1; words only; no JavaScript errors. Screenshot: evidence/T105_queue_priority_badges_word_only.png | Pass |
+| T106 | C24 | Table styles (automated browser test) | Playwright + Chromium: log in as tier1, open the queue, read the heading and table colours, work out contrast | Headings white on green (at least 4.5:1); table white; text left-aligned | Headings left-aligned ✓; cell text 14.6:1 ✓. Heading text is green on green – contrast 1.0:1, invisible (B101). Table background is the page grey, not white (B102) | Fail |
+| T107 | C24 | Retest T106: table styles | Same as T106 | Headings readable (at least 4.5:1); white table | Heading text white on green 7.8:1; table white; cell text 15.8:1; all left-aligned. Screenshot: evidence/T107_queue_table_styled.png | Pass |
+| T108 | C25 | Who can open /knowledge-base | Flask test client: GET logged out, then as each role | Logged out → /login; customer and admin → 403; tier1–3 and manager → 200 | Exactly as expected | Pass |
+| T109 | C25 | Search | GET /knowledge-base as tier1 with: no search; `printer`; `PRINTER`; `zebra`; `<b>` | All 3 articles; 1 result; 1 result (capitals ignored); "No articles match"; typed HTML shown as text | 3 articles; "Printer shows offline"; same for PRINTER; 'No articles match "zebra".'; `<b>` escaped as `&lt;b&gt;`. Search words kept in the box each time | Pass |
 
 ---
 
@@ -754,3 +779,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B98 | C24 | Manager lands on the queue, not the Dashboard; nav says "Queue" but the page is "Ticket queue" | `manager` included in the login `elif` list; link text shortened | Link text changed to "Ticket queue" in base.html (T103) |
 | B99 | C24 | Tier 1–3 log in crashed (500 BuildError) | The link-text change was made in the wrong file: `url_for("queue")` in app.py became `url_for("Ticket_queue")`. There's no function called Ticket_queue; the text to change was the words between `>` and `</a>` in base.html | Changed back to `url_for('queue')`; link text changed in base.html instead (T103) |
 | B100 | C24 | High badge text invisible (pale pink on pale pink) | An unfinished copy of the badge rules was left at the bottom of style.css with `color: #FEE4E2` (the background colour) and `background: ;`. CSS uses the **last** matching rule, so it overrode the correct one | Deleted the unfinished copy (T104) |
+| B101 | C24 | Table headings invisible | `th { color: var(--primary) }` – the same green as the heading background | `color: var(--white)` (T107) |
+| B102 | C24 | Table doesn't stand out from the page | `table { background: var(--background) }` is the page's grey; the design uses white boxes | `background: var(--white)` (T107) |
