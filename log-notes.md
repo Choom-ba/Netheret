@@ -510,6 +510,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C24 – Ticket queue for staff (in progress)
+**Date:** 07/12/2026 · **Version:** Pre-Alpha V0.24 · **Commit:** not yet
+**Files:** app.py, templates/staff/queue.html (new)
+
+**What changed (step 1: page and table of sample tickets)**
+- New route `/queue` (function `queue`): not logged in → log in page; wrong role → 403. Allowed roles are checked with `not in [...]`, a list.
+- New folder templates/staff and template `staff/queue.html` with a `<table>`: `<thead>` with `<th scope="col">` headings (screen readers announce the column) and a `{% for ticket in tickets %}` loop that makes one row per ticket.
+- `TICKETS`: a list of 4 sample ticket dictionaries (ref, title, customer, priority, status, tier), until the database in Week 3. NH-1003 and NH-1004 written by Claude (AI) at my request – record in the Source Log.
+- **Step 1 finished 07/12/2026:** T97–T98 pass.
+- **Step 2 started 07/12/2026 (in progress):** login sends Tier 1–3 to the queue with an `elif ... in [...]`; base.html gets a Queue link hidden from the admin with `{% if session.role != "admin" %}`. First attempt: T99, B96–B97.
+
+**Why:** FR04 – staff see a queue of tickets to work on; FR02 – only Tier 1–3 and the Manager can see it.
+
+**Sources**
+- MDN Web Docs (`<table>`, `<th scope>`); Jinja docs (`for` loops).
+- Claude (AI tutor) gave the step list, the table shape and the first two sample tickets, wrote sample tickets NH-1003 and NH-1004 when I asked, checked my code and ran the tests (Flask test client). I wrote the route and template myself.
+
+**Tests:** T95–T101 · **Bugs:** B91–B98
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -613,6 +634,13 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T92 | C23 | JS lets a valid request through | Title "Printer jammed", description "The office printer jams on every page" | Goes to My tickets with the confirmation | /my-tickets, "Your request has been sent"; no JavaScript errors | Pass |
 | T93 | C23 | Retest T89–T92 (browser) | Playwright + Chromium, same inputs as T88–T92 | As T88–T92 | Login, empty form and valid request still pass, and the message now has its bracket. Short description and long description are still sent to the server (B89 still open) | Fail |
 | T94 | C23 | Retest T93: all JavaScript checks (browser) | Playwright + Chromium: login page checks; new request form empty; good title + "too short"; good title + 2001-character description; valid request | Login still works; each problem shows its message, the cursor goes to the first problem and nothing is sent; valid request goes to My tickets | Login: Show works, both messages, 0 POSTs. Empty: both messages, focus Title, 0 POSTs. Short: message, focus Description, 0 POSTs. Long: message, 0 POSTs. Valid: /my-tickets with "Your request has been sent". No JavaScript errors | Pass |
+| T95 | C24 | Who can open /queue | Flask test client: GET /queue logged out, then as customer, tier1, tier2, tier3, manager, admin | Logged out → /login; customer and admin → 403; tier1–3 and manager → 200 | Logged out → /login; every role (including customer and admin) → 500 TemplateSyntaxError (B91, B93) | Fail |
+| T96 | C24 | Queue shows the sample tickets | GET /queue as tier1 | Table with 6 headings and 4 rows | 500 – page can't be built (B91, B92, B94) | Fail |
+| T97 | C24 | Retest T95: who can open /queue | Flask test client: GET /queue logged out, then as each role | Logged out → /login; customer and admin → 403; tier1–3 and manager → 200 | Exactly as expected | Pass |
+| T98 | C24 | Retest T96: queue shows the sample tickets | GET /queue as tier1 | 6 headings; 4 rows with the right values in the right columns | Headings Ref, Title, Customer, Priority, Status, Tier; rows NH-1001 to NH-1004 correct; "&" in a customer name shown safely (escaped as `&amp;`) | Pass |
+| T99 | C24 | Each role lands on its home page with the right nav (step 2) | Flask test client: log in as each role (temporary test password in memory), follow the redirect, read the nav links | customer → /my-tickets; tier1–3 → /queue with Queue highlighted; manager and admin → /dashboard; admin has no Queue link | tier1–3 still go to /dashboard (B96). Every page, even Home, gives 500 TemplateSyntaxError (B97) | Fail |
+| T100 | C24 | Retest T99 | Same as T99 | Same as T99 | Still 500 on every page: now one `{% endif %}` too many (B97). tier1–3 still go to /dashboard (B96) | Fail |
+| T101 | C24 | Retest T100: home page and nav for each role | Flask test client: Home logged out; log in as each role (temporary test password in memory), follow the redirect, read the nav | No crashes; customer → My tickets; tier1–3 → queue with it highlighted; admin → Dashboard with no queue link | Logged out: Home, Log in. customer → /my-tickets (My tickets highlighted). tier1, tier2, tier3 → /queue (Queue highlighted, Dashboard, Log out). admin → /dashboard, no Queue link. manager → /queue (planned: Dashboard – see B98) | Pass |
 
 ---
 
@@ -710,3 +738,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B88 | C23 | JS description message doesn't match the server's | Closing bracket missing: "...(at least 20 characters" | Added the closing bracket (T93) |
 | B89 | C23 | JS didn't stop a form with only a description problem | The description branches set the message but never set `firstProblem`, so `event.preventDefault()` didn't run | Fixed: `if (firstProblem === null) { firstProblem = description; }` in both description branches. Earlier attempt (T93) put it before the checks and used `form` (the login form, null on this page) |
 | B90 | C23 | Comment line written twice | Copy and paste | Deleted the extra comment |
+| B91 | C24 | /queue crashed for every logged-in user (500 TemplateSyntaxError "Jinja was looking for 'endblock'") | queue.html ends after `</table>` with no `{% endblock %}` | Added `{% endblock %}` (T97) |
+| B92 | C24 | No tickets to show | The `TICKETS` list wasn't added to app.py, and `render_template` doesn't pass `tickets=TICKETS`, so the loop has nothing to go through | Added `TICKETS` and `tickets=TICKETS` (T98). NH-1003 and NH-1004 were filled in by Claude at my request (first draft had `"tier": 4`, but tiers only go to 3) |
+| B93 | C24 | Customers and admins would be allowed into the staff queue | The allowed list has all six roles, so `not in` is never true | List is now `["tier1", "tier2", "tier3", "manager"]` (T97) |
+| B94 | C24 | Table only has Ref and Title | Customer, Priority, Status and Tier headings and cells not added yet | Added the four headings and cells in the same order (T98) |
+| B95 | C24 | `render_template ("...")` has a space before the bracket | Style only (PEP 8); works but looks different from the rest | Removed the space |
+| B96 | C24 | Tier 1–3 still sent to the dashboard after login | `elif user["role"] in [TICKETS]` – checks whether the role is inside a list containing the tickets list, which is never true; it should list the three tier roles | Fixed: `in ["tier1", "tier2", "tier3", "manager"]` (T101) |
+| B97 | C24 | Every page crashed (500 TemplateSyntaxError) | In base.html the new `{% if session.role != "admin" %}` was wrapped around both the Queue and Dashboard links, and its `{% endif %}` used up the one the outer `{% if session.role %}` needed, so the ifs and endifs don't pair up | Fixed: deleted the extra `{% endif %}` after Log out, so each `if` has exactly one `endif` (T101) |
+| B98 | C24 | Manager lands on the queue, not the Dashboard; nav says "Queue" but the page is "Ticket queue" | `manager` included in the login `elif` list; link text shortened | open (decide: manager home = Dashboard per plan) |

@@ -15,6 +15,13 @@ USERS = {
     "admin@netheret.com": {"hash": TEST_HASH, "role": "admin"}
 }
 
+TICKETS = [
+    {"ref": "NH-1001", "title": "Printer offline", "customer": "Acme Dental", "priority": "High", "status": "Open", "tier": 1},
+    {"ref": "NH-1002", "title": "Email not syncing", "customer": "Bolton Builders", "priority": "Medium", "status": "In progress", "tier": 2},
+    {"ref": "NH-1003", "title": "New starter needs an account", "customer": "Acme Dental", "priority": "Low", "status": "Open", "tier": 1},
+    {"ref": "NH-1004", "title": "Server room switch failing", "customer": "Carter & Co Solicitors", "priority": "High", "status": "Escalated", "tier": 3},
+]
+
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -46,6 +53,8 @@ def login():
 
                 if user["role"] == "customer":
                     return redirect(url_for("my_tickets"))
+                elif user["role"] in ["tier1", "tier2", "tier3"]:
+                    return redirect(url_for("Ticket_queue"))
                 else:
                     return redirect(url_for("dashboard"))
 
@@ -108,12 +117,19 @@ def new_request():
 
     return render_template("customer/new_request.html", errors=errors, title=title, description=description)
 
+@app.route("/queue")
+def queue():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    return render_template("staff/queue.html", tickets=TICKETS)
 
 @app.errorhandler(403)
 def not_found(error):
     return render_template("403.html"), 403
 
-
 if __name__ == "__main__":
     app.run(debug=True)
-

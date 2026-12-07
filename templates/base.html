@@ -22,8 +22,11 @@
                     {% if session.role == "customer" %}
                         <a href="{{url_for('my_tickets')}}" {% if request.endpoint == 'my_tickets' %}aria-current="page"{% endif %}>My tickets</a>
                     {% else %}
+                        {% if session.role != "admin" %}
+                        <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Queue</a>
+                        {% endif %}
                         <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
-                    {% endif %}
+                        {% endif %}
                         <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
                     <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
