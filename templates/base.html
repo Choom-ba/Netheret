@@ -30,7 +30,12 @@
                 {% endif %}
             </nav>
         </header>
-        <main>{% block content %}{% endblock %}</main>
+        <main>
+        {% for message in get_flashed_messages() %}
+        <p class="success" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+        </main>
         <footer>© 2026 Netheret</footer>
     <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
     </body>

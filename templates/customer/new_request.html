@@ -5,9 +5,11 @@
     <h1>Log a new request</h1>
     <form id="request-form" method="post" action="{{url_for('new_request')}}" novalidate>
         <label for="title">Title</label>
-        <input type="text" id="title" name="title">
+        <input aria-describedby="title-error" type="text" id="title" name="title" value="{{ title }}">
+        <p class="field-error" id="title-error" >{{errors.title}}</p>
         <label for="description">Description</label>
-        <textarea id="description" name="description" rows="6"></textarea>
+        <textarea aria-describedby="description-error" id="description" name="description" rows="6">{{ description }}</textarea>
+        <p class="field-error" id="description-error" >{{errors.description}}</p>
         <button type="submit">Send request</button>
     </form>
     {% endblock %}

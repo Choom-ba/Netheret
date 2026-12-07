@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for, abort
+from flask import Flask, render_template, request, session, redirect, url_for, abort, flash
 from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
@@ -79,13 +79,34 @@ def my_tickets():
 
 @app.route("/new-request", methods=["GET", "POST"])
 def new_request():
+
     if "role" not in session:
         return redirect(url_for("login"))
 
     if session["role"] != "customer":
         abort(403)
 
-    return render_template ("customer/new_request.html")
+    errors = {}
+    title = ""
+    description = ""
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+
+        if len(title) < 5 or len(title) > 80:
+            errors["title"] = "Give your request a short title"
+
+        if len(description) < 20:
+            errors["description"] = "Please add a little more detail (at least 20 characters"
+        elif len(description) > 2000:
+            errors["description"] = "Your description must be 2000 characters or fewer"
+    
+        if not errors:
+            flash("Your request has been sent")
+            return redirect(url_for("my_tickets"))
+
+    return render_template("customer/new_request.html", errors=errors, title=title, description=description)
 
 
 @app.errorhandler(403)

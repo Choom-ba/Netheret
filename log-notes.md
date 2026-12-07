@@ -39,7 +39,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C20 | 01/12/2026 | Pre-Alpha V0.20 | 4892a95 | Block the wrong roles with 403 |
 | C21 | 01/12/2026 | Pre-Alpha V0.21 | 4892a95 | Custom 403 "Access denied" page |
 | C22 | 01/12/2026 | Pre-Alpha V0.22 | 0e50ed6 | Nav links match the user's role |
-| C23 | 06/12/2026 | Pre-Alpha V0.23 | not yet | "Log a new request" page and form (in progress) |
+| C23 | 06/12/2026 | Pre-Alpha V0.23 | not yet | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
 
 ---
 
@@ -486,7 +486,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C23 – "Log a new request" page and form (in progress)
+### C23 – "Log a new request" page and form
 **Date:** 06/12/2026 · **Version:** Pre-Alpha V0.23 · **Commit:** not yet
 **Files:** app.py, templates/customer/new_request.html (new), templates/customer/my_tickets.html, static/css/style.css
 
@@ -495,7 +495,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - New template `customer/new_request.html` with a form: a title box (`<input>`) and a description box (`<textarea>`, a box for several lines of text, 6 rows tall).
 - A link from My tickets to the new page.
 - style.css: the input rule and the keyboard focus rule now include `textarea`, so the description box has the same font, border and green focus outline as the title box. One rule can style several elements by listing them with commas.
-- **Step 1 finished 06/12/2026.** Still to come: server-side validation (title 5–80 characters, description 20–2000), a confirmation message, and JavaScript validation.
+- **Step 1 finished 06/12/2026.**
+- **Step 2 finished 07/12/2026 (server-side validation):** all tests pass (T73–T75, T77, T79). `new_request()` now has an `errors` dictionary and starts `title` and `description` as empty text so the page can't crash on GET. The description rules (20–2000 with the design's messages) work. The template has `aria-describedby` and error `<p>` tags. First attempt failed its tests: see T66–T71 and B74–B80.
+- **Step 3 finished 07/12/2026 (confirmation message):** a valid request now redirects to My tickets (Post/Redirect/Get, so refreshing can't send it twice) and shows the message once with `flash`. Tests T83, T85–T87 pass. imported `flash`; base.html shows flashed messages in a `{% for %}` loop with `role="status"`; new `.success` style. First attempt failed its tests: see T80–T82 and B81–B85.
+- **Step 4 finished 07/12/2026 (JavaScript validation):** all browser tests pass (T94). new block at the bottom of validation.js with its own names (`requestForm`, `title`, `description`, `titleError`, `descriptionError`) so it doesn't clash with the login block. First copy reused `const form` and broke the whole file (B87). Tests T88–T92.
 
 **Why:** FR03 – customers log a support request online without phoning; acceptance point: a customer can log a request in 3 clicks or fewer (Log in → My tickets → Log a new request). FR02 – only customers can open it.
 
@@ -503,7 +506,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - MDN Web Docs (`<textarea>`, `rows`).
 - Claude (AI tutor) explained textarea and gave the step list, and checked my code. I wrote the route and templates myself. Claude ran the tests (Flask test client).
 
-**Tests:** T58–T65 · **Bugs:** B68–B73
+**Tests:** T58–T94 · **Bugs:** B68–B90
 
 ---
 
@@ -581,6 +584,35 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T63 | C23 | Retest T62, and textarea style (B72) | Flask test client: read each label's `for` on /new-request; list the style.css rules that mention textarea | Description label `for="description"`; textarea in the input rule and the focus rule | Description label now says `for="title"` – both labels point at the title box (B71). No CSS rule mentions textarea yet (B72 – style.css not changed or not saved) | Fail |
 | T64 | C23 | Retest T63 | Same as T63 | As T63 | Description label now `for="submit"` – there's no box with that id (B71). CSS: `input, textarea` correct; but the focus rule says `textarea` instead of `textarea:focus-visible`, so the description box would always have the green outline, even when not selected (B73) | Fail |
 | T65 | C23 | Retest T64: labels, textarea style and focus (automated browser test) | Flask test client: label `for` values and CSS rules. Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), click through to the form, click the Description label, click Title then press Tab, fill in and send | Both labels linked; clicking Description puts the cursor in the box; textarea uses Lexend and the grey border; green outline only when focused; form still sends | Labels `for="title"` and `for="description"`; clicking Description focuses the box; Tab from Title goes to Description and shows the green outline; textarea font Lexend, border 1px solid #7A858D; still 2 clicks after log in; POST /new-request 200; no JavaScript errors. Screenshots: evidence/T65_description_focus.png, evidence/T65_new_request_form_styled.png | Pass |
+| T66 | C23 | Logged-out visitor can't open /new-request (step 2 retest of T58) | Flask test client: GET /new-request with no session | Redirect to /login | 500 TypeError "did not return a valid response" (B74, B75) | Fail |
+| T67 | C23 | Staff can't open /new-request | Flask test client: GET /new-request as tier1 | 403 page | 500 TypeError (B74, B75) | Fail |
+| T68 | C23 | Customer can open the form | Flask test client: GET /new-request as customer | 200, empty form | 500 TypeError (B74) | Fail |
+| T69 | C23 | Server checks an empty form | POST title "" and description "" as customer | Both messages under their boxes | 200; both messages shown | Pass |
+| T70 | C23 | Short title, good description | POST title "Hi", description "My laptop will not turn on at all today" | Only the title message; description kept in the box | Both messages shown; description box shows `{ description }` instead of the text (B76, B77) | Fail |
+| T71 | C23 | Valid title and description | POST title "Printer jammed", description "The office printer jams on every page" | No messages; what was typed is kept | Both messages shown; title box empty (B76, B78) | Fail |
+| T72 | C23 | Retest T66–T67: logged out and staff | Flask test client: GET /new-request with no session, and as tier1 | Logged out → /login; tier1 → 403 | Both get 200 and see the form (B75 still open) | Fail |
+| T73 | C23 | Retest T68–T71 | Flask test client: GET as customer; POST empty; POST short title + good description; POST valid title and description | 200; right messages; typed text kept | GET 200. Empty → both messages. Short title → title message only, description kept. Valid → no messages, title and description kept | Pass |
+| T74 | C23 | Boundary values (just outside and just inside the limits) | POST title 81 chars + description 2001 chars; then title 80 chars + description 20 chars | First: both messages ("short title", "2000 characters or fewer"). Second: no messages | As expected | Pass |
+| T75 | C23 | Typed HTML isn't run (security) | POST title `<b>hi</b> test` | Shown as text, not bold | Jinja escaped it to `&lt;b&gt;` | Pass |
+| T76 | C23 | Error messages linked to their boxes (accessibility) | Flask test client: look for `id="title-error"` and `id="description-error"` on the page | Both ids exist, matching `aria-describedby` | Neither exists: the `<p>` tags have `title="error"` and `description="error"` (B79 still open) | Fail |
+| T77 | C23 | Retest T72: who can open /new-request | Flask test client: GET /new-request logged out, then as tier1, tier2, tier3, manager, admin and customer | Logged out → /login; all staff → 403; customer → form | Logged out 302 → /login; tier1/2/3, manager, admin 403; customer 200 with the form | Pass |
+| T78 | C23 | Retest T76: error ids | Flask test client: look for `id="title-error"` and `id="description-error"` | Both exist | Still `title="error"` / `description="error"` – file unchanged since T76 (probably not saved) | Fail |
+| T79 | C23 | Retest T78: error messages linked to their boxes | Flask test client: GET as customer, compare `aria-describedby` with the error ids; POST title "Hi" and an empty description | `title-error` and `description-error` exist and match; each message is inside the matching `<p>` | ids match `aria-describedby` on both boxes; title-error = "Give your request a short title", description-error = "Please add a little more detail (at least 20 characters)" | Pass |
+| T80 | C23 | Customer can still open the form after adding the confirmation | Flask test client: GET /new-request as customer | 200, the form | 302 to /login – the form can't be opened at all (B81, B83) | Fail |
+| T81 | C23 | Valid request goes to My tickets with a green confirmation | POST title "Printer jammed", description "The office printer jams on every page" | 302 to /my-tickets; "Thanks – your request has been sent." in a `.success` box | 302 to /login; the message says "error" (shown twice, because the GET in T80 also added one) (B82, B83) | Fail |
+| T82 | C23 | Invalid request still shows the errors | POST title "Hi", empty description | 200 with both messages | 200 with both messages | Pass |
+| T83 | C23 | Retest T80: customer can open the form | Flask test client: GET /new-request as customer | 200, the form | 200, the form | Pass |
+| T84 | C23 | Retest T81: valid request → My tickets with confirmation | POST title "Printer jammed", description "The office printer jams on every page" | 302 to /my-tickets; green confirmation | 500 BuildError: `url_for("my-tickets")` (B86) | Fail |
+| T85 | C23 | Retest T82: invalid request still shows errors | POST title "Hi", empty description | 200 with both messages | 200 with both messages | Pass |
+| T86 | C23 | Retest T84: valid request → My tickets with confirmation | Flask test client: POST title "Printer jammed", description "The office printer jams on every page" as customer, then follow the redirect | 302 to /my-tickets; confirmation in a `.success` box with `role="status"` | 302 to /my-tickets; "Your request has been sent" shown in the green box | Pass |
+| T87 | C23 | Confirmation shows only once | Reload /my-tickets after T86 | No confirmation the second time | No confirmation | Pass |
+| T88 | C23 | Login JavaScript still works after adding the new block | Playwright + Chromium: /login, click Show, press Log in with empty boxes | Password shown; both messages; nothing sent to the server | Password type "text"; both messages; 0 POSTs; no JavaScript errors | Pass |
+| T89 | C23 | JS: empty new request form | Playwright: log in as customer (temporary test password in memory), open /new-request, press Send with both boxes empty | Both messages; cursor in Title; nothing sent | Both messages; focus on title; 0 POSTs. But the description message is missing its closing bracket (B88) | Pass (with B88) |
+| T90 | C23 | JS: good title, short description | Title "Printer jammed", description "too short" | Description message; cursor in Description; nothing sent | Form was sent to the server (1 POST); cursor not moved – only the server caught it (B89) | Fail |
+| T91 | C23 | JS: description over 2000 characters | Title "Printer jammed", description of 2001 characters | "2000 characters or fewer"; nothing sent | Form was sent to the server (B89) | Fail |
+| T92 | C23 | JS lets a valid request through | Title "Printer jammed", description "The office printer jams on every page" | Goes to My tickets with the confirmation | /my-tickets, "Your request has been sent"; no JavaScript errors | Pass |
+| T93 | C23 | Retest T89–T92 (browser) | Playwright + Chromium, same inputs as T88–T92 | As T88–T92 | Login, empty form and valid request still pass, and the message now has its bracket. Short description and long description are still sent to the server (B89 still open) | Fail |
+| T94 | C23 | Retest T93: all JavaScript checks (browser) | Playwright + Chromium: login page checks; new request form empty; good title + "too short"; good title + 2001-character description; valid request | Login still works; each problem shows its message, the cursor goes to the first problem and nothing is sent; valid request goes to My tickets | Login: Show works, both messages, 0 POSTs. Empty: both messages, focus Title, 0 POSTs. Short: message, focus Description, 0 POSTs. Long: message, 0 POSTs. Valid: /my-tickets with "Your request has been sent". No JavaScript errors | Pass |
 
 ---
 
@@ -661,3 +693,20 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B71 | C23 | Description label not linked to its box; button says "Log in" | `<label>` had no `for="description"`, so clicking it doesn't go to the box and screen readers don't read it out; the button text was copied from login.html | Button changed to "Send request" (T61). Label `for` still open (T62); then `for="title"` was copied without changing it, so both labels pointed at the title box (T63); then `for="submit"`, which isn't the id of anything on the page (T64). Fixed: `for="description"`, matching the textarea's id (T65) |
 | B72 | C23 | Description box looks different from the title box: small monospace font and a thick black border | style.css only styles `input`, not `textarea`. Browsers give textareas their own font and border | Added textarea to the same rule: `input, textarea {` (T65) |
 | B73 | C23 | Description box would always show the green focus outline | In the focus rule, `textarea` was added without `:focus-visible`. A plain `textarea` means "every textarea, all the time", not "a textarea that has keyboard focus" | `textarea:focus-visible` (T65) |
+| B74 | C23 | /new-request crashed (500) when opened normally (GET) | The `return render_template(...)` line was indented inside `if request.method == "POST":`, so on GET the function reached the end with nothing to return | Moved `return render_template(...)` out of the `if`, level with `if request.method` (T73) |
+| B75 | C23 | Logged-out visitors and staff could reach the form code | The log in check and the `!= "customer"` → `abort(403)` check from step 1 were deleted when the new code was added | Put the log in check and the `!= "customer"` → `abort(403)` check back at the top of `new_request()` (T77) |
+| B76 | C23 | Form always said both boxes were wrong | `request.form.get("email")` and `get("password")` were copied from login; the boxes on this form are named "title" and "description", so both came back empty | `request.form.get("title")` and `get("description")` (T73) |
+| B77 | C23 | Description box showed the text `{ description }` | Single curly brackets; Jinja only prints with double `{{ }}` | `{{ description }}` with double brackets (T73) |
+| B78 | C23 | Any title over 5 characters was rejected | `len(title) > 5`; the maximum should be 80 | `len(title) > 80` (T74) |
+| B79 | C23 | Error messages not linked to their boxes for screen readers; duplicate ids | Error `<p>` ids were `title` and `description` – the same ids as the boxes – instead of `title-error` and `description-error` | Changed to `id="title-error"` and `id="description-error"` (T79). Note: `title="error"` (T76) made an attribute named title, not an id; T78 failed because the file wasn't saved |
+| B80 | C23 | Description error appears below the Send button | The description error `<p>` was put after the button | Moved the description error `<p>` above the button |
+| B81 | C23 | Form page can't be opened; it always jumps away | `if not errors:` was indented level with `if request.method == "POST":` instead of inside it. On GET there are no errors yet, so it redirected straight away | Indented `if not errors:` inside the POST block (T83) |
+| B82 | C23 | Confirmation said "error" | `flash("error")` – the placeholder word instead of the success message | Changed to "Your request has been sent" (design wording "Thanks – your request has been sent." suggested) |
+| B83 | C23 | After sending, the customer was sent to the log in page | `url_for("login")` instead of the My tickets function name | `url_for("my_tickets")` (T86) |
+| B84 | C23 | Success message text is red | `.success` was copied from `.error` and kept `color: var(--error)` | `color: #085D3A` (checked in style.css) |
+| B85 | C23 | Success box has no green left border | `border-left: #085D3A;` only gives a colour; a border also needs a width and a style, e.g. `4px solid` | `border-left: 4px solid #085D3A` (checked in style.css) |
+| B86 | C23 | Sending a valid request crashed (500 BuildError) | `url_for("my-tickets")` used the URL with a dash; `url_for` needs the function name, `my_tickets` with an underscore (same mistake type as B57) | `url_for("my_tickets")` (T86) |
+| B87 | C23 | Whole validation.js stopped working (login checks and Show button too) | The login block was copied without changing it, so `const form` was made twice – SyntaxError "Identifier 'form' has already been declared" – and `if (login-form)` means "login minus form" | Rewrote the block with its own names: `requestForm`, `title`, `titleError` etc. (T88) |
+| B88 | C23 | JS description message doesn't match the server's | Closing bracket missing: "...(at least 20 characters" | Added the closing bracket (T93) |
+| B89 | C23 | JS didn't stop a form with only a description problem | The description branches set the message but never set `firstProblem`, so `event.preventDefault()` didn't run | Fixed: `if (firstProblem === null) { firstProblem = description; }` in both description branches. Earlier attempt (T93) put it before the checks and used `form` (the login form, null on this page) |
+| B90 | C23 | Comment line written twice | Copy and paste | Deleted the extra comment |

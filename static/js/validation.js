@@ -55,3 +55,47 @@ if (form) {
         }
     });
 }
+
+// Check the new request form before it is sent
+const requestForm = document.getElementById("request-form");
+const title = document.getElementById("title");
+const description = document.getElementById("description");
+const titleError = document.getElementById("title-error");
+const descriptionError = document.getElementById("description-error");
+
+if (requestForm) {
+    requestForm.addEventListener("submit", (event) => {
+        let firstProblem = null;
+
+        // Clear old messages
+        titleError.textContent = "";
+        descriptionError.textContent = "";
+
+        // Title check: 5 to 80 characters
+        const titleValue = title.value.trim();
+        if (titleValue.length < 5 || titleValue.length > 80) {
+            titleError.textContent = "Give your request a short title";
+            firstProblem = title;
+        }
+
+        // Description check: 20 to 2000 characters
+        const descriptionValue = description.value.trim();
+        if (descriptionValue.length < 20) {
+            descriptionError.textContent = "Please add a little more detail (at least 20 characters)";
+            if (firstProblem === null) {
+                firstProblem = description;
+            }
+        } else if (descriptionValue.length > 2000) {
+            descriptionError.textContent = "Your description must be 2000 characters or fewer";
+            if (firstProblem === null) {
+                firstProblem = description;
+            }
+        }
+
+        // Stop the form being sent and jump to the first problem
+        if (firstProblem) {
+            event.preventDefault();
+            firstProblem.focus();
+        }
+    });
+}

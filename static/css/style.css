@@ -117,3 +117,12 @@ nav a[aria-current="page"] {
     color: var(--primary);
     border: 1px solid var(--primary);
 }
+
+.success { 
+    background: #DCFAE6;
+    color: #085D3A;
+    border-left: 4px solid #085D3A;
+    padding: 8px 12px;
+    border-radius: 4px;
+    max-width: 320px;
+}
