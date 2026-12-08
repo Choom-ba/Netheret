@@ -25,6 +25,9 @@
                         <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Ticket queue</a>
                         <a href="{{url_for('knowledge_base')}}" {% if request.endpoint == 'knowledge_base' %}aria-current="page"{% endif %}>Knowledge base</a>
                         {% endif %}
+                        {% if session.role in ["tier3", "manager"] %}
+                        <a href="{{url_for('jobs')}}" {% if request.endpoint == 'jobs' %}aria-current="page"{% endif %}>My jobs</a>
+                        {% endif %}
                         <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                         {% endif %}
                         <a href="{{url_for('settings')}}" {% if request.endpoint == 'settings' %}aria-current="page"{% endif %}>Settings</a>

@@ -27,6 +27,12 @@ ARTICLES = [
     {"title": "Email not syncing on phone", "category": "Email", "summary": "Remove and re-add the account; check the server settings."},
 ]
 
+JOBS = [
+    {"ref": "JB-201", "ticket": "NH-1004", "customer": "Carter & Co Solicitors", "address": "14 King Street, Manchester M2 4LQ", "time": "09:00", "task": "Replace failing server room switch", "bring": "Spare 24-port switch, patch cables"},
+    {"ref": "JB-202", "ticket": "NH-1001", "customer": "Acme Dental", "address": "3 Oak Road, Salford M6 8BT", "time": "11:30", "task": "Printer offline after remote fixes failed", "bring": "USB cable, printer drivers on USB stick"},
+    {"ref": "JB-203", "ticket": "NH-1002", "customer": "Bolton Builders", "address": "Unit 7, Mill Lane, Bolton BL1 2EH", "time": "14:00", "task": "Set up email on site phones", "bring": "Account details sheet"},
+]
+
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -155,6 +161,16 @@ def settings():
         return redirect(url_for("login"))
 
     return render_template("settings.html")
+
+@app.route("/jobs")
+def jobs():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier3", "manager"]:
+        abort(403)
+
+    return render_template("staff/jobs.html", jobs=JOBS)
 
 @app.errorhandler(403)
 def not_found(error):

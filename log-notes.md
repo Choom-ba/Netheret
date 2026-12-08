@@ -43,6 +43,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
 | C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
 | C26 | 08/12/2026 | Pre-Alpha V0.26 | see git log | Accessibility settings: larger text, high contrast, reduce motion, dyslexia-friendly font; self-hosted fonts (finished 08/12/2026) |
+| C27 | 08/12/2026 | Pre-Alpha V0.27 | not yet | Engineer jobs and job brief (in progress) |
 
 ---
 
@@ -589,6 +590,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C27 – Engineer jobs and job brief (in progress)
+**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.27 · **Commit:** not yet
+**Files:** app.py, templates/staff/jobs.html (new), templates/base.html
+
+**What changed (step 1: My jobs page)**
+- `JOBS`: 3 sample on-site jobs (ref, linked ticket, customer, address, time, task, what to bring) until the database in Week 3. **Written by Claude (AI)**, linked to the existing sample tickets – record in the Source Log. Addresses are made up.
+- New route `/jobs` (function `jobs`) and template `staff/jobs.html`: a table (Job, Time, Customer, Address, Task) with a `{% for job in jobs %}` loop, copied from the ticket queue.
+- base.html: a jobs link only for tier3 and the manager, using `{% if session.role in ["tier3", "manager"] %}` – Jinja checks a list like Python.
+- **Step 1 finished 08/12/2026 (T140).** First attempt let tier1/tier2 in (B120).
+- Assumption: Tier 3 are the on-site engineers (the roles have no separate "engineer"); the manager can see jobs too.
+
+**Why:** FR10 – customised work schedules and job briefs for engineers; FR02 – only the right roles see it.
+
+**Sources**
+- Claude (AI tutor) chose this screen, gave the step plan and the sample `JOBS` data, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests (Flask test client).
+
+**Tests:** T138–T140 · **Bugs:** B120–B122
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -735,6 +756,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T135 | C26 | Retest T134 | Same as T134 | As T134 | Label now linked ✓, comment says 4 ✓. Ticking now changes the font everywhere (body, nav, inputs, button, other pages), but to the browser's plain default (Arial-like), **not** OpenDyslexic: the rule says `"Dyslexia"`, a name no `@font-face` defines, so the browser skips it and uses `sans-serif` (B118). Unticking goes back to Lexend ✓. Screenshot of the wrong font: evidence/T135_dyslexia_font_wrong_name.png | Fail |
 | T136 | C26 | Retest T135 | Same as T134 | As T134 | Ticked: `<html class="dyslexia-font">`; body, nav, inputs and button all use OpenDyslexic, on /settings and /new-request ✓. Unticked: back to Lexend ✓. Label linked ✓. No errors. Screenshot: evidence/T136_dyslexia_font.png (header text is wide in this font but still fits on one line) | Pass |
 | T137 | C26 | Regression: everything in C25–C26 | Flask test client: /settings for every role, nav for every role, description message. Playwright: T127 (saving and applying settings) and T129 (larger text, high contrast, reduce motion) again | As T112, T120, T127, T129 | All the same as before – nothing broken by the font changes. No JavaScript errors | Pass |
+| T138 | C27 | Who can open /jobs, and who sees the link | Flask test client: GET /jobs and / logged out and as each of the 6 roles; read the nav, table headings and rows | Logged out → /login; customer, tier1, tier2, admin → 403; tier3 and manager → 200 with 3 jobs and the link marked current; only tier3 and manager see the link | Logged out → /login ✓; customer 403 ✓; admin 403 ✓; tier3 and manager 200, headings Job/Time/Customer/Address/Task, rows JB-201–203, link marked current ✓; link only for tier3 and manager ✓ (nav `if`/`endif` all balanced). But **tier1 and tier2 also get 200** – they can open the page by typing the URL (B120) | Fail |
+| T139 | C27 | Retest T138 | Same as T138 | As T138; link text "My jobs" | tier1 and tier2 now 403 ✓ (B120 fixed); everyone else as T138 ✓. Link text still "Jobs" in base.html (B121 – not changed or not saved) | Fail |
+| T140 | C27 | Retest T139, plus My jobs in the browser (automated browser test) | Flask test client as T138; Playwright + Chromium: log in as tier3@netheret.com (temporary test password in memory), click My jobs | As T138; link says "My jobs" and is underlined on the page; table shows 3 jobs | All roles as expected (only tier3 and manager get in) ✓; link "My jobs", current ✓; 3 rows ✓; no JS errors. Screenshot: evidence/T140_my_jobs.png. Noticed: "JB-202" breaks across two lines at the hyphen (B122, minor). Note: Claude's Playwright test tool had to be reinstalled first – Windows' temp clean-up had deleted some of its files (not a project bug) | Pass |
 
 ---
 
@@ -861,3 +885,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B117 | C26 | Site lost the Lexend font (plain fallback font shown) after removing Google Fonts | Each `@font-face` had `src: "Lexend/Lexend-Regular.ttf";` – a file address must be wrapped in `url( )`, and the path must start from style.css's folder (`../fonts/...`). Without `url()` the src is invalid, so the browser ignores the whole rule | 2nd try: `url("/fonts/...")` – a path starting with `/` starts from the top of the website, not from style.css's folder, so the files weren't found (404, T132). Then `url("../fonts/...")` – `..` goes up from css/ to static/ (T133) |
 | B118 | C26 | Ticking Dyslexia-friendly font changes nothing | `.dyslexia-font body { font-family: "Lexend", sans-serif; }` – it switches to the font the page already uses. It should name the font from the OpenDyslexic `@font-face` rules | 2nd try: `"Dyslexia"` – not a defined font name, so the browser used the `sans-serif` backup (T135). Then `"OpenDyslexic"`, exactly as in the `@font-face` rules (T136) |
 | B119 | C26 | "Dyslexia-friendly font" label not linked to its box | `<label>` has no `for="dyslexia-font"` (same mistake as B71). Also the comment in settings.js still says "the 3 checkbox ids" though there are now 4 | `for="dyslexia-font"` added and comment updated (T135) |
+| B120 | C27 | Tier 1 and Tier 2 can open /jobs by typing the address | The route's allowed list was copied from `queue()`: `["tier1", "tier2", "tier3", "manager"]` – it should only have tier3 and manager, the same as the nav link | List changed to `["tier3", "manager"]` (T139) |
+| B121 | C27 | Nav link says "Jobs" but the page heading says "My jobs" (minor) | Link text typed differently from the h1 | Link text changed to "My jobs" (the first try wasn't saved) (T140) |
+| B122 | C27 | Job ref "JB-202" breaks across two lines in the table (minor) | Browsers may wrap text at a hyphen when a column is narrow | Open |
