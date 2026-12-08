@@ -122,14 +122,16 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 01/12/2026 (Windows PC)_
+_Last updated: 08/12/2026 (Windows PC)_
 
-**Finished and committed:** C1–C22 (see log-notes.md). Week 2 Task 7 (log in, log out and role checks) is complete. Latest commit: 0e50ed6.
-**In progress (from 06/12/2026):** C23 "Log a new request". Step 1 (page, form, link from My tickets, textarea styling) finished and tested (T58–T65, B68–B73), not committed yet. **Now on Step 2:** server-side validation in `new_request()` – title 5–80, description 20–2000, per-field errors like login, and keep what the customer typed. Then Step 3 confirmation message, Step 4 JS validation.
-
-**Next step: customer screen "Log a new request"** (FR03): a form with ticket title (5–80 characters) and description (20–2000), validated in JS and on the server with the messages from the design. Customers only (403 for staff), with a link from My tickets. No database until Week 3, so on success just show a confirmation message.
-Then the staff screens (Ticket queue, Knowledge base, Scheduler, Dashboard).
-Testing scripts used so far (Flask test client and Playwright) are in Claude's scratch folder on the Windows PC; recreate them if needed.
+**Finished and committed:** C1–C24 (see log-notes.md). C23 "Log a new request" (form, server + JS validation, flash confirmation) and C24 "Ticket queue" (table, priority badges, staff land on the queue) are done. Latest commit: 4608c37.
+**In progress:** C25 Knowledge base (FR07). Step 1 (route for tier1–3 + manager, `ARTICLES` sample list, GET search with `request.args`) done and committed (T108–T109).
+Step 2 (Knowledge base nav link for tier1–3 + manager; missing `)` in app.py fixed) done 08/12/2026 (T111–T113, B103–B105), not committed yet.
+Step 3 (styles: search form in a row, articles as white boxes, gap under the search) done 08/12/2026 (T114–T118, B106–B107). **C25 finished 08/12/2026**; steps 2–3 not committed yet.
+**Next:** pick the next Week 2 screen – Scheduler (FR09), Dashboard content (FR13), engineer job brief (FR10/FR11) or accessibility settings (FR12, High priority).
+**After C25:** the other staff screens (Scheduler, Dashboard), the engineer job brief and the accessibility settings screen (Week 2 list), then the Week 3 database.
+**Mac sessions:** update this section before you finish so the next machine knows where things are. (The 07/12 Mac session didn't, so this was rebuilt from log-notes.md and git log.)
+Testing scripts (Flask test client and Playwright) are in Claude's scratch folder on each machine; recreate them if needed.
 
 **Loose ends**
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).

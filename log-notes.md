@@ -39,7 +39,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C20 | 01/12/2026 | Pre-Alpha V0.20 | 4892a95 | Block the wrong roles with 403 |
 | C21 | 01/12/2026 | Pre-Alpha V0.21 | 4892a95 | Custom 403 "Access denied" page |
 | C22 | 01/12/2026 | Pre-Alpha V0.22 | 0e50ed6 | Nav links match the user's role |
-| C23 | 06/12/2026 | Pre-Alpha V0.23 | not yet | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
+| C23 | 06/12/2026 | Pre-Alpha V0.23 | 9f2dc3c, a1ce30e | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
+| C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
+| C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
 
 ---
 
@@ -487,7 +489,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C23 – "Log a new request" page and form
-**Date:** 06/12/2026 · **Version:** Pre-Alpha V0.23 · **Commit:** not yet
+**Date:** 06/12/2026 · **Version:** Pre-Alpha V0.23 · **Commits:** "Log a new request page and form" (9f2dc3c), "New request: JavaScript validation" (a1ce30e)
 **Files:** app.py, templates/customer/new_request.html (new), templates/customer/my_tickets.html, static/css/style.css
 
 **What changed (step 1 of 4: page and form)**
@@ -511,7 +513,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C24 – Ticket queue for staff
-**Date:** 07/12/2026 · **Version:** Pre-Alpha V0.24 · **Commit:** not yet
+**Date:** 07/12/2026 · **Version:** Pre-Alpha V0.24 · **Commits:** "Staff land on the ticket queue; queue link in nav" (2927423), "Priority badges in the ticket queue" (dcc8189); table styles went in with 4608c37
 **Files:** app.py, templates/staff/queue.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: page and table of sample tickets)**
@@ -534,15 +536,17 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C25 – Knowledge base with search (in progress)
-**Date:** 07/12/2026 · **Version:** Pre-Alpha V0.25 · **Commit:** not yet
-**Files:** app.py, templates/staff/knowledge_base.html (new)
+### C25 – Knowledge base with search
+**Date:** 07/12/2026–08/12/2026 · **Version:** Pre-Alpha V0.25 · **Commits:** "Knowledge base page with search" (4608c37, step 1); steps 2–3 not committed yet
+**Files:** app.py, templates/staff/knowledge_base.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: page, sample articles, search)**
 - `ARTICLES`: 3 sample help articles (title, category, summary) until the database in Week 3.
 - New route `/knowledge-base` (function `knowledge_base`) for tier1–3 and manager; others get 403, logged-out visitors go to log in.
 - Search form uses **GET** (it only reads, nothing changes) with `role="search"` and a labelled `type="search"` box. The route reads `request.args.get("q")`, loops through the articles and keeps those whose title contains the search words, ignoring capitals (`.lower()` on both sides). An empty search shows everything.
 - The template uses `{% for %} … {% else %}` to show "No articles match …" when nothing is found, and keeps the search words in the box.
+- **Step 2 finished 08/12/2026 (nav link):** base.html has a Knowledge base link inside the same `{% if session.role != "admin" %}` block as Ticket queue, so tier1–3 and the manager see it and the admin doesn't. It gets `aria-current` on its own page. First attempt put it after the block's `{% endif %}` with an extra `{% endif %}`, which crashed every page (T111, B105). Also fixed the missing `)` in the server's description message in app.py (B103, from C23).
+- **Step 3 finished 08/12/2026 (styles, T115):** style.css gets `form[role="search"]` – an attribute selector that picks out only the search form – with `flex-direction: row` so the label, box and button sit on one line; it's more specific than `form`, so other forms stay as columns. New `article` rule: white box (`var(--white)`), padding, 4px rounded corners, 12px gap, max 600px wide; `article h2 { margin-top: 0 }`. First attempt used `sideways`, which isn't a CSS value (T114, B106). Then `margin-bottom: 16px` on the search form for a gap above the first article (padding was tried first – T116, B107). **C25 finished 08/12/2026.**
 
 **Why:** FR07 – Tier 1 staff search the knowledge base to fix common problems; FR02 – staff only.
 
@@ -550,7 +554,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Flask docs (`request.args`); Jinja docs (`for … else`); MDN (`<input type="search">`, `role="search"`, `<article>`).
 - Claude (AI tutor) gave the step list and code with blanks. I wrote the route shape and copied in the template; **Claude filled in the blanks at my request** (`.lower()`, `results.append(article)`, `articles=results, search=search`, `value="{{ search }}"`, `article.category` and `article.summary`). Claude ran the tests (Flask test client).
 
-**Tests:** T108–T109
+**Tests:** T108–T118 · **Bugs:** B103–B107
 
 ---
 
@@ -672,6 +676,15 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T107 | C24 | Retest T106: table styles | Same as T106 | Headings readable (at least 4.5:1); white table | Heading text white on green 7.8:1; table white; cell text 15.8:1; all left-aligned. Screenshot: evidence/T107_queue_table_styled.png | Pass |
 | T108 | C25 | Who can open /knowledge-base | Flask test client: GET logged out, then as each role | Logged out → /login; customer and admin → 403; tier1–3 and manager → 200 | Exactly as expected | Pass |
 | T109 | C25 | Search | GET /knowledge-base as tier1 with: no search; `printer`; `PRINTER`; `zebra`; `<b>` | All 3 articles; 1 result; 1 result (capitals ignored); "No articles match"; typed HTML shown as text | 3 articles; "Printer shows offline"; same for PRINTER; 'No articles match "zebra".'; `<b>` escaped as `&lt;b&gt;`. Search words kept in the box each time | Pass |
+| T110 | C25 | Knowledge base can be reached from the nav (automated browser test) | Playwright + Chromium: log in as tier1@netheret.com (temporary test password in memory), read the nav links, open /knowledge-base | A "Knowledge base" link in the nav for staff who can open it | Nav shows Home, Ticket queue, Dashboard, Log out – no Knowledge base link, so staff can only reach it by typing the URL (B104). Page itself works: search box, button and 3 articles show | Fail |
+| T111 | C25 | Retest T110: nav links for every role, and the description message (B103) | Flask test client: open a page as logged out, customer, tier1, tier2, tier3, manager and admin, read the nav; POST /new-request as customer with a 9-character description | Staff (not admin) see Knowledge base, marked current on its own page; admin and customer don't; message ends "characters)" | **Every page crashed (500)**: TemplateSyntaxError "Encountered unknown tag 'else'" (B105). The message couldn't be tested in the app because the page crashed too; the line in app.py now has the `)` | Fail |
+| T112 | C25 | Retest T111 | Same as T111 | As T111 | No crash. Logged out: Home, Log in. Customer: Home, My tickets, Log out. tier1, tier2, tier3, manager: Home, Ticket queue, Knowledge base, Dashboard, Log out, with the right one marked current. Admin: Home, Dashboard, Log out. Message: "Please add a little more detail (at least 20 characters)" | Pass |
+| T113 | C25 | Click the Knowledge base link (automated browser test) | Playwright + Chromium: log in as tier1@netheret.com (temporary test password in memory), click "Knowledge base" in the nav | Knowledge base page opens; its link has the amber underline | Nav: Home, Ticket queue, Knowledge base, Dashboard, Log out; click opened /knowledge-base with Knowledge base marked current and underlined in amber. Screenshot: evidence/T113_kb_nav_link.png | Pass |
+| T114 | C25 | Knowledge base styles (automated browser test) | Playwright + Chromium: log in as tier1 (temporary test password in memory), open /knowledge-base, read the computed styles, work out contrast, search "printer", then check the log in form | Search box and button on one line; articles white with padding, rounded corners and gaps; text contrast at least 4.5:1; search still works; log in form still a column | Articles: white, padding 12px 16px, radius 4px, gap 12px, no gap above the h2, text contrast 15.8:1 ✓. Search still finds "Printer shows offline" ✓. Log in form still a column ✓. But the search form is still a column – box and button stacked (B106) | Fail |
+| T115 | C25 | Retest T114 | Same as T114 | As T114 | Search form `row`: label, box and button on one line ✓. Articles as T114 ✓ (contrast 15.8:1). Search "printer" still works ✓. Log in form still a column ✓. Screenshot: evidence/T115_kb_styled.png. Noticed: the first article box touches the search form – no gap (B107, minor) | Pass |
+| T116 | C25 | Gap under the search form (B107) | Playwright + Chromium as T114: measure the space between the bottom of the search form and the first article, and the left edges of the heading, label and article | A 16px gap; the heading, label and articles line up on the left | Gap still 0px – the form got `padding: 12px 16px` instead of a bottom margin. The padding also pushed the label 16px to the right, so it no longer lines up with the heading and articles (left edges 16 / 32 / 16) | Fail |
+| T117 | C25 | Retest T116 | Same as T116 | As T116 | Gap 16px (`margin-bottom: 16px`, padding 0); heading, label and articles all start 16px from the left; search box and button on one line; articles unchanged; search "printer" works; log in form still a column. Screenshot: evidence/T117_kb_finished.png | Pass |
+| T118 | C25 | Regression: nav and access for every role | Flask test client: open a page as logged out, customer, tier1–3, manager and admin, read the nav; short description on /new-request | As T112 | Same as T112 – nothing broken | Pass |
 
 ---
 
@@ -781,3 +794,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B100 | C24 | High badge text invisible (pale pink on pale pink) | An unfinished copy of the badge rules was left at the bottom of style.css with `color: #FEE4E2` (the background colour) and `background: ;`. CSS uses the **last** matching rule, so it overrode the correct one | Deleted the unfinished copy (T104) |
 | B101 | C24 | Table headings invisible | `th { color: var(--primary) }` – the same green as the heading background | `color: var(--white)` (T107) |
 | B102 | C24 | Table doesn't stand out from the page | `table { background: var(--background) }` is the page's grey; the design uses white boxes | `background: var(--white)` (T107) |
+| B103 | C23 | Server's description message is missing its closing bracket: "...(at least 20 characters" (found 08/12/2026 while reading app.py) | B88 fixed the same typo in validation.js but not in app.py, so with JavaScript off the customer sees the broken message | Added the `)` inside the quotes (T112) |
+| B104 | C25 | No link to the knowledge base in the nav | The route and page were built but base.html wasn't given a link | Link added inside the `{% if session.role != "admin" %}` block, after Ticket queue (T112, T113) |
+| B105 | C25 | Every page crashed with a 500 TemplateSyntaxError (unknown tag 'else') | The link was put **after** the admin block's `{% endif %}`, and an extra `{% endif %}` was added under it. That extra endif closed the customer `if` early, so the `{% else %}` further down had no `if` to belong to. base.html is used by every page, so the whole site broke | Moved the link inside the admin block, above its `{% endif %}`, and deleted the extra `{% endif %}` (T112) |
+| B106 | C25 | Search box and button still stacked | `flex-direction: sideways;` – "sideways" isn't a CSS value, so the browser ignores the line and the form keeps `column` from the `form` rule. The values are `row` (sideways) and `column` (top to bottom). Claude's hint ("the word for sideways") was easy to read literally | `flex-direction: row;` (T115) |
+| B107 | C25 | No space between the search form and the first article (minor, looks cramped) | The search form has no margin below it, and the article boxes only have margin-bottom | First try: `padding: 12px 16px` on the form – padding is space *inside* the form, so the gap stayed 0 and the label moved right (T116). Then `margin-bottom: 16px` – margin is space *outside*, pushing the next thing away (T117) |

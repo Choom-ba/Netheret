@@ -133,7 +133,6 @@ nav a[aria-current="page"] {
     max-width: 320px;
 }
 
-/* Priority badges: colour + word, never colour alone */
 .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -157,7 +156,6 @@ nav a[aria-current="page"] {
     color: var(--low-text);
 }
 
-/* Tables: white box, lines between rows */
 table {
     border-collapse: collapse;
     background: var(--white);
@@ -174,4 +172,23 @@ th, td {
 th {
     background: var(--primary);
     color: var(--white);
+}
+
+form[role="search"] {
+    flex-direction: row;
+    align-items: center;
+    max-width: 600px;
+    margin-bottom: 16px;
+}
+
+article {
+    background-color: var(--white);
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    max-width: 600px;
+}
+
+article h2 { 
+    margin-top: 0; 
 }

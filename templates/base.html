@@ -24,6 +24,7 @@
                     {% else %}
                         {% if session.role != "admin" %}
                         <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Ticket queue</a>
+                        <a href="{{url_for('knowledge_base')}}" {% if request.endpoint == 'knowledge_base' %}aria-current="page"{% endif %}>Knowledge base</a>
                         {% endif %}
                         <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                         {% endif %}

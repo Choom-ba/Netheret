@@ -112,7 +112,7 @@ def new_request():
             errors["title"] = "Give your request a short title"
 
         if len(description) < 20:
-            errors["description"] = "Please add a little more detail (at least 20 characters"
+            errors["description"] = "Please add a little more detail (at least 20 characters)"
         elif len(description) > 2000:
             errors["description"] = "Your description must be 2000 characters or fewer"
     
