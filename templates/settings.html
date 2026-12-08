@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+    {% block title %}Accessibility settings{% endblock %}
+    {% block content %}
+    <h1>Accessibility settings</h1>
+    <p>Changes are saved on this device.</p>
+    <form id="settings-form">
+        <fieldset>
+            <legend>Display</legend>
+
+            <div>
+            <input type="checkbox" id="large-text" name="large-text">
+            <label for="large-text">Larger text</label>
+            </div>
+            
+            <div>
+            <input type="checkbox" id="high-contrast" name="high-contrast">
+            <label for="high-contrast">High contrast</label>
+            </div>
+
+            <div>
+            <input type="checkbox" id="reduce-motion" name="reduce-motion">
+            <label for="reduce-motion">Reduce motion</label>
+            </div>
+
+        </fieldset>
+    </form>
+    {% endblock %}

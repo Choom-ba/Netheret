@@ -149,6 +149,13 @@ def knowledge_base():
 
     return render_template("staff/knowledge_base.html", articles=results, search=search)
 
+@app.route("/settings")
+def settings():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    return render_template("settings.html")
+
 @app.errorhandler(403)
 def not_found(error):
     return render_template("403.html"), 403

@@ -42,6 +42,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C23 | 06/12/2026 | Pre-Alpha V0.23 | 9f2dc3c, a1ce30e | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
 | C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
 | C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
+| C26 | 08/12/2026 | Pre-Alpha V0.26 | not yet | Accessibility settings (in progress) |
 
 ---
 
@@ -558,6 +559,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C26 – Accessibility settings (in progress)
+**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** not yet
+**Files:** app.py, templates/settings.html (new), templates/base.html
+
+**What changed (step 1: page and form)**
+- New route `/settings` (function `settings`) for every logged-in role – only the "not logged in → log in page" check, no 403.
+- New template `settings.html` (in templates/, not customer/ or staff/, because everyone uses it): a `<form id="settings-form">` with a `<fieldset>` and `<legend>Display</legend>` grouping three checkboxes (`type="checkbox"`), each with a label after it: Larger text (`large-text`), High contrast (`high-contrast`), Reduce motion (`reduce-motion`). No button – JavaScript will save each choice when it's ticked (step 2).
+- base.html: a Settings link for everyone logged in, just before Log out, outside the customer/staff `if`.
+- **Step 1 finished 08/12/2026 (T120–T123):** each checkbox and its label sit in a `<div>` so they're one per line (B110).
+- Plan: step 2 JS saves choices in `localStorage` and applies them on every page; step 3 CSS for each setting; step 4 dyslexia-friendly font.
+
+**Why:** FR12 (High) – accessibility settings: text size up to 200%, high contrast, reduced motion, dyslexia-friendly font (design); WCAG 2.2 AA (NFR); assessment criterion 6.2 (UI and UX).
+
+**Sources**
+- MDN Web Docs (`<input type="checkbox">`, `<fieldset>`, `<legend>`).
+- Claude (AI tutor) gave the step plan and explained checkboxes and fieldset/legend with small examples, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests.
+
+**Tests:** T119–T123 · **Bugs:** B108–B111
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -685,6 +707,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T116 | C25 | Gap under the search form (B107) | Playwright + Chromium as T114: measure the space between the bottom of the search form and the first article, and the left edges of the heading, label and article | A 16px gap; the heading, label and articles line up on the left | Gap still 0px – the form got `padding: 12px 16px` instead of a bottom margin. The padding also pushed the label 16px to the right, so it no longer lines up with the heading and articles (left edges 16 / 32 / 16) | Fail |
 | T117 | C25 | Retest T116 | Same as T116 | As T116 | Gap 16px (`margin-bottom: 16px`, padding 0); heading, label and articles all start 16px from the left; search box and button on one line; articles unchanged; search "printer" works; log in form still a column. Screenshot: evidence/T117_kb_finished.png | Pass |
 | T118 | C25 | Regression: nav and access for every role | Flask test client: open a page as logged out, customer, tier1–3, manager and admin, read the nav; short description on /new-request | As T112 | Same as T112 – nothing broken | Pass |
+| T119 | C26 | App starts with the new /settings route | Imported app.py (same as starting the server) | App starts | Crashed: IndentationError "expected an indented block after function definition on line 153" (B108). Reading settings.html also showed it has no `{% endblock %}` (B109) – can't be tested until the app starts | Fail |
+| T120 | C26 | Retest T119: /settings for every role | Flask test client: GET /settings logged out and as each of the 6 roles; read the nav, checkboxes, labels and legend; check the Settings link on /, /my-tickets and /new-request as customer | Logged out → /login; every role 200 with Settings marked current; 3 checkboxes, each with a matching label; legend "Display" | App starts (B108 fixed), page renders (B109 fixed). Logged out → /login; all 6 roles 200; nav as before plus Settings [current] before Log out; 3 boxes all labelled; legend present. Settings link on all 3 customer pages | Pass |
+| T121 | C26 | Settings page in the browser (automated browser test) | Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), click Settings in the nav, click the "Larger text" label, Tab through the boxes, press Space | Page opens; clicking a label ticks its box; Tab goes through the 3 boxes in order; Space ticks; focus outline shows; each option on its own line | Page opens with Settings underlined in amber; label click ticks the box ✓; Tab order large-text → high-contrast → reduce-motion ✓; Space ticks ✓; green focus outline ✓; no JavaScript errors. But all three options sit on one line and "Reduce motion" wraps away from its box (B110). Screenshot: evidence/T121_settings_page.png | Pass (with B110) |
+| T122 | C26 | Regression after the div and indent changes | Flask test client as T120 | As T120 | Same as T120 | Pass |
+| T123 | C26 | Retest T121: one option per line (automated browser test) | Same as T121 | As T121 | Each option on its own line with its label beside its box ✓; label click, Tab order, Space and focus outline as T121 ✓; no JavaScript errors. Screenshot: evidence/T123_settings_one_per_line.png | Pass |
 
 ---
 
@@ -799,3 +826,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B105 | C25 | Every page crashed with a 500 TemplateSyntaxError (unknown tag 'else') | The link was put **after** the admin block's `{% endif %}`, and an extra `{% endif %}` was added under it. That extra endif closed the customer `if` early, so the `{% else %}` further down had no `if` to belong to. base.html is used by every page, so the whole site broke | Moved the link inside the admin block, above its `{% endif %}`, and deleted the extra `{% endif %}` (T112) |
 | B106 | C25 | Search box and button still stacked | `flex-direction: sideways;` – "sideways" isn't a CSS value, so the browser ignores the line and the form keeps `column` from the `form` rule. The values are `row` (sideways) and `column` (top to bottom). Claude's hint ("the word for sideways") was easy to read literally | `flex-direction: row;` (T115) |
 | B107 | C25 | No space between the search form and the first article (minor, looks cramped) | The search form has no margin below it, and the article boxes only have margin-bottom | First try: `padding: 12px 16px` on the form – padding is space *inside* the form, so the gap stayed 0 and the label moved right (T116). Then `margin-bottom: 16px` – margin is space *outside*, pushing the next thing away (T117) |
+| B108 | C26 | App won't start (IndentationError) | `def settings():` has nothing inside it. Python needs at least one indented line after a `def` line | Added the "not logged in" check and `return render_template("settings.html")` (T120) |
+| B109 | C26 | settings.html would crash (TemplateSyntaxError) | `{% block content %}` is opened but never closed – no `{% endblock %}` at the end of the file | Added `{% endblock %}` as the last line (T120) |
+| B110 | C26 | All three checkboxes sit on one line, and "Reduce motion" wraps onto the next line away from its box | Checkboxes and labels are *inline* elements – they sit side by side like words in a sentence until the line runs out | Each checkbox and its label wrapped in a `<div>` – a block element, so each starts on a new line (T123) |
+| B111 | C26 | `settings()` is indented 8 spaces instead of 4 (minor – works, but doesn't match the rest of app.py or PEP 8) | Extra indent when typing the function body | Moved back to 4 spaces |

@@ -28,6 +28,7 @@
                         {% endif %}
                         <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                         {% endif %}
+                        <a href="{{url_for('settings')}}" {% if request.endpoint == 'settings' %}aria-current="page"{% endif %}>Settings</a>
                         <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
                     <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
