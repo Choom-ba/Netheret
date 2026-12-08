@@ -561,22 +561,23 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ### C26 – Accessibility settings (in progress)
 **Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** not yet
-**Files:** app.py, templates/settings.html (new), templates/base.html
+**Files:** app.py, templates/settings.html (new), templates/base.html, static/js/settings.js (new)
 
 **What changed (step 1: page and form)**
 - New route `/settings` (function `settings`) for every logged-in role – only the "not logged in → log in page" check, no 403.
 - New template `settings.html` (in templates/, not customer/ or staff/, because everyone uses it): a `<form id="settings-form">` with a `<fieldset>` and `<legend>Display</legend>` grouping three checkboxes (`type="checkbox"`), each with a label after it: Larger text (`large-text`), High contrast (`high-contrast`), Reduce motion (`reduce-motion`). No button – JavaScript will save each choice when it's ticked (step 2).
 - base.html: a Settings link for everyone logged in, just before Log out, outside the customer/staff `if`.
 - **Step 1 finished 08/12/2026 (T120–T123):** each checkbox and its label sit in a `<div>` so they're one per line (B110).
+- **Step 2 finished 08/12/2026 (T127):** new file static/js/settings.js, loaded in base.html after validation.js. A list `SETTINGS` of the 3 ids and a `for (const name of SETTINGS)` loop: on every page it reads `localStorage.getItem(name) === "true"` and switches that class on `<html>` with `classList.toggle(name, on)`; on the settings page it ticks the box to match and, on `change`, saves `box.checked` and toggles the class. I wrote the outline and line 14–15; I didn't understand the loop variable `name` after three tries (T124–T126, B112–B114), so **Claude (AI) wrote lines 6, 7, 10 and 12 at my request** and explained them – record in the Source Log.
 - Plan: step 2 JS saves choices in `localStorage` and applies them on every page; step 3 CSS for each setting; step 4 dyslexia-friendly font.
 
 **Why:** FR12 (High) – accessibility settings: text size up to 200%, high contrast, reduced motion, dyslexia-friendly font (design); WCAG 2.2 AA (NFR); assessment criterion 6.2 (UI and UX).
 
 **Sources**
-- MDN Web Docs (`<input type="checkbox">`, `<fieldset>`, `<legend>`).
+- MDN Web Docs (`<input type="checkbox">`, `<fieldset>`, `<legend>`, `localStorage`, `classList.toggle`, `for...of`).
 - Claude (AI tutor) gave the step plan and explained checkboxes and fieldset/legend with small examples, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests.
 
-**Tests:** T119–T123 · **Bugs:** B108–B111
+**Tests:** T119–T127 · **Bugs:** B108–B114
 
 ---
 
@@ -712,6 +713,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T121 | C26 | Settings page in the browser (automated browser test) | Playwright + Chromium: log in as customer@netheret.com (temporary test password in memory), click Settings in the nav, click the "Larger text" label, Tab through the boxes, press Space | Page opens; clicking a label ticks its box; Tab goes through the 3 boxes in order; Space ticks; focus outline shows; each option on its own line | Page opens with Settings underlined in amber; label click ticks the box ✓; Tab order large-text → high-contrast → reduce-motion ✓; Space ticks ✓; green focus outline ✓; no JavaScript errors. But all three options sit on one line and "Reduce motion" wraps away from its box (B110). Screenshot: evidence/T121_settings_page.png | Pass (with B110) |
 | T122 | C26 | Regression after the div and indent changes | Flask test client as T120 | As T120 | Same as T120 | Pass |
 | T123 | C26 | Retest T121: one option per line (automated browser test) | Same as T121 | As T121 | Each option on its own line with its label beside its box ✓; label click, Tab order, Space and focus outline as T121 ✓; no JavaScript errors. Screenshot: evidence/T123_settings_one_per_line.png | Pass |
+| T124 | C26 | Settings saved and applied on every page (automated browser test) | Playwright + Chromium: log in as customer (temporary test password in memory); on /settings tick Larger text, then Reduce motion; reload; visit /, /my-tickets, /new-request; untick Larger text; check the log in page JS still works. Read `<html>`'s class and localStorage each time | Ticking adds the class to `<html>` and saves "true"; after reload the boxes stay ticked; the classes are on every page; unticking removes the class; log in validation unaffected | Nothing saved (localStorage empty), no class ever added, boxes unticked after reload. settings.js crashed on **every page**: "Failed to execute 'getItem' on 'Storage': 1 argument required, but only 0 present" (B112–B114). Log in validation still worked – it's in a separate file | Fail |
+| T125 | C26 | Retest T124 | Same as T124 | As T124 | Same result: nothing saved, no classes. settings.js now fails before it runs: SyntaxError "Unexpected token ')'" – `toggle(class  on)` (B112). Also `getItem(SETTINGS)`, `getElementById("settings-form")` and `box.checked = true` (B113, B114) | Fail |
+| T126 | C26 | Retest T125 (3rd attempt) | Same as T124 | As T124 | No errors now, but wrong: ticking one box saved **all three** as "true" and put all three classes on `<html>` – the change listener was on the whole form (`getElementById("settings-form")`), and a change in any box inside it reaches the form, so all 3 loop copies ran. After reload nothing was applied: `getItem(SETTINGS)` looked for a key that doesn't exist (B113) | Fail |
+| T127 | C26 | Retest T124 after Claude's fix | Same as T124 | As T124 | Fresh page: no classes, no boxes ticked. Tick Larger text → `<html class="large-text">`, saved "true". Tick Reduce motion → both classes. Reload → both still ticked, High contrast not. /, /my-tickets, /new-request all have both classes. Untick Larger text → class removed, saved "false"; Home has only reduce-motion. Log in validation still works. No JavaScript errors | Pass |
 
 ---
 
@@ -830,3 +835,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B109 | C26 | settings.html would crash (TemplateSyntaxError) | `{% block content %}` is opened but never closed – no `{% endblock %}` at the end of the file | Added `{% endblock %}` as the last line (T120) |
 | B110 | C26 | All three checkboxes sit on one line, and "Reduce motion" wraps onto the next line away from its box | Checkboxes and labels are *inline* elements – they sit side by side like words in a sentence until the line runs out | Each checkbox and its label wrapped in a `<div>` – a block element, so each starts on a new line (T123) |
 | B111 | C26 | `settings()` is indented 8 spaces instead of 4 (minor – works, but doesn't match the rest of app.py or PEP 8) | Extra indent when typing the function body | Moved back to 4 spaces |
+| B112 | C26 | settings.js crashed on every page, so nothing was saved or applied | Blanks left empty: `localStorage.getItem()` and `classList.toggle( )` have no arguments. The first crash stops the rest of the file | 2nd try: `toggle(class  on)` – `class` is a reserved word in JavaScript and there's no comma, so the file can't even be read (SyntaxError, T125). 3rd try `toggle("large-text", on)` ran but always used large-text (T126). Fixed by Claude at my request: `getItem(name)`, `toggle(name, on)` (T127) |
+| B113 | C26 | The page's checkboxes would never be found | `document.getElementById(SETTINGS)` passes the whole list instead of one id; inside the loop the current id is `name` | 2nd try: `getElementById("settings-form")` finds the form, not a checkbox; `getItem(SETTINGS)` still passes the whole list (T125); listening on the form made one tick save all three settings (T126). Fixed by Claude at my request: `getElementById(name)` (T127) |
+| B114 | C26 | Wrong values in the settings-page part | `box.checked = any` – `any` isn't a JavaScript word (it would crash with "any is not defined"); `box.true` – a checkbox has no property called `true`, it's `box.checked` | `box.true` fixed to `box.checked` (T125). `box.checked = true` would tick every box on every visit, whatever was saved. Fixed by Claude at my request: `box.checked = on` (T127) |
