@@ -1,3 +1,38 @@
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend/Lexend-Regular.ttf") ;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend/Lexend-SemiBold.ttf") ;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend/Lexend-Bold.ttf") ;
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "OpenDyslexic";
+    src: url("../fonts/OpenDyslexic/OpenDyslexic-Regular.otf") ;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "OpenDyslexic";
+    src: url("../fonts/OpenDyslexic/OpenDyslexic-Bold.otf") ;
+    font-weight: 700;
+    font-display: swap;
+}
+
 :root { 
     --primary: #1F5C4C;
     --background: #F4F6F5;
@@ -16,7 +51,7 @@
 
 body {
     font-family: "Lexend", sans-serif;
-    font-size: 15px;
+    font-size: 1rem;
     margin: 0;
     color: var(--text);
     background: var(--background);
@@ -104,7 +139,7 @@ footer {
     color: var(--white);
     padding: 16px;
     text-align: center;
-    font-size: 13px;
+    font-size: 0.875rem;
 }
 
 nav a[aria-current="page"] {
@@ -114,7 +149,7 @@ nav a[aria-current="page"] {
 
 .field-error {
     color: var(--error);
-    font-size: 13px;
+    font-size: 0.875rem;
     margin: 0;
 }
 
@@ -138,7 +173,7 @@ nav a[aria-current="page"] {
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 0.875rem;
 }
 
 .badge-high {
@@ -191,4 +226,29 @@ article {
 
 article h2 { 
     margin-top: 0; 
+}
+
+html {
+    font-size: 15px;
+}
+
+.large-text {
+    font-size: 20px;
+}
+
+.high-contrast {
+    --primary: #000000;
+    --text: #000000;
+    --background: var(--white);
+    --field-border: #000000;
+}
+
+.reduce-motion * {
+    transition: none !important;
+    animation: none !important;
+}
+
+input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
 }
