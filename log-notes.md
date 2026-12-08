@@ -42,7 +42,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C23 | 06/12/2026 | Pre-Alpha V0.23 | 9f2dc3c, a1ce30e | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
 | C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
 | C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
-| C26 | 08/12/2026 | Pre-Alpha V0.26 | not yet | Accessibility settings (in progress) |
+| C26 | 08/12/2026 | Pre-Alpha V0.26 | see git log | Accessibility settings: larger text, high contrast, reduce motion, dyslexia-friendly font; self-hosted fonts (finished 08/12/2026) |
 
 ---
 
@@ -559,8 +559,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C26 – Accessibility settings (in progress)
-**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** not yet
+### C26 – Accessibility settings
+**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** see git log (several commits on 08/12/2026)
 **Files:** app.py, templates/settings.html (new), templates/base.html, static/js/settings.js (new), static/css/style.css, static/fonts/Lexend/ (4 files), static/fonts/OpenDyslexic/ (3 files, new)
 
 **What changed (step 1: page and form)**
@@ -573,6 +573,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - **Step 3 finished 08/12/2026 (T128–T129):** `html { font-size: 15px }` and body `1rem`, so every size follows `<html>`; `.large-text { font-size: 20px }` makes the whole site about a third bigger. `.high-contrast` gives the colour variables new values (black `--primary`, `--text` and `--field-border`, white `--background`) – no other rules needed because everything uses the variables. `.reduce-motion *` turns off transitions and animations with `!important` (rule given by Claude (AI) to copy – record in the Source Log).
 - **Step 4 started 08/12/2026 (fonts):** downloaded Lexend (3 weights + OFL.txt) into static/fonts/Lexend/ and OpenDyslexic (Regular + Bold) into static/fonts/OpenDyslexic/ – see Sources.
 - **Fonts self-hosted 08/12/2026 (T133):** five `@font-face` rules at the top of style.css (Lexend 400/600/700, OpenDyslexic 400/700) with `src: url("../fonts/...")` and `font-display: swap`; the Google Fonts `<link>` removed from base.html, so no visitor data goes to Google. First attempts: T131–T132, B117.
+- **Step 4 finished 08/12/2026 (T136):** 4th checkbox `dyslexia-font` (Dyslexia-friendly font) in settings.html; `"dyslexia-font"` added to the `SETTINGS` list in settings.js – the loop handles it with no other code; `.dyslexia-font body { font-family: "OpenDyslexic", sans-serif; }` in style.css. First attempts: T134–T135, B118–B119. **C26 finished 08/12/2026 – FR12 complete (all four settings from the design).**
 - Plan: step 2 JS saves choices in `localStorage` and applies them on every page; step 3 CSS for each setting; step 4 dyslexia-friendly font.
 
 **Why:** FR12 (High) – accessibility settings: text size up to 200%, high contrast, reduced motion, dyslexia-friendly font (design); WCAG 2.2 AA (NFR); assessment criterion 6.2 (UI and UX).
@@ -584,7 +585,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Claude (AI) looked up and checked both licences and download addresses at my request, and moved the OpenDyslexic folder out of the Lexend folder.
 - Claude (AI tutor) gave the step plan and explained checkboxes and fieldset/legend with small examples, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests.
 
-**Tests:** T119–T133 · **Bugs:** B108–B117
+**Tests:** T119–T137 · **Bugs:** B108–B119
 
 ---
 
@@ -730,6 +731,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T131 | C26 | Self-hosted fonts load; nothing sent to Google (automated browser test) | Playwright + Chromium: log in as customer (temporary test password in memory), open /settings; list the @font-face rules the browser accepted, every request made, and measure a sample text in Lexend vs the plain fallback font | 5 font faces accepted; Lexend files requested from /static/fonts/; no requests to Google; Lexend text a different width from the fallback | No requests to Google ✓ (link removed from base.html). But **0** font faces accepted and **no** font files requested – the browser threw all 5 rules away (B117). Lexend, OpenDyslexic and the fallback all measured 175px, so the site is now showing the plain fallback font, not Lexend | Fail |
 | T132 | C26 | Retest T131 | Same as T131 | As T131 | Rules now accepted (`url()` added) and the browser asks for the files, but every one gives **404 Not Found**: it looks for http://127.0.0.1:5000/fonts/Lexend/… instead of /static/fonts/Lexend/… (B117). Still the fallback font. No requests to Google ✓ | Fail |
 | T133 | C26 | Retest T132 | Same as T131, plus force-load both OpenDyslexic files | As T131; OpenDyslexic files load when asked for | All 5 rules accepted; Lexend 400, 600, 700 loaded from /static/fonts/Lexend/ ✓; Lexend text now 188px vs 175px fallback, so Lexend is really drawing the text ✓; **no requests to Google** ✓; OpenDyslexic 400 and 700 load correctly when asked for (291px – a different, wider font) ✓. No errors. Screenshot: evidence/T133_self_hosted_lexend.png | Pass |
+| T134 | C26 | Dyslexia-friendly font setting (automated browser test) | Playwright + Chromium: log in as customer (temporary test password in memory); on /settings count the boxes and labels, tick Dyslexia-friendly font, read the font used by the body, nav, inputs and button there and on /new-request; untick | 4 boxes, each with a linked label; ticked → `<html class="dyslexia-font">` and everything in OpenDyslexic, on every page; unticked → Lexend again | 4 boxes ✓; class added and saved ✓. But the font stays **Lexend** everywhere – the new CSS rule names "Lexend" instead of "OpenDyslexic" (B118). The new label has no `for`, so clicking the words doesn't tick the box (B119). No errors | Fail |
+| T135 | C26 | Retest T134 | Same as T134 | As T134 | Label now linked ✓, comment says 4 ✓. Ticking now changes the font everywhere (body, nav, inputs, button, other pages), but to the browser's plain default (Arial-like), **not** OpenDyslexic: the rule says `"Dyslexia"`, a name no `@font-face` defines, so the browser skips it and uses `sans-serif` (B118). Unticking goes back to Lexend ✓. Screenshot of the wrong font: evidence/T135_dyslexia_font_wrong_name.png | Fail |
+| T136 | C26 | Retest T135 | Same as T134 | As T134 | Ticked: `<html class="dyslexia-font">`; body, nav, inputs and button all use OpenDyslexic, on /settings and /new-request ✓. Unticked: back to Lexend ✓. Label linked ✓. No errors. Screenshot: evidence/T136_dyslexia_font.png (header text is wide in this font but still fits on one line) | Pass |
+| T137 | C26 | Regression: everything in C25–C26 | Flask test client: /settings for every role, nav for every role, description message. Playwright: T127 (saving and applying settings) and T129 (larger text, high contrast, reduce motion) again | As T112, T120, T127, T129 | All the same as before – nothing broken by the font changes. No JavaScript errors | Pass |
 
 ---
 
@@ -854,3 +859,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B115 | C26 | High contrast page background has no colour (transparent) | `--background: var(--background);` – the variable is defined as itself, a loop the browser can't work out, so it throws the value away and `body { background: var(--background) }` gets nothing. It looks white only by luck (the browser's default canvas) | `--background: var(--white);` – a different variable, so no loop (T129) |
 | B116 | C26 | Tick boxes stay tiny (about 13px) even with Larger text on (minor) | Browsers draw checkboxes at a fixed size; they don't follow the font size unless CSS gives them a width and height | `input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }` – rule suggested by Claude (AI) (T130) |
 | B117 | C26 | Site lost the Lexend font (plain fallback font shown) after removing Google Fonts | Each `@font-face` had `src: "Lexend/Lexend-Regular.ttf";` – a file address must be wrapped in `url( )`, and the path must start from style.css's folder (`../fonts/...`). Without `url()` the src is invalid, so the browser ignores the whole rule | 2nd try: `url("/fonts/...")` – a path starting with `/` starts from the top of the website, not from style.css's folder, so the files weren't found (404, T132). Then `url("../fonts/...")` – `..` goes up from css/ to static/ (T133) |
+| B118 | C26 | Ticking Dyslexia-friendly font changes nothing | `.dyslexia-font body { font-family: "Lexend", sans-serif; }` – it switches to the font the page already uses. It should name the font from the OpenDyslexic `@font-face` rules | 2nd try: `"Dyslexia"` – not a defined font name, so the browser used the `sans-serif` backup (T135). Then `"OpenDyslexic"`, exactly as in the `@font-face` rules (T136) |
+| B119 | C26 | "Dyslexia-friendly font" label not linked to its box | `<label>` has no `for="dyslexia-font"` (same mistake as B71). Also the comment in settings.js still says "the 3 checkbox ids" though there are now 4 | `for="dyslexia-font"` added and comment updated (T135) |

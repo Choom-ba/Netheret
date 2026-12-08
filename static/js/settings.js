@@ -1,5 +1,5 @@
 // Accessibility settings: saved on this device and applied on every page
-const SETTINGS = ["large-text", "high-contrast", "reduce-motion"];   // the 3 checkbox ids
+const SETTINGS = ["large-text", "high-contrast", "reduce-motion", "dyslexia-font"];   // the 4 checkbox ids
 
 for (const name of SETTINGS) {
     // Every page: switch the class on <html> if this setting was saved as on

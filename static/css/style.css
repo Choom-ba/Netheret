@@ -252,3 +252,7 @@ input[type="checkbox"] {
     width: 1.2rem;
     height: 1.2rem;
 }
+
+.dyslexia-font body {
+    font-family: "OpenDyslexic", sans-serif;
+}
