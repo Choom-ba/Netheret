@@ -6,7 +6,6 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title> {% block title %}Netheret ServiceHub{% endblock %} </title>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
     </head>
@@ -24,9 +23,14 @@
                     {% else %}
                         {% if session.role != "admin" %}
                         <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Ticket queue</a>
+                        <a href="{{url_for('knowledge_base')}}" {% if request.endpoint == 'knowledge_base' %}aria-current="page"{% endif %}>Knowledge base</a>
+                        {% endif %}
+                        {% if session.role in ["tier3", "manager"] %}
+                        <a href="{{url_for('jobs')}}" {% if request.endpoint == 'jobs' %}aria-current="page"{% endif %}>My jobs</a>
                         {% endif %}
                         <a href="{{url_for('dashboard')}}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                         {% endif %}
+                        <a href="{{url_for('settings')}}" {% if request.endpoint == 'settings' %}aria-current="page"{% endif %}>Settings</a>
                         <a href="{{url_for('logout')}}">Log out</a>
                 {% else %}
                     <a href="{{url_for('login')}}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
@@ -41,6 +45,7 @@
         </main>
         <footer>© 2026 Netheret</footer>
     <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
     </body>
 
 </html>

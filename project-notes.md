@@ -124,20 +124,23 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 08/12/2026 (MacBook)_
+=======
+_Last updated: 08/12/2026 (Windows PC)_
 
-**Finished and committed:** C1–C24 and C25 step 1 (see log-notes.md). Latest commit: 4608c37 "Knowledge base page with search".
-- C23 "Log a new request" (customers): form, server + JS validation, flash confirmation → My tickets. T58–T94.
-- C24 Ticket queue (`/queue`, tier1–3 + manager): `TICKETS` sample list, table, Tier 1–3 land here after log in, "Ticket queue" nav link hidden from admin, priority badges (colour + word only – symbols removed by choice, WCAG 1.4.1), table styles. T95–T107.
-- C25 Knowledge base step 1 (`/knowledge-base`, tier1–3 + manager): `ARTICLES` sample list, GET search form (`request.args`, `.lower()`, `for … else`). T108–T109.
-
-**Log-in homes:** customer → My tickets · tier1–3 → Ticket queue · manager and admin → Dashboard.
-
-**Next step: C25 step 2** – "Knowledge base" nav link in base.html, inside the `{% if session.role != "admin" %}` block under the Ticket queue link. Then style the articles (white boxes) and the search form (box and button side by side).
-**After that:** the remaining staff screens – Scheduler (FR09), Dashboard (FR13, for the manager), Engineer job brief (FR10), Accessibility settings (FR12). Then Week 3: MySQL.
-
-**How the user has been working (07/12/2026):** they sometimes ask Claude to "just do it" / "fix it yourself" – then Claude writes it, runs the tests and records in log-notes.md that Claude wrote it at their request (Source Log). Otherwise keep guiding with blanks and give a clear hint for each blank (they asked how to know what goes in them).
-Testing: Flask test client for routes; Playwright + Chromium in a scratch venv for browser tests (contrast ratios, focus, screenshots into evidence/). Use a temporary password in memory, never the real one.
+**Finished and committed:** C1–C24 (see log-notes.md). C23 "Log a new request" (form, server + JS validation, flash confirmation) and C24 "Ticket queue" (table, priority badges, staff land on the queue) are done. Latest commit: 4608c37.
+**In progress:** C25 Knowledge base (FR07). Step 1 (route for tier1–3 + manager, `ARTICLES` sample list, GET search with `request.args`) done and committed (T108–T109).
+Step 2 (Knowledge base nav link for tier1–3 + manager; missing `)` in app.py fixed) done 08/12/2026 (T111–T113, B103–B105), not committed yet.
+Step 3 (styles: search form in a row, articles as white boxes, gap under the search) done 08/12/2026 (T114–T118, B106–B107). **C25 finished 08/12/2026**; steps 2–3 not committed yet.
+**Now on C26 Accessibility settings (FR12)**, chosen 08/12/2026. Step 1 done (T119–T123, B108–B111). Step 2 done 08/12/2026 (T124–T127, B112–B114; Claude wrote 4 lines at the user's request – the loop variable `name` was the sticking point, revisit it gently). Step 3 (CSS for the three classes; sizes now in rem) done 08/12/2026 (T128–T129, B115). Open: B116 tick boxes don't grow with Larger text (minor). B116 fixed (T130). Step 4 in progress: fonts downloaded (licences in C26 Sources), Lexend self-hosted with `@font-face`, Google Fonts link removed (T133). Part C (dyslexia-friendly font switch) done. **C26 finished 08/12/2026 – FR12 complete** (T119–T137, B108–B119). Lexend now self-hosted (GDPR gap closed).
+**Now on C27 Engineer jobs and job brief (FR10/FR11)**, picked by Claude 08/12/2026 (user said "whatever"). Assumption: Tier 3 are the on-site engineers; tier3 + manager can see jobs. Plan: Step 1 `JOBS` sample list (Claude gave 3 sample jobs – Source Log) + `/jobs` table page (staff/jobs.html) + "My jobs" nav link with `{% if session.role in [...] %}`; Step 2 job brief page `/jobs/<ref>` (route variables, find one job, `abort(404)`); Step 3 digital job sheet form (FR11).
+Step 1 done 08/12/2026 (T138–T140, B120–B121; B122 "JB-202" wraps – fix with nowrap in Step 2). **Now on Step 2** (job brief page, `<dl>`, `url_for('job_brief', ref=job.ref)`, friendly 404 page).
+Note: Windows temp clean-up can break Claude's scratch Playwright venv – recreate it with the base Python (C:\Python315) + `pip install playwright` if imports fail.
+**After C27:** Scheduler (FR09), Dashboard content (FR13). Step 2 was: new file static/js/settings.js loaded from base.html – a list of the 3 setting names, a `for…of` loop that reads `localStorage`, toggles the class on `<html>` (`document.documentElement.classList.toggle`) and, on the settings page, ticks the box and saves on `change`. Plan: Step 1 page `/settings` (any logged-in role) with a `<fieldset>` of checkboxes (larger text, high contrast, reduce motion) + "Settings" nav link for everyone logged in; Step 2 JS saves choices in `localStorage` and adds classes to `<html>` on every page; Step 3 CSS for each class; Step 4 dyslexia-friendly font (self-hosted, check licence).
+**Remaining front end after C26 (estimate given 08/12/2026: ~8–12 sessions):** Scheduler (FR09), engineer job brief (FR10/11), Dashboard content (FR13, Chart.js), design gaps (skip link, logo, staff sidebar, phone layout/hamburger, `aria-invalid`).
+**After C25:** the other staff screens (Scheduler, Dashboard), the engineer job brief and the accessibility settings screen (Week 2 list), then the Week 3 database.
+**Mac sessions:** update this section before you finish so the next machine knows where things are. (The 07/12 Mac session didn't, so this was rebuilt from log-notes.md and git log.)
+Testing scripts (Flask test client and Playwright) are in Claude's scratch folder on each machine; recreate them if needed.
+>>>>>>> abf7cffd786f62aa11df63c0e6cfad115f2aaf4c
 
 **Loose ends**
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).
@@ -145,7 +148,6 @@ Testing: Flask test client for routes; Playwright + Chromium in a scratch venv f
 **Known gaps vs the design (fix in week 5–6 or sooner)**
 - `app.py` and validation.js `.strip()`/`.trim()` the password. Spaces can be part of a real password, so only the email should be trimmed.
 - `app.secret_key` is written in app.py and committed to GitHub. Before submission it should come from an environment variable.
-- Lexend is loaded from Google Fonts, which sends users' IP addresses to Google (GDPR). The design self-hosts it (static/fonts/Lexend).
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
 - Not built yet from the design: skip link, logo, staff sidebar, red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.
