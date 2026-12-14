@@ -43,7 +43,15 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
 | C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
 | C26 | 08/12/2026 | Pre-Alpha V0.26 | see git log | Accessibility settings: larger text, high contrast, reduce motion, dyslexia-friendly font; self-hosted fonts (finished 08/12/2026) |
-| C27 | 08/12/2026 | Pre-Alpha V0.27 | not yet | Engineer jobs and job brief (in progress) |
+| C27 | 08/12/2026 | Pre-Alpha V0.27 | abf7cff, b46bb54 + see git log | Engineer jobs, job brief, digital job sheet (finished 14/12/2026) |
+| C28 | 14/12/2026 | Pre-Alpha V0.28 | see git log | MySQL database from the ERD: database/schema.sql (6 tables, 9 foreign keys) and database/seed.sql (sample data) |
+| C29 | 14/12/2026 | Pre-Alpha V0.29 | 402ae54, 4a1a9c7, ec6b813, 67c6978 + queue commit | Flask connected to MySQL (PyMySQL): log in, ticket queue, knowledge base, jobs and job brief read the database; sample lists removed |
+| C30 | 14/12/2026 | Pre-Alpha V0.30 | 36166a6, 0f1dc43, 382aa0c | Forms save to the database: new request (INSERT), My tickets (customer's own only), job sheet (UPDATE) |
+| C31 | 14/12/2026 | Pre-Alpha V0.31 | 5774c81, 3a52dca | Scheduler: bookings list and "Book an engineer" with clash check |
+| C32 | 14/12/2026 | Pre-Alpha V0.32 | 0808247 + earlier | Performance dashboard: key numbers and Chart.js bar chart |
+| C33 | 14/12/2026 | Pre-Alpha V0.33 | 4f003ad (commit message is pasted code by mistake) | Staff sidebar menu; chart data moved to canvas attributes |
+| C34 | 14/12/2026 | Pre-Alpha V0.34 | a0543c0 | Phone layout: tables become cards |
+| C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
 
 ---
 
@@ -613,7 +621,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C28 – MySQL database from the ERD (in progress)
+### C28 – MySQL database from the ERD
 **Date:** 14/12/2026 · **Version:** Pre-Alpha V0.28 · **Commit:** not yet
 **Files:** database/schema.sql (new), database/seed.sql (new)
 
@@ -637,7 +645,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C29 – Flask connected to MySQL (in progress)
+### C29 – Flask connected to MySQL
 **Date:** 14/12/2026 · **Version:** Pre-Alpha V0.29 · **Commit:** not yet
 **Files:** app.py, requirements.txt
 
@@ -663,7 +671,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C30 – Forms save to the database (in progress)
+### C30 – Forms save to the database
 **Date:** 14/12/2026 · **Version:** Pre-Alpha V0.30 · **Commit:** not yet
 **Files:** app.py
 

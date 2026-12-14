@@ -114,23 +114,25 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 **Run it**
 - Windows: `venv\Scripts\python app.py`
-- Mac: `python3 app.py` (or `venv/bin/python app.py` if a venv exists there)
+- Mac: `python3 app.py` (no venv on the Mac; Flask and PyMySQL are installed for python3)
+- XAMPP's **MySQL must be running** on both machines.
 - Then open http://127.0.0.1:5000
 
 **Files**
 | File | What it is |
 |---|---|
-| app.py | Routes: `/`, `/login`, `/logout`, `/dashboard`, `/my-tickets`, `/new-request`, `/queue`, `/knowledge-base`, 403 handler. `USERS` (one test user per role, `TEST_HASH`), `TICKETS` and `ARTICLES` sample lists. |
-| templates/base.html | Shared layout: header with "Logged in as … (role)", nav (changes when logged in), main, footer, loads validation.js |
-| templates/home.html, login.html, dashboard.html | Pages that extend base.html |
+| app.py | `get_db()` (PyMySQL → `servicehub`), `PRIORITY_FROM_ANSWER`, `SLA_HOURS`. Routes: `/`, `/login`, `/logout`, `/dashboard`, `/my-tickets`, `/new-request`, `/queue`, `/knowledge-base`, `/settings`, `/jobs`, `/jobs/<int:job_id>`, `/scheduler`; 403 and 404 handlers. No sample lists – everything comes from MySQL. |
+| templates/base.html | Shared layout: header ("Logged in as …", main menu), staff sidebar, `<main>` with flash messages, footer; loads validation.js and settings.js |
+| templates/home.html, login.html, dashboard.html, settings.html, 403.html, 404.html | Pages that extend base.html |
 | templates/customer/ | my_tickets.html, new_request.html |
-| templates/staff/ | queue.html, knowledge_base.html |
+| templates/staff/ | queue.html, knowledge_base.html, jobs.html, job_brief.html, scheduler.html |
+| database/ | schema.sql (tables) and seed.sql (sample data) – run once each in phpMyAdmin |
 | templates/403.html | Access denied page |
 | static/css/style.css | All styles. Colour variables in `:root` |
-| static/js/validation.js | Show/hide password button and browser-side log in validation |
-| static/fonts/Lexend/ | Folder for self-hosting the font (still loaded from Google Fonts) |
-| evidence/ | Test screenshots (T30–T107 so far) |
-| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C25), Test Log (T1–T109) and Bugs table (B1–B102). Add to it after every step. No passwords. |
+| static/js/ | validation.js (show/hide password, log in + new request checks), settings.js (accessibility settings), chart.umd.min.js (Chart.js 4.4.1) |
+| static/fonts/ | Self-hosted Lexend and the dyslexia-friendly font |
+| evidence/ | Test screenshots (up to T224) |
+| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C35), Test Log (T1–T224) and Bugs table (B1–B152). Add to it after every step. No passwords. |
 
 **Patterns already used:** label for/id, `role="alert"`, `aria-describedby` for field errors, `aria-current="page"` in the nav, `aria-pressed` on the show/hide button, `:focus-visible` outlines (amber on the green header). Only email and role go in the session, never the hash.
 
@@ -140,21 +142,41 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 08/12/2026 (Windows PC)_
+_Last updated: 14/12/2026 (MacBook)_
 
-**Finished and committed:** C1–C24 (see log-notes.md). C23 "Log a new request" (form, server + JS validation, flash confirmation) and C24 "Ticket queue" (table, priority badges, staff land on the queue) are done. Latest commit: 4608c37.
-**In progress:** C25 Knowledge base (FR07). Step 1 (route for tier1–3 + manager, `ARTICLES` sample list, GET search with `request.args`) done and committed (T108–T109).
-Step 2 (Knowledge base nav link for tier1–3 + manager; missing `)` in app.py fixed) done 08/12/2026 (T111–T113, B103–B105), not committed yet.
-Step 3 (styles: search form in a row, articles as white boxes, gap under the search) done 08/12/2026 (T114–T118, B106–B107). **C25 finished 08/12/2026**; steps 2–3 not committed yet.
-**Now on C26 Accessibility settings (FR12)**, chosen 08/12/2026. Step 1 done (T119–T123, B108–B111). Step 2 done 08/12/2026 (T124–T127, B112–B114; Claude wrote 4 lines at the user's request – the loop variable `name` was the sticking point, revisit it gently). Step 3 (CSS for the three classes; sizes now in rem) done 08/12/2026 (T128–T129, B115). Open: B116 tick boxes don't grow with Larger text (minor). B116 fixed (T130). Step 4 in progress: fonts downloaded (licences in C26 Sources), Lexend self-hosted with `@font-face`, Google Fonts link removed (T133). Part C (dyslexia-friendly font switch) done. **C26 finished 08/12/2026 – FR12 complete** (T119–T137, B108–B119). Lexend now self-hosted (GDPR gap closed).
-**Now on C27 Engineer jobs and job brief (FR10/FR11)**, picked by Claude 08/12/2026 (user said "whatever"). Assumption: Tier 3 are the on-site engineers; tier3 + manager can see jobs. Plan: Step 1 `JOBS` sample list (Claude gave 3 sample jobs – Source Log) + `/jobs` table page (staff/jobs.html) + "My jobs" nav link with `{% if session.role in [...] %}`; Step 2 job brief page `/jobs/<ref>` (route variables, find one job, `abort(404)`); Step 3 digital job sheet form (FR11).
-Step 1 done 08/12/2026 (T138–T140, B120–B121; B122 "JB-202" wraps – fix with nowrap in Step 2). **Now on Step 2** (job brief page, `<dl>`, `url_for('job_brief', ref=job.ref)`, friendly 404 page).
-Note: Windows temp clean-up can break Claude's scratch Playwright venv – recreate it with the base Python (C:\Python315) + `pip install playwright` if imports fail.
-**After C27:** Scheduler (FR09), Dashboard content (FR13). Step 2 was: new file static/js/settings.js loaded from base.html – a list of the 3 setting names, a `for…of` loop that reads `localStorage`, toggles the class on `<html>` (`document.documentElement.classList.toggle`) and, on the settings page, ticks the box and saves on `change`. Plan: Step 1 page `/settings` (any logged-in role) with a `<fieldset>` of checkboxes (larger text, high contrast, reduce motion) + "Settings" nav link for everyone logged in; Step 2 JS saves choices in `localStorage` and adds classes to `<html>` on every page; Step 3 CSS for each class; Step 4 dyslexia-friendly font (self-hosted, check licence).
-**Remaining front end after C26 (estimate given 08/12/2026: ~8–12 sessions):** Scheduler (FR09), engineer job brief (FR10/11), Dashboard content (FR13, Chart.js), design gaps (skip link, logo, staff sidebar, phone layout/hamburger, `aria-invalid`).
-**After C25:** the other staff screens (Scheduler, Dashboard), the engineer job brief and the accessibility settings screen (Week 2 list), then the Week 3 database.
-**Mac sessions:** update this section before you finish so the next machine knows where things are. (The 07/12 Mac session didn't, so this was rebuilt from log-notes.md and git log.)
-Testing scripts (Flask test client and Playwright) are in Claude's scratch folder on each machine; recreate them if needed.
+**Finished and committed:** C1–C35 (see the summary table in log-notes.md). Latest commit: e1b4fd6 "Priority questions and SLA deadline". Tests up to T224, bugs up to B152.
+
+**What the 14/12 Mac session did** (all logged in log-notes.md):
+- C27 finished: job brief page (`/jobs/<int:job_id>`), friendly 404 page, digital job sheet form (FR11).
+- C28 **MySQL database** built from the Task 1 ERD: `database/schema.sql` (6 tables, 9 foreign keys) and `database/seed.sql` (3 customers, 6 test users with the test hash, 4 tickets NET-00001…4, 3 articles, 3 jobs). Database name **`servicehub`**.
+- C29 Flask talks to MySQL with **PyMySQL** (`get_db()` in app.py, DictCursor, parameterised `%s` queries). Log in, queue (JOIN to customers, sorted by `sla_due_at`), knowledge base (`LIKE %s`), jobs and job brief all read the database. All sample lists (USERS, TICKETS, ARTICLES, JOBS, TEST_HASH) deleted. SQL injection tests passed (T168, T173, T185).
+- C30 Forms save: new request → INSERT with next NET ref and `db.commit()`; login stores `user_id` and `customer_id` in the session; My tickets shows only the customer's own tickets (GDPR test T191); job sheet → UPDATE (completed jobs drop off My jobs).
+- C31 **Scheduler** (`/scheduler`, tier1–3 + manager): bookings list + "Book an engineer" form (dropdowns from the database) with the **clash check** (`start_time < new_end AND end_time > new_start`), sets the ticket to Scheduled. Normal/boundary/erroneous tests T205–T208.
+- C32 **Dashboard**: three key numbers (COUNT/SUM) + **Chart.js 4.4.1** bar chart (self-hosted in static/js, MIT – Source Log entry written). Chart data passed on the `<canvas>` as `data-labels` / `data-values`.
+- C33 **Staff sidebar** (dark green `--dark-green`), two `<nav>`s with aria-labels; top bar for staff is just Home / Settings / Log out.
+- C34 **Phone layout**: tables become cards under 700px (`data-label` on every `<td>`, `td::before`).
+- C35 **Priority questions** ("What is the problem about?" / "Can you still work?") → priority and `sla_due_at` via `PRIORITY_FROM_ANSWER` and `SLA_HOURS` at the top of app.py. Fixes B136.
+
+### ⚠️ PC set-up needed before the app will run there
+1. In GitHub Desktop: **Fetch origin → Pull**.
+2. Start **XAMPP** → start **MySQL** (and Apache for phpMyAdmin).
+3. phpMyAdmin (http://localhost/phpmyadmin) → **SQL** tab → paste all of `database/schema.sql` → **Go** (once). Then the same with `database/seed.sql` (once).
+4. Install the new library in the venv: `venv\Scripts\pip install -r requirements.txt` (adds PyMySQL).
+5. `venv\Scripts\python app.py` → http://127.0.0.1:5000
+If XAMPP's MySQL on the PC has a root password, `get_db()` in app.py needs it (the Mac's is empty).
+**Reset the data any time:** phpMyAdmin → servicehub → Operations → Drop the database, then run schema.sql and seed.sql once each.
+
+**Next steps (pick with the user):**
+1. **Account lock-out** – 5 wrong passwords lock the account for 15 minutes (login flowchart; `users.failed_logins` column already exists; needs a `locked_until DATETIME` column). Week 6.
+2. **Logo and skip link** (design gaps, accessibility).
+3. **Known gaps** below (secret key from an environment variable; don't strip passwords).
+4. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
+5. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
+Then Week 7: pytest automated tests; Week 8: screencast, packaging.
+
+**How the user has been working:** they often write part of a step and ask Claude to "do the rest" / "fix it" – Claude then finishes it, tests it, and records in log-notes.md exactly which parts Claude wrote (Source Log). They find nested `{% if %}`/`{% for %}` placement and the `REFERENCES table(column)` pattern hard; giving the exact block to paste works better than blanks for those.
+**Testing on the Mac:** Flask test client for routes; for database writes Claude builds a throwaway copy (`servicehub_test` from schema.sql + seed.sql), points `get_db` at it during the test, then drops it – the real database is left alone. Playwright + Chromium in a scratch venv for browser tests (screenshots into evidence/, contrast, keyboard, phone width). Browsers block some ports (e.g. 5060) – use 5070+.
+**Commit message mistake:** commit 4f003ad has pasted code as its message (it's the sidebar change). It doesn't need fixing; just note it in the Change Log as C33.
 
 **Loose ends**
 - **Code comments (user's choice, 14/12/2026):** don't add comments now and don't ask the user to; at the end the user will ask Claude to comment everything (app.py, templates, style.css, JS, database/schema.sql).
