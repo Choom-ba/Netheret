@@ -3,5 +3,38 @@
     {% block title %}Dashboard{% endblock %}
     {% block content %}
     <h1>Dashboard</h1>
-    <p>Welcome back, {{ session.user }}</p>
+    <div class="stats">
+    <article>
+        <h2>Tickets logged</h2>
+        <p class="stat">{{ stats.logged }}</p>
+    </article>
+    <article>
+        <h2>Open tickets</h2>
+        <p class="stat">{{ stats.open_tickets }}</p>
+    </article>
+    <article>
+        <h2>High priority open</h2>
+        <p class="stat">{{ stats.high_open }}</p>
+    </article>
+    </div>
+
+    <article class="chart-box">
+        <h2>Tickets by type</h2>
+        <canvas id="type-chart" role="img" aria-label="Bar chart of tickets by type"></canvas>
+    </article>
+
+    <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+    <script>
+        new Chart(document.getElementById("type-chart"), {
+            type: "bar",
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{ label: "Tickets", data: {{ chart_values | tojson }}, backgroundColor: "#1F5C4C" }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
     {% endblock %}

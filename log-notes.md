@@ -701,6 +701,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C32 – Performance dashboard
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.32 · **Commit:** not yet
+**Files:** app.py, templates/dashboard.html, static/css/style.css
+
+**What changed (step 1: key numbers)**
+- `dashboard()` works out three numbers in one query: `COUNT(*)` for tickets logged, and `SUM(condition)` for open tickets and high-priority open tickets (in MySQL a true condition counts as 1, false as 0).
+- dashboard.html shows them in three white boxes (reusing the `<article>` style); new `.stats` (flex, wraps on small screens) and `.stat` (large number) styles.
+- **Design change:** the design's "First response" and "SLA met" need ticket updates and resolved tickets, which the database doesn't have yet, so the prototype shows Tickets logged, Open tickets and High priority open for now. First attempt: T209, B147–B148; fixed by Claude at my request, T210. **Step 1 finished 14/12/2026.**
+- **Step 2 (14/12/2026): "Tickets by type" bar chart.** Downloaded **Chart.js 4.4.1** (MIT licence) into static/js/chart.umd.min.js – self-hosted like the font, so no user data goes to a third-party server. A second query `SELECT category, COUNT(*) AS total FROM tickets GROUP BY category ORDER BY total DESC` counts tickets per type; list comprehensions make a list of labels and a list of numbers; the template passes them to JavaScript with Jinja's `tojson` filter. The `<canvas>` has `role="img"` and an `aria-label` for screen readers; bars use the primary green. I typed the query, route and chart code; **Claude filled the `GROUP BY category` blank and moved the chart below the three boxes at my request** (it had been pasted inside the boxes' row). Claude also set the y-axis to whole numbers (`ticks: { precision: 0 }`, `beginAtZero`) – it counted in 0.1s, which makes no sense for tickets – and added a gap above the chart. **C32 finished 14/12/2026.**
+
+**Why:** FR13 – performance dashboard for the manager.
+
+**Sources**
+- **Chart.js 4.4.1** – https://www.chartjs.org – MIT licence; downloaded from jsDelivr (https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js) and stored in static/js. Used unchanged.
+- MariaDB documentation (`COUNT`, `SUM`, `GROUP BY`); Jinja documentation (`tojson`). Claude (AI tutor) gave the step plan and code with blanks; I typed it in. Claude ran the tests.
+
+**Tests:** T209–T212 · **Bugs:** B147–B148
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -918,6 +938,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T206 | C31 | Clash check (erroneous data) | Daniel already has 09:00–11:00 on 15/12. Try 10:00–12:00 (overlaps the end), 09:30–10:30 (inside it), 08:00–16:00 (covers all his jobs) | "This clashes with another job for this engineer"; nothing saved | Clash message all three times; still 3 jobs | Pass |
 | T207 | C31 | Bookings that shouldn't clash (boundary) | Daniel 11:00–11:30 (starts exactly when his 09:00–11:00 ends); Sam 10:00–12:00 (different engineer); Daniel 16/12 10:00–12:00 (different day) | All three saved | All three saved (302 → /scheduler); jobs 3 → 6 | Pass |
 | T208 | C31 | Saved bookings appear and the ticket is updated | Open the Scheduler after T207; check ticket NET-00003 | New bookings listed by engineer then time; NET-00003 status Scheduled | Daniel: 09:00–11:00, 11:00–11:30, 11:30–12:30, 14:00–15:00 (15/12), 10:00–12:00 (16/12); Sam: 10:00–12:00. Confirmation messages shown. NET-00003 → Scheduled. Note: the message shows the date as 2026-12-15, not British format (B146) | Pass |
+| T209 | C32 | Dashboard key numbers | Flask test client as manager: GET /dashboard; compared with the same counts run directly in MariaDB | Tickets logged 4, Open tickets 4, High priority open 2 | Tickets logged 4 ✓; Open tickets and High priority open **blank** (B147); the query would also give 0 for high priority (B148) | Fail |
+| T210 | C32 | Retest T209: dashboard numbers, desktop and phone (automated browser test) | Flask test client as manager; Playwright + Chromium at 1100px and 390px wide (phone) | 4, 4, 2; boxes side by side on desktop and stacked on a phone | Tickets logged 4, Open tickets 4, High priority open 2 (match MariaDB). Desktop: three boxes in a row; phone: stacked one above the other. Screenshots: evidence/T210_dashboard_numbers.png, evidence/T210_dashboard_phone.png | Pass |
+| T211 | C32 | Tickets by type chart (automated browser test) | Playwright + Chromium as manager: load the dashboard, read the chart's data from Chart.js, check the file loads and the label, look for JavaScript errors; compared with the same GROUP BY run in MariaDB | Bar chart with one bar per category matching the database; chart file loads; no errors | Bar chart: Printer 1, Network 1, Email 1, Accounts 1 – same as MariaDB; chart.umd.min.js 200; aria-label "Bar chart of tickets by type"; no JavaScript errors. Screenshot: evidence/T211_dashboard_chart.png | Pass |
+| T212 | C32 | Chart axis uses whole numbers | Same as T211 after the axis change | Axis shows 0 and 1 only, no decimals | 0 and 1 only; data and label unchanged; no JavaScript errors. Screenshot: evidence/T212_dashboard_chart_whole_numbers.png | Pass |
 
 ---
 
@@ -1071,3 +1095,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B144 | C31 | Engineer query relies on luck | `role IN ('Tier2', 'Tier3')` – roles are stored as `tier2` / `tier3`. It only matched because MariaDB's default comparison ignores capitals; a case-sensitive database would find no engineers | `role IN ('tier2', 'tier3')` (T203) |
 | B145 | C31 | Engineer dropdown options are blank | `engineer.engineer_id` and `engineer.name` – the SELECT returns `user_id` and `full_name` | `engineer.user_id` and `engineer.full_name` (T204) |
 | B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | open (minor) – show it as 15/12/2026 |
+| B147 | C32 | Two dashboard numbers blank | Template used `stats.tickets` and `stats.priority`; the query names them `open_tickets` and `high_open` (the AS names) | `stats.open_tickets` and `stats.high_open`, changed by Claude at my request (T210) |
+| B148 | C32 | High priority count would always be 0 | `priority = 'priority'` – compared with the word "priority" instead of the value 'High' | `priority = 'High'`, changed by Claude at my request (T210) |

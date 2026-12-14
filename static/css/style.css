@@ -260,3 +260,25 @@ input[type="checkbox"] {
 .nowrap {
     white-space: nowrap;
 }
+
+.stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.stats article {
+    flex: 1;
+    min-width: 180px;
+}
+
+.stat {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.chart-box { 
+    max-width: 900px; 
+    margin-top: 16px;
+}

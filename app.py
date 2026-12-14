@@ -75,7 +75,27 @@ def dashboard():
     if session["role"] == "customer":
         abort(403)
 
-    return render_template ("dashboard.html")
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT COUNT(*) AS logged,
+                   SUM(status NOT IN ('Resolved', 'Closed')) AS open_tickets,
+                   SUM(priority = 'High' AND status NOT IN ('Resolved', 'Closed')) AS high_open
+            FROM tickets
+        """)
+        stats = cursor.fetchone()
+        cursor.execute("""
+            SELECT category, COUNT(*) AS total
+            FROM tickets
+            GROUP BY category
+            ORDER BY total DESC
+        """)
+        by_type = cursor.fetchall()
+    db.close()
+
+    return render_template("dashboard.html", stats=stats,
+            chart_labels=[row["category"] for row in by_type],
+            chart_values=[row["total"] for row in by_type])
 
 @app.route("/my-tickets")
 def my_tickets():
