@@ -16,7 +16,7 @@
     <tbody>
         {% for job in jobs %}
         <tr>
-            <td>{{ job.ref }}</td>
+            <td class="nowrap"><a href="{{ url_for('job_brief', ref=job.ref) }}">{{ job.ref }}</a></td>
             <td>{{ job.time }}</td>
             <td>{{ job.customer }}</td>
             <td>{{ job.address }}</td>

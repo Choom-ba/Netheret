@@ -256,3 +256,7 @@ input[type="checkbox"] {
 .dyslexia-font body {
     font-family: "OpenDyslexic", sans-serif;
 }
+
+.nowrap {
+    white-space: nowrap;
+}

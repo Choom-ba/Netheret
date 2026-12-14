@@ -1,11 +1,22 @@
 from flask import Flask, render_template, request, session, redirect, url_for, abort, flash
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash 
+import pymysql
 
 app = Flask(__name__)
 
 app.secret_key = "7t3rxnop§o2rm3r§p3[]rtmtoin3[§2nt2i§[nt3gme,tp'kto3[rtmr[§23mtr[23r§omrt2t0§84p7"
 
+def get_db():
+    return pymysql.connect(
+        host="localhost",
+        user="root",
+        password="",
+        database="servicehub",
+        cursorclass=pymysql.cursors.DictCursor,
+    )
+
 TEST_HASH = "scrypt:32768:8:1$y026LMitqHTCUFGQ$310a10afc661dbe516c385fbbb3f94ee6d6c8d0a48fdbcb983701b2101eef36e16aa3f2d80e6533405f99a4c3c25bd52075ca65c636387c8fd44f9834a8920e7"
+
 USERS = {
     "customer@netheret.com": {"hash": TEST_HASH, "role": "customer"},
     "tier1@netheret.com": {"hash": TEST_HASH, "role": "tier1"},
@@ -54,9 +65,13 @@ def login():
             errors["password"] = "Your password must be at least 12 characters"
 
         if not errors:
-            user = USERS.get(email)
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute("SELECT * FROM users WHERE email = %s", (email,))
+                user = cursor.fetchone()
+            db.close()
         
-            if user is None or not check_password_hash(user["hash"], password):
+            if user is None or not check_password_hash(user["password_hash"], password):
                 error = ("Incorrect email or password")
             else:
                 session["user"] = email
@@ -172,7 +187,7 @@ def jobs():
 
     return render_template("staff/jobs.html", jobs=JOBS)
 
-@app.route("/jobs/<ref>")
+@app.route("/jobs/<ref>", methods=["GET", "POST"])
 def job_brief(ref):
     if "role" not in session:
         return redirect(url_for("login"))
@@ -182,13 +197,35 @@ def job_brief(ref):
 
     for job in JOBS:
         if job["ref"] == ref:
-            return render_template("staff/job_brief.html", job=job)
+            errors = {}
+            work = ""
+            minutes = ""
+
+            if request.method == "POST":
+                work = request.form.get("work", "").strip()
+                minutes = request.form.get("minutes", "").strip()
+
+                if len(work) < 20:
+                    errors["work"] = "Describe the work in at least 20 characters"
+
+                if not minutes.isdigit() or int(minutes) < 1 or int(minutes) > 600:
+                    errors["minutes"] = "Enter the time in minutes, from 1 to 600"
+
+                if not errors:
+                    flash("Job sheet saved for " + job["ref"])
+                    return redirect(url_for("jobs"))
+                
+            return render_template("staff/job_brief.html", job=job, errors=errors, work=work, minutes=minutes)
 
     abort(404)
 
 @app.errorhandler(403)
-def not_found(error):
+def access_denied(error):
     return render_template("403.html"), 403
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
 
 if __name__ == "__main__":
     app.run(debug=True)

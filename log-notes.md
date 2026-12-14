@@ -590,9 +590,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C27 – Engineer jobs and job brief (in progress)
+### C27 – Engineer jobs, job brief and job sheet
 **Date:** 08/12/2026 · **Version:** Pre-Alpha V0.27 · **Commit:** not yet
-**Files:** app.py, templates/staff/jobs.html (new), templates/staff/job_brief.html (new), templates/base.html
+**Files:** app.py, templates/staff/jobs.html (new), templates/staff/job_brief.html (new), templates/404.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: My jobs page)**
 - `JOBS`: 3 sample on-site jobs (ref, linked ticket, customer, address, time, task, what to bring) until the database in Week 3. **Written by Claude (AI)**, linked to the existing sample tickets – record in the Source Log. Addresses are made up.
@@ -600,14 +600,59 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - base.html: a jobs link only for tier3 and the manager, using `{% if session.role in ["tier3", "manager"] %}` – Jinja checks a list like Python.
 - **Step 1 finished 08/12/2026 (T140).** First attempt let tier1/tier2 in (B120).
 - **Step 2 started 14/12/2026 (job brief page, MacBook):** route with a variable `/jobs/<ref>` (function `job_brief(ref)`) that loops through `JOBS` to find the matching ref and returns `abort(404)` if none matches; template `staff/job_brief.html` shows the details as a description list (`<dl>`, `<dt>` label, `<dd>` value) so screen readers announce label–value pairs, with a link back to My jobs. First attempt: T141–T143, B123–B124; fixed T144–T146.
+- **Step 2 Part C (14/12/2026):** job refs in My jobs become links with `url_for('job_brief', ref=...)` (url_for can fill in the URL variable); `.nowrap` (`white-space: nowrap`) keeps refs on one line (B122); new friendly templates/404.html and `@app.errorhandler(404)` so unknown pages keep the nav and a link home; the 403 handler renamed from `not_found` to `access_denied` so its name matches what it does. First attempt: T147–T149, B125; fixed T150. **Step 2 finished 14/12/2026.** (Comment above `.nowrap` left for later, by choice.)
+- **Step 3 (14/12/2026): digital job sheet (FR11).** A form on the job brief page: "Work carried out" (textarea, at least 20 characters) and "Time spent (minutes)" (`inputmode="numeric"` so tablets show the number keypad; 1–600). The route now accepts POST; `.isdigit()` checks the minutes are only digits **before** `int()` turns them into a number (so `int("abc")` can't crash it – `or` stops at the first True). Errors show under each box and what was typed is kept. A valid sheet flashes "Job sheet saved for JB-…" and redirects to My jobs. No database until Week 3, so it isn't stored yet. Photos and the customer signature from FR11 are left out of the prototype. **All tests passed first time (T151–T157).** **C27 finished 14/12/2026.**
 - Assumption: Tier 3 are the on-site engineers (the roles have no separate "engineer"); the manager can see jobs too.
 
-**Why:** FR10 – customised work schedules and job briefs for engineers; FR02 – only the right roles see it.
+**Why:** FR10 – customised work schedules and job briefs for engineers; FR11 – digital job sheet; FR02 – only the right roles see it.
 
 **Sources**
 - Claude (AI tutor) chose this screen, gave the step plan and the sample `JOBS` data, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests (Flask test client).
 
-**Tests:** T138–T146 · **Bugs:** B120–B124
+**Tests:** T138–T157 · **Bugs:** B120–B125
+
+---
+
+### C28 – MySQL database from the ERD (in progress)
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.28 · **Commit:** not yet
+**Files:** database/schema.sql (new), database/seed.sql (new)
+
+**What changed (step 1: customers and users; step 2: tickets; step 3: ticket_updates, kb_articles, jobs)**
+- New file database/schema.sql: the SQL that builds the database, kept in the project so both computers (and the marker) can build exactly the same database. Database name `servicehub` (the existing `netheret` database in XAMPP belongs to a separate practice project).
+- `customers` and `users` tables built from the Task 1 ERD (page 20) and data dictionary (page 21): `AUTO_INCREMENT PRIMARY KEY` for IDs ("created automatically"), `NOT NULL` for required fields, `UNIQUE` on users.email, `DEFAULT 0` / `DEFAULT FALSE`, and a `FOREIGN KEY` from users.customer_id to customers.customer_id (the "has" line in the ERD). users.customer_id allows empty values because Netheret staff don't belong to a customer.
+- **Step 2 – tickets table (14/12/2026):** all fields from the data dictionary; `TEXT` for the description, `DATETIME` for sla_due_at / created_at / resolved_at, `DEFAULT 'New'` for status, `DEFAULT 1` for tier and `DEFAULT CURRENT_TIMESTAMP` for created_at ("set by the system"). Three foreign keys from the ERD: customer_id → customers, assigned_to → users(user_id), and related_ticket_id → tickets(ticket_id) – a table linking to itself (the "related to" loop). Lengths given by Claude; I wrote the foreign keys (B126).
+- **Step 3 – ticket_updates, kb_articles and jobs (14/12/2026):** the last three ERD tables. **Claude wrote the five foreign key lines at my request** (ticket_updates → tickets and users; kb_articles.author_id → users; jobs → tickets and jobs.engineer_id → users). All 9 links in the ERD are now foreign keys.
+- **Columns added that aren't in the data dictionary** (the screens already built need them): `ticket_updates.created_at` (show updates in time order), `kb_articles.category` (shown on the Knowledge base page), `jobs.task`, `jobs.bring` (shown on the job brief) and `jobs.minutes_spent` (saved by the job sheet). `jobs.work_done`, `minutes_spent` and `signature_file` allow empty values because they're only filled in when the job is completed.
+- **Step 4 – sample data (14/12/2026):** new file database/seed.sql with `INSERT INTO … VALUES` rows: 3 customers, the 6 test users (same test hash as app.py – a hash, not a password), 4 tickets, 3 knowledge base articles and 3 jobs, all linked by ID. **Written by Claude (AI) at my request.** The data copies the sample lists in app.py with these changes to match the design: ticket refs use NET-00000 (NH-1001 → NET-00001 etc.); statuses use the design's list (Open → New, Escalated → Scheduled because NET-00004 has a booked job); staff got made-up names; customer emails use the reserved `.example` domain so nothing can reach a real company. Jobs have no ref column in the ERD, so JB-201… will become job IDs 1–3. A hash is 162 characters – confirms VARCHAR(60) would have been too short.
+- **Design changes:** `password_hash` is VARCHAR(255), not the design's VARCHAR(60), because Werkzeug's scrypt hashes are about 160 characters (the design assumed bcrypt). The prototype keeps an extra `admin` role that isn't in the design's role list.
+
+**Why:** Week 3 of the plan – MySQL database from the ERD; assessment criterion 6.3 (connecting code to data sources).
+
+**Sources**
+- My Task 1 Design Document (ERD and data dictionary).
+- MariaDB/MySQL documentation (`CREATE TABLE`, `FOREIGN KEY`).
+- Claude (AI tutor) gave the step plan, wrote the customers table as a worked example and the users table with blanks; I filled in most of the users table, and **Claude filled in the role length and the foreign key line at my request**. Comments left out for now – to be added at the end. Claude checked the SQL by running it in a throwaway copy of the database.
+
+**Tests:** T158–T164 · **Bugs:** B126
+
+---
+
+### C29 – Flask connected to MySQL (in progress)
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.29 · **Commit:** not yet
+**Files:** app.py, requirements.txt
+
+**What changed (part 1: log in from the database)**
+- Installed **PyMySQL** (MIT licence), the library Python uses to talk to MySQL/MariaDB.
+- `get_db()` opens a connection to the `servicehub` database on localhost (XAMPP default user root, no password) with `DictCursor`, so each row comes back as a dictionary like the old sample lists.
+- `login()` now looks the user up with `SELECT * FROM users WHERE email = %s` – a **parameterised query**: the email is sent separately from the SQL, so typed SQL can't run (protects against SQL injection, a High security NFR). `fetchone()` gives the row or `None`. The password is checked against the `password_hash` column. First attempt: T165, B127–B129; fixed and tested T166–T168. **Part 1 finished 14/12/2026.**
+
+**Why:** Week 3 – replace sample data with queries; criterion 6.3 connecting code to data sources; NFR parameterised queries.
+
+**Sources**
+- PyMySQL documentation (`connect`, cursors, `execute` with parameters); OWASP SQL Injection Prevention Cheat Sheet (parameterised queries).
+- Claude (AI tutor) gave the step plan and the `get_db()` / query code with blanks; I typed it in. Claude ran the tests.
+
+**Tests:** T165–T168 · **Bugs:** B127–B129
 
 ---
 
@@ -766,6 +811,28 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T144 | C27 | Retest T141: who can open a job brief | Same as T141 | As T141 | Logged out → /login; customer, tier1, tier2, admin → 403; tier3 and manager → 200 | Pass |
 | T145 | C27 | Retest T142: job brief shows the right job | GET /jobs/JB-202 as tier3 | "Job JB-202" and JB-202's details | Heading "Job JB-202"; Time 11:30, Customer Acme Dental, Address 3 Oak Road…, Task "Printer offline after remote fixes failed", Bring these "USB cable, printer drivers on USB stick", Ticket NH-1001 | Pass |
 | T146 | C27 | Retest T143: unknown job ref | GET /jobs/JB-999 as tier3 | 404 | 404 (Flask's plain Not Found page – friendly page in Part C) | Pass |
+| T147 | C27 | Job refs in My jobs link to their brief | Flask test client as tier3: read the links on /jobs, then open each | 3 links: /jobs/JB-201, /jobs/JB-202, /jobs/JB-203; each opens (200) | All 3 links point to `/jobs/` with no ref, so each gives 404 (B125) | Fail |
+| T148 | C27 | Friendly 404 page | GET /jobs/JB-999 and /no-such-page as tier3 | 404 with "Page not found", the site nav and a home link | Both 404 with "Page not found" inside the normal layout (nav shown) | Pass |
+| T149 | C27 | 403 still works after renaming the handler | GET /jobs as tier1 | 403 "Access denied" | 403 "Access denied" | Pass |
+| T150 | C27 | Retest T147: job ref links | Flask test client as tier3: read the links on /jobs and open each | 3 links to /jobs/JB-201…203; each opens the right brief | /jobs/JB-201 → "Job JB-201", /jobs/JB-202 → "Job JB-202", /jobs/JB-203 → "Job JB-203", all 200 | Pass |
+| T151 | C27 | Job sheet form appears with no errors | Flask test client as tier3: GET /jobs/JB-201 | 200; form shown; both error areas empty | As expected | Pass |
+| T152 | C27 | Empty job sheet | POST work "" and minutes "" | Both messages | "Describe the work in at least 20 characters" and "Enter the time in minutes, from 1 to 600" | Pass |
+| T153 | C27 | Bad minutes (erroneous and out of range) | Good work text with minutes `abc`, `45 mins`, `0`, `601`, `-5` | Minutes message only, no crash, work text kept | Minutes message every time, 200 (no crash), work text kept | Pass |
+| T154 | C27 | Minutes boundaries | Good work text with minutes `1` and `600` | Accepted | Both redirect (302) to /jobs | Pass |
+| T155 | C27 | Short work description | Work "Short", minutes 30 | Work message only; 30 kept in the box | As expected | Pass |
+| T156 | C27 | Valid job sheet | JB-202, good work text, 45 minutes | Redirect to My jobs with "Job sheet saved for JB-202", shown once | 302 → /jobs; message shown; gone after reload | Pass |
+| T157 | C27 | Wrong role can't send a job sheet | POST /jobs/JB-201 as tier1 | 403 | 403 | Pass |
+| T158 | C28 | schema.sql runs without errors | Claude ran the file against a throwaway database (`servicehub_syntaxcheck`) in XAMPP's MariaDB 10.4, checked the users table, then deleted it | Both tables created; email unique; role VARCHAR(10); foreign key to customers | Both tables created; `email` UNIQUE; `role` varchar(10); constraint `users_ibfk_1` FOREIGN KEY (customer_id) REFERENCES customers(customer_id) | Pass |
+| T159 | C28 | Build the real database in phpMyAdmin | Pasted database/schema.sql into phpMyAdmin's SQL tab and clicked Go; Claude then listed the tables and the users structure | `servicehub` database with customers and users; users has 8 columns | servicehub has customers and users; users: user_id (PK, auto_increment), customer_id (nullable, linked), full_name, email (unique), password_hash varchar(255), role varchar(10), failed_logins default 0, high_contrast default 0 | Pass |
+| T160 | C28 | tickets table SQL (before running it for real) | Claude ran the whole schema.sql against a throwaway database, read the tickets table back, then deleted it | 3 tables; 3 foreign keys; status defaults to New; created_at defaults to now | First tries: "Foreign key constraint is incorrectly formed" (B126). Final: customers, users, tickets created; `tickets_ibfk_1` → customers(customer_id), `tickets_ibfk_2` → users(user_id), `tickets_ibfk_3` → tickets(ticket_id); status DEFAULT 'New'; created_at DEFAULT current_timestamp() | Pass |
+| T161 | C28 | Add tickets to the real database | Pasted only the tickets table into phpMyAdmin (servicehub selected) and clicked Go; Claude listed the tables and counted tickets' foreign keys | servicehub has customers, tickets, users; tickets has 3 foreign keys | As expected | Pass |
+| T162 | C28 | Full schema with all 6 tables (before running it for real) | Claude ran schema.sql against a throwaway database and listed every foreign key, then deleted it | 6 tables; 9 foreign keys matching the ERD lines | 6 tables created; 9 foreign keys: users→customers; tickets→customers, users (assigned_to), tickets (related); ticket_updates→tickets, users; kb_articles→users (author); jobs→tickets, users (engineer) | Pass |
+| T163 | C28 | Add the last three tables to the real database | Pasted ticket_updates, kb_articles and jobs into phpMyAdmin (servicehub selected) and clicked Go; Claude listed the tables and counted all foreign keys | 6 tables; 9 foreign keys | customers, jobs, kb_articles, ticket_updates, tickets, users; 9 foreign keys | Pass |
+| T164 | C28 | Sample data loads and links correctly (before running it for real) | Claude ran schema.sql then seed.sql against a throwaway database, counted rows and joined tickets to customers and users, then deleted it | 3 customers, 6 users, 4 tickets, 3 articles, 3 jobs; each ticket shows the right company and assigned staff member | Counts 3/6/4/3/3. NET-00001 and NET-00003 → Acme Dental / Priya Shah; NET-00002 → Bolton Builders / Sam Okafor; NET-00004 → Carter & Co Solicitors / Daniel Owen. Stored hash 162 characters | Pass |
+| T165 | C29 | Log in reads the users table | Flask test client: POST /login as customer@netheret.com | Login checks the database user | 500 – can't connect: database name is "database" (B127); the hash column would also fail (B128) | Fail |
+| T166 | C29 | Every role logs in from the database | Claude built a throwaway copy of the database (schema.sql + seed.sql → `servicehub_test`), gave its users a temporary password, pointed `get_db` at it only during the test, and **emptied the old `USERS` dictionary** to prove it isn't used. Flask test client: log in as each role | Each role logs in and lands on its home page | customer → /my-tickets; tier1, tier2, tier3 → /queue; manager, admin → /dashboard; session role correct each time | Pass |
+| T167 | C29 | Wrong details still rejected | Right email + wrong password; unknown email | "Incorrect email or password" both times | As expected | Pass |
+| T168 | C29 | SQL injection in the email box (security) | Email `' OR '1'='1' -- @x.com` and `customer@netheret.com' -- x` with any 12+ character password | Not logged in; treated as an ordinary wrong email | Not logged in either time; "Incorrect email or password". The parameterised query sent the text as data, not SQL | Pass |
 
 ---
 
@@ -894,6 +961,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B119 | C26 | "Dyslexia-friendly font" label not linked to its box | `<label>` has no `for="dyslexia-font"` (same mistake as B71). Also the comment in settings.js still says "the 3 checkbox ids" though there are now 4 | `for="dyslexia-font"` added and comment updated (T135) |
 | B120 | C27 | Tier 1 and Tier 2 can open /jobs by typing the address | The route's allowed list was copied from `queue()`: `["tier1", "tier2", "tier3", "manager"]` – it should only have tier3 and manager, the same as the nav link | List changed to `["tier3", "manager"]` (T139) |
 | B121 | C27 | Nav link says "Jobs" but the page heading says "My jobs" (minor) | Link text typed differently from the h1 | Link text changed to "My jobs" (the first try wasn't saved) (T140) |
-| B122 | C27 | Job ref "JB-202" breaks across two lines in the table (minor) | Browsers may wrap text at a hyphen when a column is narrow | Open |
+| B122 | C27 | Job ref "JB-202" breaks across two lines in the table (minor) | Browsers may wrap text at a hyphen when a column is narrow | Added `class="nowrap"` and `.nowrap { white-space: nowrap; }` (C27 Part C) |
 | B123 | C27 | Every job brief crashed (500 KeyError: 'NH-1004') | `job["NH-1004"]` used a ticket **value** as the key. Keys are the names on the left of the dictionary (`"ref"`, `"time"` …); there's no key called "NH-1004" | `job["ref"] == ref` (T144–T146) |
 | B124 | C27 | job_brief.html would crash once the route works (TemplateSyntaxError) | No `{% endblock %}` at the end | Added `{% endblock %}` (T145) |
+| B125 | C27 | Job ref links went to /jobs/ (404) | `url_for('job_brief', ref=ref_)` – `ref_` isn't a variable in the template (Jinja treats unknown names as empty), so the ref part of the URL was blank | `ref=job.ref` (T150) |
+| B126 | C28 | tickets table wouldn't be created ("Foreign key constraint is incorrectly formed") | The `REFERENCES table(column)` pattern was mixed up: `user(assigned_to)` (table is `users`, and the brackets need users' PK), then the related-ticket key used the column name as the table (`ticket_id(related_ticket_id)`, `related_ticket_id(ticket_id)`, `related_ticket_id(tickets)`). The table name goes outside the brackets and that table's PK inside | `users(user_id)` and `tickets(ticket_id)` (T160) |
+| B127 | C29 | Every log in crashed (500, unknown database) | `database="database"` – the blank was filled with the word itself instead of the database's name | `database="servicehub"` (T166) |
+| B128 | C29 | Password check would crash (KeyError) | `user["TEST_HASH"]` – TEST_HASH is the Python variable; the database column is `password_hash` | `user["password_hash"]` (T166) |
+| B129 | C29 | requirements.txt doesn't list PyMySQL | Second line not added, so another computer wouldn't know to install it | Added `PyMySQL` on its own line |

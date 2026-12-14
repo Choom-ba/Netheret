@@ -17,5 +17,17 @@
         <dt>Ticket</dt>
         <dd>{{ job.ticket }}</dd>
     </dl>
+    <h2>Job sheet</h2>
+    <form method="post" action="{{ url_for('job_brief', ref=job.ref) }}" novalidate>
+        <label for="work">Work carried out</label>
+        <textarea id="work" name="work" rows="5" aria-describedby="work-error">{{ work }}</textarea>
+        <p class="field-error" id="work-error">{{ errors.work }}</p>
+
+        <label for="minutes">Time spent (minutes)</label>
+        <input type="text" inputmode="numeric" id="minutes" name="minutes" value="{{ minutes }}" aria-describedby="minutes-error">
+        <p class="field-error" id="minutes-error">{{ errors.minutes }}</p>
+
+        <button type="submit">Save job sheet</button>
+    </form>
     <a href="{{ url_for('jobs') }}">Back to My jobs</a>
     {% endblock %}

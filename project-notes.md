@@ -52,6 +52,22 @@ Key acceptance points: after log in, the user goes to their **role-specific home
 Non-functional (High): HTTPS, hashed passwords (design said bcrypt – scrypt used, see C12), parameterised queries, CSRF protection · WCAG 2.2 AA · pages under 2 seconds · UK GDPR / Data Protection Act 2018 · consistent navigation. Medium: responsive (desktop, tablet, phone), PEP 8, comments, Git.
 Left out of the prototype: the MFA code and the offline engineer app.
 
+### Data design (from the Task 1 Design Document, pages 20–22 – read 14/12/2026)
+
+Six tables (ERD, crow's-foot). snake_case names, every PK is `<table>_id`, FKs use the same name as the key they link to.
+
+| Table | Fields (type) |
+|---|---|
+| customers | customer_id INT PK · company_name VARCHAR(100) · contact_email VARCHAR(254) · contact_phone VARCHAR(20) · billing_email VARCHAR(254) optional · site_address VARCHAR(255) · support_plan VARCHAR(20) (Essential, Business, Business Plus) |
+| users | user_id INT PK · customer_id INT FK (empty for staff) · full_name VARCHAR(100) · email VARCHAR(254) unique · password_hash VARCHAR(60) · role VARCHAR(10) (customer, tier1, tier2, tier3, manager) · failed_logins TINYINT (0–5) · high_contrast BOOLEAN |
+| tickets | ticket_id INT PK · ticket_ref VARCHAR(9) (NET-00000) · customer_id FK · assigned_to FK → users · related_ticket_id FK → tickets (optional) · title VARCHAR(80) · description TEXT · category VARCHAR(20) · priority VARCHAR(6) · status VARCHAR(20) (New, In progress, Scheduled, Resolved, Closed) · tier TINYINT · sla_due_at, created_at, resolved_at DATETIME |
+| ticket_updates | update_id PK · ticket_id FK · user_id FK · message TEXT · is_internal BOOLEAN |
+| kb_articles | article_id PK · author_id FK → users · title VARCHAR(120) · steps TEXT · approved BOOLEAN |
+| jobs | job_id PK · ticket_id FK · engineer_id FK → users · start_time, end_time DATETIME · work_done TEXT · parts_used VARCHAR(255) · signature_file VARCHAR(255) · completed BOOLEAN |
+
+**Differences to record in the Change Log when building:** password_hash must be VARCHAR(255) – Werkzeug scrypt hashes are ~160 characters, not bcrypt's 60. The prototype has an `admin` role, which isn't in the role list – role needs at least VARCHAR(10) still (fits). Sample refs NH-1001 / JB-201 should become the design's NET-00000 format. The design's other screens (Scheduler with annual leave, ticket details timeline, guided KB Yes/No) are noted for later.
+**Database name:** use `servicehub` – the existing `netheret` database in XAMPP belongs to the PHP practice project; don't touch it.
+
 ### Plan (8-week centre plan)
 
 | Week | Focus |
@@ -141,6 +157,7 @@ Note: Windows temp clean-up can break Claude's scratch Playwright venv – recre
 Testing scripts (Flask test client and Playwright) are in Claude's scratch folder on each machine; recreate them if needed.
 
 **Loose ends**
+- **Code comments (user's choice, 14/12/2026):** don't add comments now and don't ask the user to; at the end the user will ask Claude to comment everything (app.py, templates, style.css, JS, database/schema.sql).
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).
 
 **Known gaps vs the design (fix in week 5–6 or sooner)**
