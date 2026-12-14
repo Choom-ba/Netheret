@@ -257,6 +257,16 @@ def job_brief(job_id):
             errors["minutes"] = "Enter the time in minutes, from 1 to 600"
 
         if not errors:
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE jobs
+                    SET work_done = %s, minutes_spent = %s, completed = TRUE
+                    WHERE job_id = %s
+                """, (work, int(minutes),job_id ))
+            db.commit()
+            db.close()
+
             flash("Job sheet saved for job " + str(job["job_id"]))
             return redirect(url_for("jobs"))
 
