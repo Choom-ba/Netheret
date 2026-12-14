@@ -17,9 +17,9 @@
         <tbody>
             {% for ticket in tickets %}
             <tr>
-                <td class="nowrap">{{ ticket.ticket_ref }}</td>
-                <td>{{ ticket.title }}</td>
-                <td>{{ ticket.status }}</td>
+                <td class="nowrap" data-label="Ref">{{ ticket.ticket_ref }}</td>
+                <td data-label="Problem">{{ ticket.title }}</td>
+                <td data-label="Status">{{ ticket.status }}</td>
             </tr>
             {% endfor %}
         </tbody>

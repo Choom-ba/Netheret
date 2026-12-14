@@ -741,6 +741,24 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C34 – Phone layout: tables become cards
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.34 · **Commit:** not yet
+**Files:** static/css/style.css, templates/staff/queue.html, templates/staff/jobs.html, templates/staff/scheduler.html, templates/customer/my_tickets.html
+
+**What changed**
+- Design: "each ticket becomes a card, so nothing scrolls sideways". Inside the `@media (max-width: 700px)` rule, table parts become blocks, each row is a white card, the heading row is hidden **visually only** (screen readers still read it), and `td::before { content: attr(data-label) }` shows each column's name as a small label in the card.
+- Every `<td>` has a `data-label` matching its column heading. I did the Ticket queue; **Claude did My jobs, Scheduler and My tickets at my request.**
+- Claude also added `box-sizing: border-box` (cells were 19px wider than the screen because padding was added on top of 100% width), a see-through table background so the cards separate, and let the header and menus wrap on phones.
+
+**Why:** design layout for phones (customers may use phones; NFR responsive).
+
+**Sources**
+- MDN Web Docs (`::before`, `content: attr()`, `data-*`, `box-sizing`, `@media`). Claude (AI tutor).
+
+**Tests:** T216–T219 · **Bugs:** B150–B151
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -965,6 +983,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T213 | C33 | Menus for every role | Flask test client: Home logged out; customer, tier1, manager, admin | Logged out: Home, Log in. Customer: top menu only, no sidebar. Staff: Home/Settings/Log out on top + staff menu with their pages | Logged out: Home, Log in. Customer: Home, My tickets, Settings, Log out – no sidebar. tier1 sidebar: Ticket queue, Knowledge base, Scheduler, Dashboard. Manager: + My jobs. Admin: Dashboard only | Pass |
 | T214 | C33 | Sidebar layout on a computer (automated browser test) | Playwright + Chromium, 1100px wide, as manager (/dashboard), tier1 (/queue) and customer (/my-tickets) | Dark green sidebar on the left, current page underlined in amber, content to its right; chart still works; customer has no sidebar | Sidebar at the left edge, 232px wide, colour rgb(20, 61, 51) = #143D33; current page Dashboard / Ticket queue underlined; main content starts at 232px; chart data unchanged; no JavaScript errors; customer: no sidebar. Screenshots: evidence/T214_sidebar_manager_dashboard.png, T214_sidebar_tier1_queue.png, T214_customer_no_sidebar.png | Pass |
 | T215 | C33 | Sidebar on a phone | Same, 390px wide, as tier1 | Sidebar becomes a strip under the header | Strip across the top (full width), links in a row, content below it ✓. But the ticket table is wider than the screen and the header text is cramped (B149). Screenshot: evidence/T215_sidebar_phone.png | Pass (with B149) |
+| T216 | C34 | Tables as cards on a phone (automated browser test) | Playwright + Chromium at 390px (phone) and 1100px: Ticket queue (tier1), My jobs (tier3), Scheduler (tier1), My tickets (customer); read each card's labels and the page width | Phone: cards with a label per value, page no wider than the screen. Computer: normal table | Labels show on My jobs, Scheduler, My tickets ✓; computer still a table ✓. Page 409–510px wide on a 390px phone (B150). Queue: first cell shows `class="nowrap" data-label="Ref">` as text and the priority label says "Badge" (B151) | Fail |
+| T217 | C34 | Retest after box-sizing and header wrap | Same | Page width 390 | 390 on all four pages ✓; but the cards run together because the table itself is white | Fail |
+| T218 | C34 | Retest after see-through table background | Same | Separate white cards; nothing scrolls sideways; computer unchanged | Separate cards ✓, 390px wide ✓, computer still a table ✓. Queue still shows the B151 mistakes. Screenshots: evidence/T218_cards_queue.png, T218_cards_jobs.png, T218_cards_scheduler.png, T218_cards_my-tickets.png | Pass (except queue, B151) |
+| T219 | C34 | Retest T218: Ticket queue cards | Same, Ticket queue at 390px and 1100px | Ref and Priority labelled correctly; no stray text | REF NET-00004 … PRIORITY High (badge) … TIER 3; no stray text; 390px wide; still a table on a computer. Screenshot: evidence/T219_cards_queue.png | Pass |
 
 ---
 
@@ -1121,3 +1143,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B147 | C32 | Two dashboard numbers blank | Template used `stats.tickets` and `stats.priority`; the query names them `open_tickets` and `high_open` (the AS names) | `stats.open_tickets` and `stats.high_open`, changed by Claude at my request (T210) |
 | B148 | C32 | High priority count would always be 0 | `priority = 'priority'` – compared with the word "priority" instead of the value 'High' | `priority = 'High'`, changed by Claude at my request (T210) |
 | B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | open – design says tables turn into cards and the menu becomes a hamburger on phones |
+| B150 | C34 | Pages 19–120px wider than a phone screen | Cells had `width: 100%` plus padding, which adds on top; the header and customer menu didn't wrap | `box-sizing: border-box` on table parts; `flex-wrap: wrap` on header and nav in the phone rules (T217) |
+| B151 | C34 | Queue card shows `class="nowrap" data-label="Ref">` as text; priority labelled "Badge" | An extra `>` after `<td` closed the tag early, so the rest became text; `data-label="Badge"` instead of the column heading "Priority" | Removed the extra `>` and changed the label to "Priority" (T219) |

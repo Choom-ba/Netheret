@@ -16,11 +16,11 @@
     <tbody>
         {% for booking in bookings %}
         <tr>
-            <td>{{ booking.engineer }}</td>
-            <td>{{ booking.start_time.strftime('%d/%m/%Y') }}</td>
-            <td>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
-            <td>{{ booking.ticket }}</td>
-            <td>{{ booking.customer }}</td>
+            <td data-label="Engineer">{{ booking.engineer }}</td>
+            <td data-label="Date">{{ booking.start_time.strftime('%d/%m/%Y') }}</td>
+            <td data-label="Time">{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+            <td data-label="Ticket">{{ booking.ticket }}</td>
+            <td data-label="Customer">{{ booking.customer }}</td>
         </tr>
         {% endfor %}
     </tbody>

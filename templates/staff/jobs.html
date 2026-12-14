@@ -16,11 +16,11 @@
     <tbody>
         {% for job in jobs %}
         <tr>
-            <td class="nowrap"><a href="{{ url_for('job_brief', job_id=job.job_id) }}">Job {{ job.job_id }}</a></td>
-            <td>{{ job.start_time.strftime('%H:%M') }}</td>
-            <td>{{ job.customer }}</td>
-            <td>{{ job.address }}</td>
-            <td>{{ job.task }}</td>
+            <td class="nowrap" data-label="Job"><a href="{{ url_for('job_brief', job_id=job.job_id) }}">Job {{ job.job_id }}</a></td>
+            <td data-label="Time">{{ job.start_time.strftime('%H:%M') }}</td>
+            <td data-label="Customer">{{ job.customer }}</td>
+            <td data-label="Address">{{ job.address }}</td>
+            <td data-label="Task">{{ job.task }}</td>
         </tr>
         {% endfor %}
     </tbody>

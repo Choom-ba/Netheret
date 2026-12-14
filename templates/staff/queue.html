@@ -17,12 +17,12 @@
     <tbody>
         {% for ticket in tickets %}
         <tr>
-            <td>{{ ticket.ref }}</td>
-            <td>{{ ticket.title }}</td>
-            <td>{{ ticket.customer }}</td>
-            <td><span class="badge badge-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
-            <td>{{ ticket.status }}</td>
-            <td>{{ ticket.tier }}</td>
+            <td class="nowrap" data-label="Ref">{{ ticket.ref }}</td>
+            <td data-label="Title">{{ ticket.title }}</td>
+            <td data-label="Customer">{{ ticket.customer }}</td>
+            <td data-label="Priority"><span class="badge badge-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></td>
+            <td data-label="Status">{{ ticket.status }}</td>
+            <td data-label="Tier">{{ ticket.tier }}</td>
         </tr>
         {% endfor %}
     </tbody>

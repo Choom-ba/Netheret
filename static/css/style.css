@@ -317,4 +317,52 @@ input[type="checkbox"] {
         flex-direction: row;
         flex-wrap: wrap;
     }
+
+    table, tbody, tr, td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+    }
+
+    table {
+        background: none;
+    }
+
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    tr {
+        background: var(--white);
+        border-radius: 4px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+    }
+
+    td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: none;
+    }
+
+    td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+    }
 }
