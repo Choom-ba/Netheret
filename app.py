@@ -15,17 +15,6 @@ def get_db():
         cursorclass=pymysql.cursors.DictCursor,
     )
 
-TEST_HASH = "scrypt:32768:8:1$y026LMitqHTCUFGQ$310a10afc661dbe516c385fbbb3f94ee6d6c8d0a48fdbcb983701b2101eef36e16aa3f2d80e6533405f99a4c3c25bd52075ca65c636387c8fd44f9834a8920e7"
-
-USERS = {
-    "customer@netheret.com": {"hash": TEST_HASH, "role": "customer"},
-    "tier1@netheret.com": {"hash": TEST_HASH, "role": "tier1"},
-    "tier2@netheret.com": {"hash": TEST_HASH, "role": "tier2"},
-    "tier3@netheret.com": {"hash": TEST_HASH, "role": "tier3"},
-    "manager@netheret.com": {"hash": TEST_HASH, "role": "manager"},
-    "admin@netheret.com": {"hash": TEST_HASH, "role": "admin"}
-}
-
 TICKETS = [
     {"ref": "NH-1001", "title": "Printer offline", "customer": "Acme Dental", "priority": "High", "status": "Open", "tier": 1},
     {"ref": "NH-1002", "title": "Email not syncing", "customer": "Bolton Builders", "priority": "Medium", "status": "In progress", "tier": 2},

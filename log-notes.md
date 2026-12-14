@@ -645,6 +645,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Installed **PyMySQL** (MIT licence), the library Python uses to talk to MySQL/MariaDB.
 - `get_db()` opens a connection to the `servicehub` database on localhost (XAMPP default user root, no password) with `DictCursor`, so each row comes back as a dictionary like the old sample lists.
 - `login()` now looks the user up with `SELECT * FROM users WHERE email = %s` – a **parameterised query**: the email is sent separately from the SQL, so typed SQL can't run (protects against SQL injection, a High security NFR). `fetchone()` gives the row or `None`. The password is checked against the `password_hash` column. First attempt: T165, B127–B129; fixed and tested T166–T168. **Part 1 finished 14/12/2026.**
+- **Part 2 (14/12/2026):** deleted the old `USERS` dictionary and `TEST_HASH` from app.py – nothing used them any more, and the test hash no longer needs to be in the code. App still starts (T169).
 
 **Why:** Week 3 – replace sample data with queries; criterion 6.3 connecting code to data sources; NFR parameterised queries.
 
@@ -652,7 +653,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - PyMySQL documentation (`connect`, cursors, `execute` with parameters); OWASP SQL Injection Prevention Cheat Sheet (parameterised queries).
 - Claude (AI tutor) gave the step plan and the `get_db()` / query code with blanks; I typed it in. Claude ran the tests.
 
-**Tests:** T165–T168 · **Bugs:** B127–B129
+**Tests:** T165–T169 · **Bugs:** B127–B129
 
 ---
 
@@ -833,6 +834,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T166 | C29 | Every role logs in from the database | Claude built a throwaway copy of the database (schema.sql + seed.sql → `servicehub_test`), gave its users a temporary password, pointed `get_db` at it only during the test, and **emptied the old `USERS` dictionary** to prove it isn't used. Flask test client: log in as each role | Each role logs in and lands on its home page | customer → /my-tickets; tier1, tier2, tier3 → /queue; manager, admin → /dashboard; session role correct each time | Pass |
 | T167 | C29 | Wrong details still rejected | Right email + wrong password; unknown email | "Incorrect email or password" both times | As expected | Pass |
 | T168 | C29 | SQL injection in the email box (security) | Email `' OR '1'='1' -- @x.com` and `customer@netheret.com' -- x` with any 12+ character password | Not logged in; treated as an ordinary wrong email | Not logged in either time; "Incorrect email or password". The parameterised query sent the text as data, not SQL | Pass |
+| T169 | C29 | App still works after deleting USERS and TEST_HASH | Searched app.py for USERS / TEST_HASH; imported the app | No matches; app loads with all 12 routes | No matches; loads with 12 routes | Pass |
 
 ---
 
