@@ -47,6 +47,8 @@ def login():
             else:
                 session["user"] = email
                 session["role"] = user["role"]
+                session["user_id"] = user["user_id"]
+                session["customer_id"] = user["customer_id"]
 
                 if user["role"] == "customer":
                     return redirect(url_for("my_tickets"))
@@ -61,6 +63,8 @@ def login():
 def logout():
     session.pop("user", None)
     session.pop("role", None)
+    session.pop("user_id", None)
+    session.pop("customer_id", None)
     return redirect(url_for("home"))
 
 @app.route("/dashboard")
@@ -109,7 +113,20 @@ def new_request():
             errors["description"] = "Your description must be 2000 characters or fewer"
     
         if not errors:
-            flash("Your request has been sent")
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute("SELECT COALESCE(MAX(ticket_id), 0) + 1 AS next_id FROM tickets")
+                next_id = cursor.fetchone()["next_id"]
+                ticket_ref = "NET-" + str(next_id).zfill(5)
+
+                cursor.execute("""
+                    INSERT INTO tickets (ticket_ref, customer_id, title, description, category, priority)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (ticket_ref, session["customer_id"], title , description , "Other", "Medium"))
+            db.commit()
+            db.close()
+
+            flash("Thanks – your request has been sent. Your ticket number is " + ticket_ref)
             return redirect(url_for("my_tickets"))
 
     return render_template("customer/new_request.html", errors=errors, title=title, description=description)

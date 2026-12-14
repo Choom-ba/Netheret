@@ -661,6 +661,24 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C30 – Forms save to the database (in progress)
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.30 · **Commit:** not yet
+**Files:** app.py
+
+**What changed (part 1: Log a new request creates a ticket)**
+- Log in also stores `user_id` and `customer_id` in the session, so the app knows which company a customer belongs to.
+- `new_request()` works out the next reference (`COALESCE(MAX(ticket_id), 0) + 1`, padded with `zfill(5)` → NET-00005), then `INSERT INTO tickets (...) VALUES (%s, ...)` with the customer, title and description; status and created_at come from the table DEFAULTs. `db.commit()` makes the change permanent. The confirmation shows the ticket number, as in the design's "Logging a new request" flowchart. Category and priority are fixed at Other / Medium until the form gets the design's question buttons. First attempt: T180, B132–B135; fixed and tested T181–T187 on a throwaway copy of the database (real database untouched). **Part 1 finished 14/12/2026.**
+
+**Why:** FR03 – log a support request with a ticket reference; Week 4 – connect forms to the database.
+
+**Sources**
+- PyMySQL documentation (`commit`); MariaDB documentation (`INSERT`, `MAX`, `COALESCE`).
+- Claude (AI tutor) gave the step plan and code with blanks; I typed it in. Claude ran the tests on a throwaway copy of the database.
+
+**Tests:** T180–T187 · **Bugs:** B132–B136
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -849,6 +867,14 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T177 | C29 | Unknown or invalid job number | GET /jobs/99 and /jobs/abc | 404 page | 404 both | Pass |
 | T178 | C29 | Job sheet still validates and confirms | POST /jobs/2 with work "Short", minutes "x"; then good work text and 45 | Both errors; then redirect to My jobs with "Job sheet saved for job 2" | As expected | Pass |
 | T179 | C29 | Roles still enforced | tier1: GET /jobs and /jobs/1 | 403 both | 403 both | Pass |
+| T180 | C30 | App starts after adding the INSERT | Imported app.py | Starts | SyntaxError on the INSERT values line – **the whole site is down** until fixed (B133) | Fail |
+| T181 | C30 | Log in stores the user's IDs | Throwaway copy of the database with a temporary password; log in as customer | Session has user, role, user_id and customer_id | user customer@netheret.com, role customer, user_id 1, customer_id 1 | Pass |
+| T182 | C30 | Valid request is saved as a ticket | Title "Laptop will not charge" and a 60-character description | Redirect to My tickets; message with the new ticket number; row saved with status New and a created time | 302 → /my-tickets; "Thanks – your request has been sent. Your ticket number is NET-00005"; row NET-00005, customer 1, Other / Medium, status New, created_at set | Pass |
+| T183 | C30 | Next reference number | Send a second request | NET-00006 | NET-00001 … NET-00006 | Pass |
+| T184 | C30 | Invalid request isn't saved | Title "Hi", description "short" | Errors shown; nothing added | 200 with errors; still 6 tickets | Pass |
+| T185 | C30 | SQL typed into the form is stored as text (security) | Title `Robert'); DROP TABLE tickets;--` | Saved exactly as typed; tickets table not harmed | Title stored as typed; tickets table still there | Pass |
+| T186 | C30 | Staff see the new ticket | Log in as tier1, open the Ticket queue | New tickets listed | Laptop ticket shown; NET-00005…00007 appear **at the top** because they have no SLA deadline yet (empty sorts first) – see B136 | Pass (with note) |
+| T187 | C30 | Log out clears the new session values | Log out | user, role, user_id, customer_id gone | Only the flash message left | Pass |
 
 ---
 
@@ -987,3 +1013,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B129 | C29 | requirements.txt doesn't list PyMySQL | Second line not added, so another computer wouldn't know to install it | Added `PyMySQL` on its own line |
 | B130 | C29 | Ticket queue crashed (500 AttributeError) | `cursor.getall()` – there's no such method; the one that returns every row is `fetchall()` (the partner of `fetchone()`) | `cursor.fetchall()` (T171) |
 | B131 | C29 | Knowledge base crashed (500) | The blank `cursor.___()` was left in | `cursor.fetchall()` (T173) |
+| B132 | C30 | Log out would leave user_id and customer_id in the session | The two new `session.pop(...)` lines weren't added to `logout()` | Added `session.pop("user_id", None)` and `session.pop("customer_id", None)` (T187) |
+| B133 | C30 | Whole app crashed on start-up (SyntaxError) | INSERT values were `"customer_id", , ` – a column name in quotes instead of the `title` variable, and an empty gap where `description` should be | `title, description` in the right places (T182) |
+| B134 | C30 | Ticket would never be saved | `db.open()` instead of `db.commit()`; there's no open(), and without commit the INSERT is thrown away | `db.commit()` (T182) |
+| B135 | C30 | Valid requests would never be saved | The `if not errors:` block is indented one level too far, inside the `elif len(description) > 2000:` branch, so it only runs when the description is too long | Moved the block left one level, in line with `if len(description) < 20:` (T182, T184) |
+| B136 | C30 | New tickets jump to the top of the queue | New tickets have no `sla_due_at` yet, and the database sorts empty values first | open – work out the SLA deadline when the ticket is saved (design: "calculated when the ticket is saved", from the support plan) |
