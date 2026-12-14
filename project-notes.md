@@ -104,15 +104,17 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 **Files**
 | File | What it is |
 |---|---|
-| app.py | Routes: `/` home, `/login` (GET/POST), `/logout`, `/dashboard` (logged-in only). `USERS` dictionary (one test user per role) and `TEST_HASH`. |
+| app.py | Routes: `/`, `/login`, `/logout`, `/dashboard`, `/my-tickets`, `/new-request`, `/queue`, `/knowledge-base`, 403 handler. `USERS` (one test user per role, `TEST_HASH`), `TICKETS` and `ARTICLES` sample lists. |
 | templates/base.html | Shared layout: header with "Logged in as … (role)", nav (changes when logged in), main, footer, loads validation.js |
 | templates/home.html, login.html, dashboard.html | Pages that extend base.html |
-| templates/customer/, templates/staff/ | Empty – for the role-specific screens |
+| templates/customer/ | my_tickets.html, new_request.html |
+| templates/staff/ | queue.html, knowledge_base.html |
+| templates/403.html | Access denied page |
 | static/css/style.css | All styles. Colour variables in `:root` |
 | static/js/validation.js | Show/hide password button and browser-side log in validation |
 | static/fonts/Lexend/ | Folder for self-hosting the font (still loaded from Google Fonts) |
-| evidence/ | Test screenshots (T30–T34 so far) |
-| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C17), Test Log (T1–T37) and Bugs table (B1–B56). Add to it after every step. No passwords. |
+| evidence/ | Test screenshots (T30–T107 so far) |
+| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C25), Test Log (T1–T109) and Bugs table (B1–B102). Add to it after every step. No passwords. |
 
 **Patterns already used:** label for/id, `role="alert"`, `aria-describedby` for field errors, `aria-current="page"` in the nav, `aria-pressed` on the show/hide button, `:focus-visible` outlines (amber on the green header). Only email and role go in the session, never the hash.
 
@@ -122,14 +124,20 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 01/12/2026 (Windows PC)_
+_Last updated: 08/12/2026 (MacBook)_
 
-**Finished and committed:** C1–C22 (see log-notes.md). Week 2 Task 7 (log in, log out and role checks) is complete. Latest commit: 0e50ed6.
-**In progress (from 06/12/2026):** C23 "Log a new request". Step 1 (page, form, link from My tickets, textarea styling) finished and tested (T58–T65, B68–B73), not committed yet. **Now on Step 2:** server-side validation in `new_request()` – title 5–80, description 20–2000, per-field errors like login, and keep what the customer typed. Then Step 3 confirmation message, Step 4 JS validation.
+**Finished and committed:** C1–C24 and C25 step 1 (see log-notes.md). Latest commit: 4608c37 "Knowledge base page with search".
+- C23 "Log a new request" (customers): form, server + JS validation, flash confirmation → My tickets. T58–T94.
+- C24 Ticket queue (`/queue`, tier1–3 + manager): `TICKETS` sample list, table, Tier 1–3 land here after log in, "Ticket queue" nav link hidden from admin, priority badges (colour + word only – symbols removed by choice, WCAG 1.4.1), table styles. T95–T107.
+- C25 Knowledge base step 1 (`/knowledge-base`, tier1–3 + manager): `ARTICLES` sample list, GET search form (`request.args`, `.lower()`, `for … else`). T108–T109.
 
-**Next step: customer screen "Log a new request"** (FR03): a form with ticket title (5–80 characters) and description (20–2000), validated in JS and on the server with the messages from the design. Customers only (403 for staff), with a link from My tickets. No database until Week 3, so on success just show a confirmation message.
-Then the staff screens (Ticket queue, Knowledge base, Scheduler, Dashboard).
-Testing scripts used so far (Flask test client and Playwright) are in Claude's scratch folder on the Windows PC; recreate them if needed.
+**Log-in homes:** customer → My tickets · tier1–3 → Ticket queue · manager and admin → Dashboard.
+
+**Next step: C25 step 2** – "Knowledge base" nav link in base.html, inside the `{% if session.role != "admin" %}` block under the Ticket queue link. Then style the articles (white boxes) and the search form (box and button side by side).
+**After that:** the remaining staff screens – Scheduler (FR09), Dashboard (FR13, for the manager), Engineer job brief (FR10), Accessibility settings (FR12). Then Week 3: MySQL.
+
+**How the user has been working (07/12/2026):** they sometimes ask Claude to "just do it" / "fix it yourself" – then Claude writes it, runs the tests and records in log-notes.md that Claude wrote it at their request (Source Log). Otherwise keep guiding with blanks and give a clear hint for each blank (they asked how to know what goes in them).
+Testing: Flask test client for routes; Playwright + Chromium in a scratch venv for browser tests (contrast ratios, focus, screenshots into evidence/). Use a temporary password in memory, never the real one.
 
 **Loose ends**
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).
