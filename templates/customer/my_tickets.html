@@ -3,6 +3,29 @@
     {% block title %}My Tickets{% endblock %}
     {% block content %}
     <h1>My Tickets</h1>
-    <p>You have no open tickets yet</p>
     <a href="{{ url_for('new_request') }}">Log a new request</a>
+
+    {% if tickets %}
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Ref</th>
+                <th scope="col">Problem</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td class="nowrap">{{ ticket.ticket_ref }}</td>
+                <td>{{ ticket.title }}</td>
+                <td>{{ ticket.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>You have no tickets yet.</p>
+    {% endif %}
+
     {% endblock %}

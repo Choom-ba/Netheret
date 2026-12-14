@@ -85,7 +85,18 @@ def my_tickets():
     if session["role"] != "customer":
         abort(403)
 
-    return render_template ("customer/my_tickets.html")
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT ticket_ref, title, status
+            FROM tickets
+            WHERE customer_id = %s
+            ORDER BY created_at DESC
+        """, (session["customer_id"],))
+        tickets = cursor.fetchall()
+    db.close()
+
+    return render_template("customer/my_tickets.html", tickets=tickets)
 
 @app.route("/new-request", methods=["GET", "POST"])
 def new_request():

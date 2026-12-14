@@ -645,6 +645,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Installed **PyMySQL** (MIT licence), the library Python uses to talk to MySQL/MariaDB.
 - `get_db()` opens a connection to the `servicehub` database on localhost (XAMPP default user root, no password) with `DictCursor`, so each row comes back as a dictionary like the old sample lists.
 - `login()` now looks the user up with `SELECT * FROM users WHERE email = %s` – a **parameterised query**: the email is sent separately from the SQL, so typed SQL can't run (protects against SQL injection, a High security NFR). `fetchone()` gives the row or `None`. The password is checked against the `password_hash` column. First attempt: T165, B127–B129; fixed and tested T166–T168. **Part 1 finished 14/12/2026.**
+- **Part 2 (14/12/2026): My tickets lists the customer's own tickets.** `my_tickets()` runs `SELECT ticket_ref, title, status FROM tickets WHERE customer_id = %s ORDER BY created_at DESC` with the customer_id from the session – `WHERE` makes sure a customer only ever sees their own company's tickets (privacy / UK GDPR). my_tickets.html: "Log a new request" at the top, then a Ref / Problem / Status table, with `{% if tickets %} … {% else %}` for a friendly message when there are none. First attempt: T188, B137–B138; fixed T191–T192. **Part 2 finished 14/12/2026.**
 - **Part 2 (14/12/2026):** deleted the old `USERS` dictionary and `TEST_HASH` from app.py – nothing used them any more, and the test hash no longer needs to be in the code. App still starts (T169).
 - **Part 3 (14/12/2026): Ticket queue from the database.** `queue()` runs a `SELECT … FROM tickets t JOIN customers c ON t.customer_id = c.customer_id ORDER BY t.sla_due_at`: the JOIN brings in the company name from the customers table, `AS ref` / `AS customer` keep the names the template already uses (queue.html unchanged), and ORDER BY puts the most urgent deadline first as the design says. No `%s` needed – nothing the user types goes into this query. First attempt: T170, B130; fixed T171.
 - **Part 4 (14/12/2026): Knowledge base from the database.** Deleted the old `TICKETS` list. `knowledge_base()` runs `SELECT title, category, steps AS summary FROM kb_articles WHERE approved = TRUE AND title LIKE %s ORDER BY title` with `("%" + search + "%",)`: LIKE with `%` on both sides means "contains", ignores capitals, and an empty search matches everything; the `%` signs go in the value, not glued into the SQL, so the search box can't inject SQL. `approved = TRUE` follows the data dictionary ("must be True to be shown"). First attempt: T172, B131; fixed T173.
@@ -675,7 +676,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - PyMySQL documentation (`commit`); MariaDB documentation (`INSERT`, `MAX`, `COALESCE`).
 - Claude (AI tutor) gave the step plan and code with blanks; I typed it in. Claude ran the tests on a throwaway copy of the database.
 
-**Tests:** T180–T187 · **Bugs:** B132–B136
+**Tests:** T180–T192 · **Bugs:** B132–B138
 
 ---
 
@@ -875,6 +876,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T185 | C30 | SQL typed into the form is stored as text (security) | Title `Robert'); DROP TABLE tickets;--` | Saved exactly as typed; tickets table not harmed | Title stored as typed; tickets table still there | Pass |
 | T186 | C30 | Staff see the new ticket | Log in as tier1, open the Ticket queue | New tickets listed | Laptop ticket shown; NET-00005…00007 appear **at the top** because they have no SLA deadline yet (empty sorts first) – see B136 | Pass (with note) |
 | T187 | C30 | Log out clears the new session values | Log out | user, role, user_id, customer_id gone | Only the flash message left | Pass |
+| T188 | C30 | My tickets shows only the customer's tickets | Flask test client as customer (customer_id 1): GET /my-tickets | NET-00001 and NET-00003 (Acme Dental) only | 500 KeyError 'company_name' (B137); table cells would also be blank (B138) | Fail |
+| T189 | C30 | Retest T188 | Same as T188 | Acme Dental's tickets only | Still 500 KeyError 'company_name' – app.py unchanged (probably not saved). Template: Problem now `ticket.title` ✓, Ref still `ticket.ref` | Fail |
+| T190 | C30 | Retest T189 on a throwaway copy (extra test users for Bolton Builders and a company with no tickets) | Log in as each customer, open My tickets | Acme: NET-00001, NET-00003; Bolton: NET-00002; empty company: "You have no tickets yet." | app.py fixed ✓ (login line restored, `session["customer_id"]` in the query). Empty company → message ✓. Acme and Bolton → 500 UndefinedError: `ticket.ticket.ref` (B138) | Fail |
+| T191 | C30 | Retest T190: each customer sees only their own tickets (privacy) | Throwaway copy with extra test users for Bolton Builders and a company with no tickets; log in as each, open My tickets | Acme: NET-00001, NET-00003; Bolton: NET-00002 only; empty company: message | Acme: NET-00001 Printer offline (New), NET-00003 New starter… (New). Bolton: NET-00002 Email not syncing (In progress) only. Empty company: "You have no tickets yet." No other company's tickets shown | Pass |
+| T192 | C30 | A new request appears in My tickets, newest first | As Acme, send "Wi-Fi drops every hour", then open My tickets | NET-00005 at the top | NET-00005 Wi-Fi drops every hour (New) first, then NET-00001, NET-00003 | Pass |
 
 ---
 
@@ -1018,3 +1024,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B134 | C30 | Ticket would never be saved | `db.open()` instead of `db.commit()`; there's no open(), and without commit the INSERT is thrown away | `db.commit()` (T182) |
 | B135 | C30 | Valid requests would never be saved | The `if not errors:` block is indented one level too far, inside the `elif len(description) > 2000:` branch, so it only runs when the description is too long | Moved the block left one level, in line with `if len(description) < 20:` (T182, T184) |
 | B136 | C30 | New tickets jump to the top of the queue | New tickets have no `sla_due_at` yet, and the database sorts empty values first | open – work out the SLA deadline when the ticket is saved (design: "calculated when the ticket is saved", from the support plan) |
+| B137 | C30 | My tickets crashed (500 KeyError) | `session["company_name"]` – the session doesn't hold a company name; login saved `session["customer_id"]` | `session["customer_id"]` in the query (T190). On the way, the login line was changed by mistake to `session["customer_id"] = session["company_name"]`, which would have crashed every log in; put back to `user["customer_id"]` |
+| B138 | C30 | Ref and Problem columns would be empty | `ticket.ref` and `ticket.problem` – the SELECT returns `ticket_ref` and `title` (the template must use the column names, or the SQL must rename them with AS) | `ticket.ticket_ref` and `ticket.title` (T191). On the way it became `ticket.ticket.ref` – a dot instead of the underscore |
