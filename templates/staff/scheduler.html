@@ -25,4 +25,35 @@
         {% endfor %}
     </tbody>
     </table>
+
+    <h2>Book an engineer</h2>
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+<form method="post" action="{{ url_for('scheduler') }}" novalidate>
+    <label for="ticket_id">Ticket</label>
+    <select id="ticket_id" name="ticket_id">
+        {% for ticket in open_tickets %}
+        <option value="{{ ticket.ticket_id }}">{{ ticket.ticket_ref }} – {{ ticket.title }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="engineer_id">Engineer</label>
+    <select id="engineer_id" name="engineer_id">
+        {% for engineer in engineers %}
+        <option value="{{ engineer.user_id}}">{{ engineer.full_name }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date">
+
+    <label for="start">Start time</label>
+    <input type="time" id="start" name="start">
+
+    <label for="end">End time</label>
+    <input type="time" id="end" name="end">
+
+    <button type="submit">Book</button>
+</form>
     {% endblock %}

@@ -681,7 +681,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C31 – Scheduler (in progress)
+### C31 – Scheduler
 **Date:** 14/12/2026 · **Version:** Pre-Alpha V0.31 · **Commit:** not yet
 **Files:** app.py, templates/staff/scheduler.html (new), templates/base.html
 
@@ -689,13 +689,15 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - New route `/scheduler` with a query that JOINs jobs → users (engineer's name) → tickets → customers, shows jobs that aren't completed, sorted by engineer then start time (`ORDER BY u.full_name, j.start_time`), as in the design's one-row-per-engineer layout.
 - Template shows Engineer, Date (`strftime('%d/%m/%Y')`, British format), Time (start–end), Ticket and Customer.
 - "Scheduler" nav link for staff (hidden from admin). First attempt: T197, B140–B143; fixed T200–T201. **Step 1 finished 14/12/2026.**
+- **Step 2a (14/12/2026): "Book an engineer" form.** The route accepts GET and POST. Two more queries fill the dropdowns from the database: open tickets (`status NOT IN ('Resolved', 'Closed')`) and engineers (`role IN ('tier2', 'tier3')` – the data dictionary says engineers are Tier 2 or 3). The form uses `<select>`/`<option>` (value = the ID sent, text = what the user sees) and `type="date"` / `type="time"` pickers (the design's "calendar picker"). First attempt: T202, B144–B145; fixed T204. **Step 2a finished 14/12/2026.**
+- **Step 2b (14/12/2026): saving a booking with the clash check** (design flowchart "Booking an engineer"). Checks date/start/end are filled in and end is after start, then counts the engineer's unfinished jobs that overlap: `start_time < new end AND end_time > new start` (two bookings overlap when each starts before the other ends; back-to-back bookings don't clash). If none, `INSERT INTO jobs` (task copied from the ticket's title) and `UPDATE tickets SET status = 'Scheduled'`, then `commit`, flash and redirect. I wrote the form handling and the error message in the template; **Claude filled the two overlap values (`end_time, start_time`) and added `error=error` to render_template at my request.** Not built yet from the flowchart: "engineer has the right skill" and "show the next free slot" (no skills or annual leave data in the ERD yet). **C31 finished 14/12/2026.**
 
 **Why:** FR09 – schedule on-site jobs; FR02 – staff only.
 
 **Sources**
 - Claude (AI tutor) gave the step plan and code with blanks; I typed it in. **Claude added the role checks to `scheduler()` and fixed the users JOIN at my request.** Claude ran the tests.
 
-**Tests:** T197–T201 · **Bugs:** B140–B143
+**Tests:** T197–T208 · **Bugs:** B140–B146
 
 ---
 
@@ -909,6 +911,13 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T199 | C31 | Retest T198 | Same as T198 | Staff → 200 | Still 500 twice: the `{% for %}` line was moved to just before `</tbody>`, then inside the row after the cells ("'booking' is undefined") (B143) | Fail |
 | T200 | C31 | Retest: staff can open the Scheduler | tier1, tier2, tier3, manager | 200 | 200 for all four | Pass |
 | T201 | C31 | Scheduler shows the bookings | GET /scheduler as tier1 | Engineer's jobs, in time order, British date, nav highlighted | Daniel Owen 15/12/2026: 09:00–11:00 NET-00004 Carter & Co; 11:30–12:30 NET-00001 Acme Dental; 14:00–15:00 NET-00002 Bolton Builders. "Scheduler" highlighted in the nav | Pass |
+| T202 | C31 | Booking form dropdowns come from the database | Flask test client as tier1: GET /scheduler, read both dropdowns | Tickets NET-00001…00004; engineers Daniel Owen and Sam Okafor with their user IDs | Tickets correct ✓. Engineer dropdown has 2 options but both are **blank** – no value and no name (B145). Query matched only because MariaDB ignores capitals by default (B144) | Fail |
+| T203 | C31 | Retest T202 | Same as T202 | Daniel Owen and Sam Okafor with IDs | Query fixed ✓ (`'tier2', 'tier3'`). Options still blank – scheduler.html unchanged (probably not saved) | Fail |
+| T204 | C31 | Retest T203: engineer dropdown | Same as T202 | Daniel Owen and Sam Okafor with their user IDs | Daniel Owen (value 4), Sam Okafor (value 3) | Pass |
+| T205 | C31 | Booking form validation | Throwaway copy; as tier1: empty date/times; end 10:00 before start 12:00; end equal to start | Error each time; nothing saved | "Choose a date, a start time and an end time"; "The end time must be after the start time" (twice); still 3 jobs | Pass |
+| T206 | C31 | Clash check (erroneous data) | Daniel already has 09:00–11:00 on 15/12. Try 10:00–12:00 (overlaps the end), 09:30–10:30 (inside it), 08:00–16:00 (covers all his jobs) | "This clashes with another job for this engineer"; nothing saved | Clash message all three times; still 3 jobs | Pass |
+| T207 | C31 | Bookings that shouldn't clash (boundary) | Daniel 11:00–11:30 (starts exactly when his 09:00–11:00 ends); Sam 10:00–12:00 (different engineer); Daniel 16/12 10:00–12:00 (different day) | All three saved | All three saved (302 → /scheduler); jobs 3 → 6 | Pass |
+| T208 | C31 | Saved bookings appear and the ticket is updated | Open the Scheduler after T207; check ticket NET-00003 | New bookings listed by engineer then time; NET-00003 status Scheduled | Daniel: 09:00–11:00, 11:00–11:30, 11:30–12:30, 14:00–15:00 (15/12), 10:00–12:00 (16/12); Sam: 10:00–12:00. Confirmation messages shown. NET-00003 → Scheduled. Note: the message shows the date as 2026-12-15, not British format (B146) | Pass |
 
 ---
 
@@ -1059,3 +1068,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B141 | C31 | Scheduler crashed (500 TemplateNotFound) | scheduler.html was saved in templates/ instead of templates/staff/, but the route asks for "staff/scheduler.html" | Moved scheduler.html into templates/staff/ |
 | B142 | C31 | Engineer names would be wrong or missing | `JOIN users u ON j.engineer_id = u.customer_id` – engineer_id holds a user_id, so it must match `u.user_id` | `u.user_id`, changed by Claude at my request |
 | B143 | C31 | Scheduler template would crash (TemplateSyntaxError) | `{% endfor %}` without the opening `{% for booking in bookings %}` | **Claude moved the line at my request** to straight after `<tbody>`, before `<tr>`; a loop's variable can't be used before the loop starts (T200) |
+| B144 | C31 | Engineer query relies on luck | `role IN ('Tier2', 'Tier3')` – roles are stored as `tier2` / `tier3`. It only matched because MariaDB's default comparison ignores capitals; a case-sensitive database would find no engineers | `role IN ('tier2', 'tier3')` (T203) |
+| B145 | C31 | Engineer dropdown options are blank | `engineer.engineer_id` and `engineer.name` – the SELECT returns `user_id` and `full_name` | `engineer.user_id` and `engineer.full_name` (T204) |
+| B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | open (minor) – show it as 15/12/2026 |

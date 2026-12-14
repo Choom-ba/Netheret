@@ -272,13 +272,59 @@ def job_brief(job_id):
 
     return render_template("staff/job_brief.html", job=job, errors=errors, work=work, minutes=minutes)
 
-@app.route("/scheduler")
+@app.route("/scheduler", methods=["GET", "POST"])
 def scheduler():
     if "role" not in session:
         return redirect(url_for("login"))
 
     if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
         abort(403)
+
+    error = None
+
+    if request.method == "POST":
+        ticket_id = request.form.get("ticket_id", "")
+        engineer_id = request.form.get("engineer_id", "")
+        date = request.form.get("date", "")
+        start = request.form.get("start", "")
+        end = request.form.get("end", "")
+
+        if not date or not start or not end:
+            error = "Choose a date, a start time and an end time"
+        elif end <= start:
+            error = "The end time must be after the start time"
+        else:
+            start_time = date + " " + start
+            end_time = date + " " + end
+
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute("""
+                    SELECT COUNT(*) AS clashes
+                    FROM jobs
+                    WHERE engineer_id = %s AND completed = FALSE
+                      AND start_time < %s AND end_time > %s
+                """, (engineer_id, end_time, start_time))
+                clashes = cursor.fetchone()["clashes"]
+
+                if clashes > 0:
+                    error = "This clashes with another job for this engineer"
+                else:
+                    cursor.execute("SELECT title FROM tickets WHERE ticket_id = %s", (ticket_id,))
+                    task = cursor.fetchone()["title"]
+
+                    cursor.execute("""
+                        INSERT INTO jobs (ticket_id, engineer_id, start_time, end_time, task)
+                        VALUES (%s, %s, %s, %s, %s)
+                    """, (ticket_id, engineer_id, start_time, end_time, task))
+
+                    cursor.execute("UPDATE tickets SET status = 'Scheduled' WHERE ticket_id = %s", (ticket_id,))
+            db.commit()
+            db.close()
+
+            if error is None:
+                flash("Engineer booked for " + date + " " + start + "–" + end)
+                return redirect(url_for("scheduler"))
 
     db = get_db()
     with db.cursor() as cursor:
@@ -293,9 +339,25 @@ def scheduler():
             ORDER BY u.full_name, j.start_time
         """)
         bookings = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT ticket_id, ticket_ref, title
+            FROM tickets
+            WHERE status NOT IN ('Resolved', 'Closed')
+            ORDER BY ticket_ref
+        """)
+        open_tickets = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT user_id, full_name
+            FROM users
+            WHERE role IN ('tier2', 'tier3')
+            ORDER BY full_name
+        """)
+        engineers = cursor.fetchall()
     db.close()
 
-    return render_template("staff/scheduler.html", bookings=bookings)
+    return render_template("staff/scheduler.html", bookings=bookings, open_tickets=open_tickets, engineers=engineers, error=error)
 
 @app.errorhandler(403)
 def access_denied(error):
