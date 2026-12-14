@@ -124,7 +124,6 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-=======
 _Last updated: 08/12/2026 (Windows PC)_
 
 **Finished and committed:** C1–C24 (see log-notes.md). C23 "Log a new request" (form, server + JS validation, flash confirmation) and C24 "Ticket queue" (table, priority badges, staff land on the queue) are done. Latest commit: 4608c37.
@@ -140,7 +139,6 @@ Note: Windows temp clean-up can break Claude's scratch Playwright venv – recre
 **After C25:** the other staff screens (Scheduler, Dashboard), the engineer job brief and the accessibility settings screen (Week 2 list), then the Week 3 database.
 **Mac sessions:** update this section before you finish so the next machine knows where things are. (The 07/12 Mac session didn't, so this was rebuilt from log-notes.md and git log.)
 Testing scripts (Flask test client and Playwright) are in Claude's scratch folder on each machine; recreate them if needed.
->>>>>>> abf7cffd786f62aa11df63c0e6cfad115f2aaf4c
 
 **Loose ends**
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).

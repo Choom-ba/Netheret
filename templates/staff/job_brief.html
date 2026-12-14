@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+    {% block title %}Job brief{% endblock %}
+    {% block content %}
+    <h1>Job {{ job.ref }}</h1>
+    <dl class="job-brief">
+        <dt>Time</dt>
+        <dd>{{ job.time }}</dd>
+        <dt>Customer</dt>
+        <dd>{{ job.customer }}</dd>
+        <dt>Address</dt>
+        <dd>{{ job.address }}</dd>
+        <dt>Task</dt>
+        <dd>{{ job.task }}</dd>
+        <dt>Bring these</dt>
+        <dd>{{ job.bring }}</dd>
+        <dt>Ticket</dt>
+        <dd>{{ job.ticket }}</dd>
+    </dl>
+    <a href="{{ url_for('jobs') }}">Back to My jobs</a>
+    {% endblock %}

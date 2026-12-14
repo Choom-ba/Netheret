@@ -592,13 +592,14 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ### C27 – Engineer jobs and job brief (in progress)
 **Date:** 08/12/2026 · **Version:** Pre-Alpha V0.27 · **Commit:** not yet
-**Files:** app.py, templates/staff/jobs.html (new), templates/base.html
+**Files:** app.py, templates/staff/jobs.html (new), templates/staff/job_brief.html (new), templates/base.html
 
 **What changed (step 1: My jobs page)**
 - `JOBS`: 3 sample on-site jobs (ref, linked ticket, customer, address, time, task, what to bring) until the database in Week 3. **Written by Claude (AI)**, linked to the existing sample tickets – record in the Source Log. Addresses are made up.
 - New route `/jobs` (function `jobs`) and template `staff/jobs.html`: a table (Job, Time, Customer, Address, Task) with a `{% for job in jobs %}` loop, copied from the ticket queue.
 - base.html: a jobs link only for tier3 and the manager, using `{% if session.role in ["tier3", "manager"] %}` – Jinja checks a list like Python.
 - **Step 1 finished 08/12/2026 (T140).** First attempt let tier1/tier2 in (B120).
+- **Step 2 started 14/12/2026 (job brief page, MacBook):** route with a variable `/jobs/<ref>` (function `job_brief(ref)`) that loops through `JOBS` to find the matching ref and returns `abort(404)` if none matches; template `staff/job_brief.html` shows the details as a description list (`<dl>`, `<dt>` label, `<dd>` value) so screen readers announce label–value pairs, with a link back to My jobs. First attempt: T141–T143, B123–B124; fixed T144–T146.
 - Assumption: Tier 3 are the on-site engineers (the roles have no separate "engineer"); the manager can see jobs too.
 
 **Why:** FR10 – customised work schedules and job briefs for engineers; FR02 – only the right roles see it.
@@ -606,7 +607,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Sources**
 - Claude (AI tutor) chose this screen, gave the step plan and the sample `JOBS` data, and checked my code. I wrote the route, template and nav link myself. Claude ran the tests (Flask test client).
 
-**Tests:** T138–T140 · **Bugs:** B120–B122
+**Tests:** T138–T146 · **Bugs:** B120–B124
 
 ---
 
@@ -759,6 +760,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T138 | C27 | Who can open /jobs, and who sees the link | Flask test client: GET /jobs and / logged out and as each of the 6 roles; read the nav, table headings and rows | Logged out → /login; customer, tier1, tier2, admin → 403; tier3 and manager → 200 with 3 jobs and the link marked current; only tier3 and manager see the link | Logged out → /login ✓; customer 403 ✓; admin 403 ✓; tier3 and manager 200, headings Job/Time/Customer/Address/Task, rows JB-201–203, link marked current ✓; link only for tier3 and manager ✓ (nav `if`/`endif` all balanced). But **tier1 and tier2 also get 200** – they can open the page by typing the URL (B120) | Fail |
 | T139 | C27 | Retest T138 | Same as T138 | As T138; link text "My jobs" | tier1 and tier2 now 403 ✓ (B120 fixed); everyone else as T138 ✓. Link text still "Jobs" in base.html (B121 – not changed or not saved) | Fail |
 | T140 | C27 | Retest T139, plus My jobs in the browser (automated browser test) | Flask test client as T138; Playwright + Chromium: log in as tier3@netheret.com (temporary test password in memory), click My jobs | As T138; link says "My jobs" and is underlined on the page; table shows 3 jobs | All roles as expected (only tier3 and manager get in) ✓; link "My jobs", current ✓; 3 rows ✓; no JS errors. Screenshot: evidence/T140_my_jobs.png. Noticed: "JB-202" breaks across two lines at the hyphen (B122, minor). Note: Claude's Playwright test tool had to be reinstalled first – Windows' temp clean-up had deleted some of its files (not a project bug) | Pass |
+| T141 | C27 | Who can open a job brief | Flask test client: GET /jobs/JB-201 logged out, then as each role | Logged out → /login; customer, tier1, tier2, admin → 403; tier3 and manager → 200 | Logged out and the 403s correct; tier3 and manager → 500 KeyError 'NH-1004' (B123) | Fail |
+| T142 | C27 | Job brief shows the right job | GET /jobs/JB-202 as tier3 | Heading "Job JB-202"; Time, Customer, Address, Task, Bring these, Ticket with JB-202's values | 500 KeyError (B123); template also missing `{% endblock %}` (B124) | Fail |
+| T143 | C27 | Unknown job ref | GET /jobs/JB-999 as tier3 | 404 Not Found | 500 KeyError (B123) | Fail |
+| T144 | C27 | Retest T141: who can open a job brief | Same as T141 | As T141 | Logged out → /login; customer, tier1, tier2, admin → 403; tier3 and manager → 200 | Pass |
+| T145 | C27 | Retest T142: job brief shows the right job | GET /jobs/JB-202 as tier3 | "Job JB-202" and JB-202's details | Heading "Job JB-202"; Time 11:30, Customer Acme Dental, Address 3 Oak Road…, Task "Printer offline after remote fixes failed", Bring these "USB cable, printer drivers on USB stick", Ticket NH-1001 | Pass |
+| T146 | C27 | Retest T143: unknown job ref | GET /jobs/JB-999 as tier3 | 404 | 404 (Flask's plain Not Found page – friendly page in Part C) | Pass |
 
 ---
 
@@ -888,3 +895,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B120 | C27 | Tier 1 and Tier 2 can open /jobs by typing the address | The route's allowed list was copied from `queue()`: `["tier1", "tier2", "tier3", "manager"]` – it should only have tier3 and manager, the same as the nav link | List changed to `["tier3", "manager"]` (T139) |
 | B121 | C27 | Nav link says "Jobs" but the page heading says "My jobs" (minor) | Link text typed differently from the h1 | Link text changed to "My jobs" (the first try wasn't saved) (T140) |
 | B122 | C27 | Job ref "JB-202" breaks across two lines in the table (minor) | Browsers may wrap text at a hyphen when a column is narrow | Open |
+| B123 | C27 | Every job brief crashed (500 KeyError: 'NH-1004') | `job["NH-1004"]` used a ticket **value** as the key. Keys are the names on the left of the dictionary (`"ref"`, `"time"` …); there's no key called "NH-1004" | `job["ref"] == ref` (T144–T146) |
+| B124 | C27 | job_brief.html would crash once the route works (TemplateSyntaxError) | No `{% endblock %}` at the end | Added `{% endblock %}` (T145) |

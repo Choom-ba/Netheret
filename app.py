@@ -172,6 +172,20 @@ def jobs():
 
     return render_template("staff/jobs.html", jobs=JOBS)
 
+@app.route("/jobs/<ref>")
+def job_brief(ref):
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier3", "manager"]:
+        abort(403)
+
+    for job in JOBS:
+        if job["ref"] == ref:
+            return render_template("staff/job_brief.html", job=job)
+
+    abort(404)
+
 @app.errorhandler(403)
 def not_found(error):
     return render_template("403.html"), 403
