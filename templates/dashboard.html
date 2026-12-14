@@ -4,32 +4,36 @@
     {% block content %}
     <h1>Dashboard</h1>
     <div class="stats">
-    <article>
-        <h2>Tickets logged</h2>
-        <p class="stat">{{ stats.logged }}</p>
-    </article>
-    <article>
-        <h2>Open tickets</h2>
-        <p class="stat">{{ stats.open_tickets }}</p>
-    </article>
-    <article>
-        <h2>High priority open</h2>
-        <p class="stat">{{ stats.high_open }}</p>
-    </article>
+        <article>
+            <h2>Tickets logged</h2>
+            <p class="stat">{{ stats.logged }}</p>
+        </article>
+        <article>
+            <h2>Open tickets</h2>
+            <p class="stat">{{ stats.open_tickets }}</p>
+        </article>
+        <article>
+            <h2>High priority open</h2>
+            <p class="stat">{{ stats.high_open }}</p>
+        </article>
     </div>
 
     <article class="chart-box">
         <h2>Tickets by type</h2>
-        <canvas id="type-chart" role="img" aria-label="Bar chart of tickets by type"></canvas>
+        <canvas id="type-chart" role="img" aria-label="Bar chart of tickets by type"
+                data-labels="{{ chart_labels | tojson | forceescape }}"
+                data-values="{{ chart_values | tojson | forceescape }}"></canvas>
     </article>
 
     <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
     <script>
-        new Chart(document.getElementById("type-chart"), {
+        const chartCanvas = document.getElementById("type-chart");
+
+        new Chart(chartCanvas, {
             type: "bar",
             data: {
-                labels: {{ chart_labels | tojson }},
-                datasets: [{ label: "Tickets", data: {{ chart_values | tojson }}, backgroundColor: "#1F5C4C" }]
+                labels: JSON.parse(chartCanvas.dataset.labels),
+                datasets: [{ label: "Tickets", data: JSON.parse(chartCanvas.dataset.values), backgroundColor: "#1F5C4C" }]
             },
             options: {
                 plugins: { legend: { display: false } },

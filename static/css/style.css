@@ -47,6 +47,7 @@
     --medium-text: #7A2E0E;
     --low-bg: #DCFAE6;
     --low-text: #085D3A;
+    --dark-green: #143D33;
 }
 
 body {
@@ -281,4 +282,39 @@ input[type="checkbox"] {
 .chart-box { 
     max-width: 900px; 
     margin-top: 16px;
+}
+
+.layout {
+    display: flex;
+    flex: 1;
+}
+
+.sidebar {
+    background: var(--dark-green);
+    width: 200px;
+    padding: 16px;
+}
+
+.sidebar nav {
+    flex-direction: column;
+    gap: 12px;
+}
+
+.layout main {
+    flex: 1;
+}
+
+@media (max-width: 700px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: auto;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
 }

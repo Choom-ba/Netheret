@@ -721,6 +721,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C33 – Staff sidebar menu
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.33 · **Commit:** not yet
+**Files:** templates/base.html, templates/dashboard.html, static/css/style.css
+
+**What changed**
+- Design layout: customers keep the top menu; **staff get a dark green menu down the left** (`--dark-green: #143D33`). The top bar now has just Home, Settings and Log out (plus My tickets for customers). The staff tools (Ticket queue, Knowledge base, Scheduler, My jobs, Dashboard) are in an `<aside class="sidebar">`, shown only when `session.role` is set and isn't "customer", with the same role rules as before.
+- Two `<nav>` elements with different `aria-label`s ("Main menu", "Staff menu") so screen reader users can tell them apart.
+- `.layout` (flex) puts the sidebar and `<main>` side by side; a `@media (max-width: 700px)` rule turns the sidebar into a strip across the top on phones.
+- dashboard.html: the chart data now goes on the `<canvas>` as `data-labels` / `data-values` attributes and JavaScript reads them with `JSON.parse(chartCanvas.dataset.labels)`. Same result, but no Jinja `{{ }}` inside the `<script>`, which VS Code was underlining as JavaScript errors. Indentation tidied in base.html and dashboard.html.
+- Sidebar CSS and the base.html block given by Claude for me to paste; **Claude moved the chart data to attributes and fixed the indentation at my request.**
+
+**Why:** design layout (customers top menu, staff side menu); the staff top bar had become too crowded (8 links squashed onto two lines – see T210 screenshot).
+
+**Sources**
+- MDN Web Docs (`<aside>`, `aria-label` on `<nav>`, `@media`, `data-*` attributes and `dataset`). Claude (AI tutor).
+
+**Tests:** T213–T215 · **Bugs:** B149
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -942,6 +962,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T210 | C32 | Retest T209: dashboard numbers, desktop and phone (automated browser test) | Flask test client as manager; Playwright + Chromium at 1100px and 390px wide (phone) | 4, 4, 2; boxes side by side on desktop and stacked on a phone | Tickets logged 4, Open tickets 4, High priority open 2 (match MariaDB). Desktop: three boxes in a row; phone: stacked one above the other. Screenshots: evidence/T210_dashboard_numbers.png, evidence/T210_dashboard_phone.png | Pass |
 | T211 | C32 | Tickets by type chart (automated browser test) | Playwright + Chromium as manager: load the dashboard, read the chart's data from Chart.js, check the file loads and the label, look for JavaScript errors; compared with the same GROUP BY run in MariaDB | Bar chart with one bar per category matching the database; chart file loads; no errors | Bar chart: Printer 1, Network 1, Email 1, Accounts 1 – same as MariaDB; chart.umd.min.js 200; aria-label "Bar chart of tickets by type"; no JavaScript errors. Screenshot: evidence/T211_dashboard_chart.png | Pass |
 | T212 | C32 | Chart axis uses whole numbers | Same as T211 after the axis change | Axis shows 0 and 1 only, no decimals | 0 and 1 only; data and label unchanged; no JavaScript errors. Screenshot: evidence/T212_dashboard_chart_whole_numbers.png | Pass |
+| T213 | C33 | Menus for every role | Flask test client: Home logged out; customer, tier1, manager, admin | Logged out: Home, Log in. Customer: top menu only, no sidebar. Staff: Home/Settings/Log out on top + staff menu with their pages | Logged out: Home, Log in. Customer: Home, My tickets, Settings, Log out – no sidebar. tier1 sidebar: Ticket queue, Knowledge base, Scheduler, Dashboard. Manager: + My jobs. Admin: Dashboard only | Pass |
+| T214 | C33 | Sidebar layout on a computer (automated browser test) | Playwright + Chromium, 1100px wide, as manager (/dashboard), tier1 (/queue) and customer (/my-tickets) | Dark green sidebar on the left, current page underlined in amber, content to its right; chart still works; customer has no sidebar | Sidebar at the left edge, 232px wide, colour rgb(20, 61, 51) = #143D33; current page Dashboard / Ticket queue underlined; main content starts at 232px; chart data unchanged; no JavaScript errors; customer: no sidebar. Screenshots: evidence/T214_sidebar_manager_dashboard.png, T214_sidebar_tier1_queue.png, T214_customer_no_sidebar.png | Pass |
+| T215 | C33 | Sidebar on a phone | Same, 390px wide, as tier1 | Sidebar becomes a strip under the header | Strip across the top (full width), links in a row, content below it ✓. But the ticket table is wider than the screen and the header text is cramped (B149). Screenshot: evidence/T215_sidebar_phone.png | Pass (with B149) |
 
 ---
 
@@ -1097,3 +1120,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | open (minor) – show it as 15/12/2026 |
 | B147 | C32 | Two dashboard numbers blank | Template used `stats.tickets` and `stats.priority`; the query names them `open_tickets` and `high_open` (the AS names) | `stats.open_tickets` and `stats.high_open`, changed by Claude at my request (T210) |
 | B148 | C32 | High priority count would always be 0 | `priority = 'priority'` – compared with the word "priority" instead of the value 'High' | `priority = 'High'`, changed by Claude at my request (T210) |
+| B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | open – design says tables turn into cards and the menu becomes a hamburger on phones |
