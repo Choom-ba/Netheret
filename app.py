@@ -15,12 +15,6 @@ def get_db():
         cursorclass=pymysql.cursors.DictCursor,
     )
 
-TICKETS = [
-    {"ref": "NH-1001", "title": "Printer offline", "customer": "Acme Dental", "priority": "High", "status": "Open", "tier": 1},
-    {"ref": "NH-1002", "title": "Email not syncing", "customer": "Bolton Builders", "priority": "Medium", "status": "In progress", "tier": 2},
-    {"ref": "NH-1003", "title": "New starter needs an account", "customer": "Acme Dental", "priority": "Low", "status": "Open", "tier": 1},
-    {"ref": "NH-1004", "title": "Server room switch failing", "customer": "Carter & Co Solicitors", "priority": "High", "status": "Escalated", "tier": 3},
-]
 ARTICLES = [
     {"title": "Reset a user's password", "category": "Accounts", "summary": "Steps to reset a password in the admin portal."},
     {"title": "Printer shows offline", "category": "Printers", "summary": "Check the cable, restart the print spooler, re-add the printer."},
@@ -140,7 +134,19 @@ def queue():
     if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
         abort(403)
 
-    return render_template("staff/queue.html", tickets=TICKETS)
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT t.ticket_ref AS ref, t.title, c.company_name AS customer,
+                   t.priority, t.status, t.tier
+            FROM tickets t
+            JOIN customers c ON t.customer_id = c.customer_id
+            ORDER BY t.sla_due_at
+        """)
+        tickets = cursor.fetchall()
+    db.close()
+
+    return render_template("staff/queue.html", tickets=tickets)
 
 @app.route("/knowledge-base")
 def knowledge_base():
@@ -152,10 +158,16 @@ def knowledge_base():
 
     search = request.args.get("q", "").strip()
 
-    results = []
-    for article in ARTICLES:
-        if search.lower() in article["title"].lower():
-            results.append(article)
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT title, category, steps AS summary
+            FROM kb_articles
+            WHERE approved = TRUE AND title LIKE %s
+            ORDER BY title
+        """, ("%" + search + "%",))
+        results = cursor.fetchall()
+    db.close()
 
     return render_template("staff/knowledge_base.html", articles=results, search=search)
 

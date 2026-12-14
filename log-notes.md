@@ -646,6 +646,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - `get_db()` opens a connection to the `servicehub` database on localhost (XAMPP default user root, no password) with `DictCursor`, so each row comes back as a dictionary like the old sample lists.
 - `login()` now looks the user up with `SELECT * FROM users WHERE email = %s` – a **parameterised query**: the email is sent separately from the SQL, so typed SQL can't run (protects against SQL injection, a High security NFR). `fetchone()` gives the row or `None`. The password is checked against the `password_hash` column. First attempt: T165, B127–B129; fixed and tested T166–T168. **Part 1 finished 14/12/2026.**
 - **Part 2 (14/12/2026):** deleted the old `USERS` dictionary and `TEST_HASH` from app.py – nothing used them any more, and the test hash no longer needs to be in the code. App still starts (T169).
+- **Part 3 (14/12/2026): Ticket queue from the database.** `queue()` runs a `SELECT … FROM tickets t JOIN customers c ON t.customer_id = c.customer_id ORDER BY t.sla_due_at`: the JOIN brings in the company name from the customers table, `AS ref` / `AS customer` keep the names the template already uses (queue.html unchanged), and ORDER BY puts the most urgent deadline first as the design says. No `%s` needed – nothing the user types goes into this query. First attempt: T170, B130; fixed T171.
+- **Part 4 (14/12/2026): Knowledge base from the database.** Deleted the old `TICKETS` list. `knowledge_base()` runs `SELECT title, category, steps AS summary FROM kb_articles WHERE approved = TRUE AND title LIKE %s ORDER BY title` with `("%" + search + "%",)`: LIKE with `%` on both sides means "contains", ignores capitals, and an empty search matches everything; the `%` signs go in the value, not glued into the SQL, so the search box can't inject SQL. `approved = TRUE` follows the data dictionary ("must be True to be shown"). First attempt: T172, B131; fixed T173.
 
 **Why:** Week 3 – replace sample data with queries; criterion 6.3 connecting code to data sources; NFR parameterised queries.
 
@@ -653,7 +655,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - PyMySQL documentation (`connect`, cursors, `execute` with parameters); OWASP SQL Injection Prevention Cheat Sheet (parameterised queries).
 - Claude (AI tutor) gave the step plan and the `get_db()` / query code with blanks; I typed it in. Claude ran the tests.
 
-**Tests:** T165–T169 · **Bugs:** B127–B129
+**Tests:** T165–T173 · **Bugs:** B127–B131
 
 ---
 
@@ -835,6 +837,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T167 | C29 | Wrong details still rejected | Right email + wrong password; unknown email | "Incorrect email or password" both times | As expected | Pass |
 | T168 | C29 | SQL injection in the email box (security) | Email `' OR '1'='1' -- @x.com` and `customer@netheret.com' -- x` with any 12+ character password | Not logged in; treated as an ordinary wrong email | Not logged in either time; "Incorrect email or password". The parameterised query sent the text as data, not SQL | Pass |
 | T169 | C29 | App still works after deleting USERS and TEST_HASH | Searched app.py for USERS / TEST_HASH; imported the app | No matches; app loads with all 12 routes | No matches; loads with 12 routes | Pass |
+| T170 | C29 | Ticket queue shows the tickets table | Flask test client as tier1: GET /queue | 4 rows NET-00001…NET-00004 with company names, most urgent deadline first | 500 AttributeError: 'DictCursor' object has no attribute 'getall' (B130) | Fail |
+| T171 | C29 | Retest T170: Ticket queue from the database | Flask test client as tier1: GET /queue | 4 database tickets with company names, earliest deadline first, badges still coloured | 200. NET-00004 (due 15/12 12:00), NET-00001 (15/12 13:00), NET-00002 (16/12), NET-00003 (18/12) – earliest first; companies from the customers table via the JOIN; badges high, high, medium, low | Pass |
+| T172 | C29 | Knowledge base reads kb_articles | Flask test client as tier1: no search; `printer`; `PRINTER`; `zebra`; `' OR '1'='1`; `%' OR 1=1 -- ` | 3 / 1 / 1 / 0 results; injections treated as text | 500 every time: AttributeError "no attribute '___'" (B131). Old `TICKETS` list deleted correctly | Fail |
+| T173 | C29 | Retest T172: Knowledge base from the database, including SQL injection | Flask test client as tier1: no search; `printer`; `PRINTER`; `zebra`; `' OR '1'='1`; `%' OR 1=1 -- ` | 3 articles A–Z; 1; 1 (capitals ignored); none; injections find nothing and are shown safely as text | All 3 (Email…, Printer…, Reset…) in A–Z order; "Printer shows offline" twice; 'No articles match "zebra".'; both injection attempts → "No articles match" with the text escaped – the SQL wasn't run | Pass |
 
 ---
 
@@ -971,3 +977,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B127 | C29 | Every log in crashed (500, unknown database) | `database="database"` – the blank was filled with the word itself instead of the database's name | `database="servicehub"` (T166) |
 | B128 | C29 | Password check would crash (KeyError) | `user["TEST_HASH"]` – TEST_HASH is the Python variable; the database column is `password_hash` | `user["password_hash"]` (T166) |
 | B129 | C29 | requirements.txt doesn't list PyMySQL | Second line not added, so another computer wouldn't know to install it | Added `PyMySQL` on its own line |
+| B130 | C29 | Ticket queue crashed (500 AttributeError) | `cursor.getall()` – there's no such method; the one that returns every row is `fetchall()` (the partner of `fetchone()`) | `cursor.fetchall()` (T171) |
+| B131 | C29 | Knowledge base crashed (500) | The blank `cursor.___()` was left in | `cursor.fetchall()` (T173) |
