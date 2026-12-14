@@ -304,6 +304,25 @@ input[type="checkbox"] {
     flex: 1;
 }
 
+fieldset {
+    border: 1px solid var(--field-border);
+    border-radius: 4px;
+    padding: 8px 12px 12px;
+    margin: 0 0 8px;
+}
+
+legend {
+    font-weight: 600;
+    padding: 0 4px;
+}
+
+.choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 16px 0 0;
+}
+
 @media (max-width: 700px) {
     .layout {
         flex-direction: column;

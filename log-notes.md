@@ -759,6 +759,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C35 – Priority questions and SLA deadline
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.35 · **Commit:** not yet
+**Files:** app.py, templates/customer/new_request.html, static/css/style.css
+
+**What changed**
+- The design's two questions on Log a new request: "What is the problem about?" (Printer, Email, Network, Accounts, Other → `category`) and "Can you still work?" (Yes, Slowly, No). Radio buttons grouped in a `<fieldset>` with a `<legend>`, so screen readers read the question before the choices; a Jinja `for` loop writes the options; the customer's choice stays ticked if the form comes back with an error.
+- Rules kept in two dictionaries at the top of app.py, so they're easy to change: `PRIORITY_FROM_ANSWER` (No → High, Slowly → Medium, Yes → Low) and `SLA_HOURS` (High 4, Medium 8, Low 24 hours). The deadline is `datetime.now() + timedelta(hours=...)`, saved in `sla_due_at` – "calculated when the ticket is saved" as in the data dictionary. This fixes B136 (new tickets no longer jump to the top of the queue).
+- Server checks that both answers are from the allowed lists, so a made-up value sent by editing the page is rejected.
+- **Design change:** the support plan (Essential / Business / Business Plus) doesn't change the deadline yet; the hours are by priority only.
+- I added the imports, dictionaries, new variables and checks and the two question blocks; **Claude finished the priority/deadline lines, the INSERT and render_template at my request, moved the questions inside the `<form>` (they were above it, so they wouldn't have been sent), fixed `errors.can_work-error` and added the fieldset/choice styles.**
+
+**Why:** FR03 as designed (flowchart "Logging a new request": work out priority, work out SLA due time, save); fixes B136.
+
+**Sources**
+- Python documentation (`datetime`, `timedelta`); MDN Web Docs (`<fieldset>`, `<legend>`, radio inputs). Claude (AI tutor).
+
+**Tests:** T220–T224 · **Bugs:** B152
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -987,6 +1007,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T217 | C34 | Retest after box-sizing and header wrap | Same | Page width 390 | 390 on all four pages ✓; but the cards run together because the table itself is white | Fail |
 | T218 | C34 | Retest after see-through table background | Same | Separate white cards; nothing scrolls sideways; computer unchanged | Separate cards ✓, 390px wide ✓, computer still a table ✓. Queue still shows the B151 mistakes. Screenshots: evidence/T218_cards_queue.png, T218_cards_jobs.png, T218_cards_scheduler.png, T218_cards_my-tickets.png | Pass (except queue, B151) |
 | T219 | C34 | Retest T218: Ticket queue cards | Same, Ticket queue at 390px and 1100px | Ref and Priority labelled correctly; no stray text | REF NET-00004 … PRIORITY High (badge) … TIER 3; no stray text; 390px wide; still a table on a computer. Screenshot: evidence/T219_cards_queue.png | Pass |
+| T220 | C35 | Both questions required, and only allowed answers accepted | Throwaway copy; as customer send a valid title and description with no choices; then with category "Hacked" and can_work "Maybe" (values not on the form) | Both messages; nothing saved; typed text kept | "Choose what the problem is about" and "Tell us if you can still work" both times; title kept | Pass |
+| T221 | C35 | Choices kept when the form has other errors | Category Email, can work No, title "Hi" | Email and No still ticked | Both still ticked | Pass |
+| T222 | C35 | Priority and deadline worked out correctly | Three valid requests answering No, Slowly, Yes | High / 4 hours, Medium / 8 hours, Low / 24 hours | NET-00005 High due in 4.0 h; NET-00006 Medium 8.0 h; NET-00007 Low 24.0 h; category Printer saved | Pass |
+| T223 | C35 | New tickets sorted by deadline in the queue (retest B136) | tier1 opens the Ticket queue after T222 | New tickets in deadline order, not all at the top | NET-00005 (4 h), NET-00006 (8 h), NET-00004 (15/12 12:00), NET-00001 (13:00), NET-00007 (24 h), NET-00002, NET-00003 | Pass |
+| T224 | C35 | Questions work with the keyboard (automated browser test) | Playwright: Tab to the first question, press the right arrow | Tab reaches the choices; arrow moves the choice; legends present; no errors | Tab reaches "Printer"; right arrow selects "Email"; legends "What is the problem about?" and "Can you still work?"; no JavaScript errors. Screenshot: evidence/T224_new_request_questions.png | Pass |
 
 ---
 
@@ -1129,7 +1154,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B133 | C30 | Whole app crashed on start-up (SyntaxError) | INSERT values were `"customer_id", , ` – a column name in quotes instead of the `title` variable, and an empty gap where `description` should be | `title, description` in the right places (T182) |
 | B134 | C30 | Ticket would never be saved | `db.open()` instead of `db.commit()`; there's no open(), and without commit the INSERT is thrown away | `db.commit()` (T182) |
 | B135 | C30 | Valid requests would never be saved | The `if not errors:` block is indented one level too far, inside the `elif len(description) > 2000:` branch, so it only runs when the description is too long | Moved the block left one level, in line with `if len(description) < 20:` (T182, T184) |
-| B136 | C30 | New tickets jump to the top of the queue | New tickets have no `sla_due_at` yet, and the database sorts empty values first | open – work out the SLA deadline when the ticket is saved (design: "calculated when the ticket is saved", from the support plan) |
+| B136 | C30 | New tickets jump to the top of the queue | New tickets have no `sla_due_at` yet, and the database sorts empty values first | Fixed in C35: the deadline is worked out from the priority when the ticket is saved (T223) |
 | B137 | C30 | My tickets crashed (500 KeyError) | `session["company_name"]` – the session doesn't hold a company name; login saved `session["customer_id"]` | `session["customer_id"]` in the query (T190). On the way, the login line was changed by mistake to `session["customer_id"] = session["company_name"]`, which would have crashed every log in; put back to `user["customer_id"]` |
 | B138 | C30 | Ref and Problem columns would be empty | `ticket.ref` and `ticket.problem` – the SELECT returns `ticket_ref` and `title` (the template must use the column names, or the SQL must rename them with AS) | `ticket.ticket_ref` and `ticket.title` (T191). On the way it became `ticket.ticket.ref` – a dot instead of the underscore |
 | B139 | C30 | Saving a job sheet crashed (500) | The UPDATE has three `%s` but the values were `(work, int(minutes), )` – the job number for `WHERE job_id = %s` was missing | Added `job_id` as the third value (T194) |
@@ -1145,3 +1170,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | open – design says tables turn into cards and the menu becomes a hamburger on phones |
 | B150 | C34 | Pages 19–120px wider than a phone screen | Cells had `width: 100%` plus padding, which adds on top; the header and customer menu didn't wrap | `box-sizing: border-box` on table parts; `flex-wrap: wrap` on header and nav in the phone rules (T217) |
 | B151 | C34 | Queue card shows `class="nowrap" data-label="Ref">` as text; priority labelled "Badge" | An extra `>` after `<td` closed the tag early, so the rest became text; `data-label="Badge"` instead of the column heading "Priority" | Removed the extra `>` and changed the label to "Priority" (T219) |
+| B152 | C35 | First attempt at the priority code would have crashed or sent nothing | Questions were placed above the `<form>` tag (outside it, so never sent); `PRIORITY_FROM_ANSWER[priority]` and `SLA_HOURS[sla_due_at]` looked up variables that didn't exist yet; `errors.can_work-error` (a dash means minus in Jinja); INSERT still had "Other", "Medium" | Fixed by Claude at my request (T220–T224) |

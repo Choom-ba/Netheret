@@ -1,6 +1,10 @@
 from flask import Flask, render_template, request, session, redirect, url_for, abort, flash
 from werkzeug.security import check_password_hash 
 import pymysql
+from datetime import datetime, timedelta
+
+PRIORITY_FROM_ANSWER = {"No": "High", "Slowly": "Medium", "Yes": "Low"}
+SLA_HOURS = {"High": 4, "Medium": 8, "Low": 24}
 
 app = Flask(__name__)
 
@@ -130,10 +134,21 @@ def new_request():
     errors = {}
     title = ""
     description = ""
+    category = ""
+    can_work = ""
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         description = request.form.get("description", "").strip()
+
+        category = request.form.get("category", "")
+        can_work = request.form.get("can_work", "")
+
+        if category not in ["Printer", "Email", "Network", "Accounts", "Other"]:
+            errors["category"] = "Choose what the problem is about"
+
+        if can_work not in PRIORITY_FROM_ANSWER:
+            errors["can_work"] = "Tell us if you can still work"
 
         if len(title) < 5 or len(title) > 80:
             errors["title"] = "Give your request a short title"
@@ -144,6 +159,9 @@ def new_request():
             errors["description"] = "Your description must be 2000 characters or fewer"
     
         if not errors:
+            priority = PRIORITY_FROM_ANSWER[can_work]
+            sla_due_at = datetime.now() + timedelta(hours=SLA_HOURS[priority])
+
             db = get_db()
             with db.cursor() as cursor:
                 cursor.execute("SELECT COALESCE(MAX(ticket_id), 0) + 1 AS next_id FROM tickets")
@@ -151,16 +169,16 @@ def new_request():
                 ticket_ref = "NET-" + str(next_id).zfill(5)
 
                 cursor.execute("""
-                    INSERT INTO tickets (ticket_ref, customer_id, title, description, category, priority)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                """, (ticket_ref, session["customer_id"], title , description , "Other", "Medium"))
+                    INSERT INTO tickets (ticket_ref, customer_id, title, description, category, priority, sla_due_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """, (ticket_ref, session["customer_id"], title, description, category, priority, sla_due_at))
             db.commit()
             db.close()
 
             flash("Thanks – your request has been sent. Your ticket number is " + ticket_ref)
             return redirect(url_for("my_tickets"))
 
-    return render_template("customer/new_request.html", errors=errors, title=title, description=description)
+    return render_template("customer/new_request.html", errors=errors, title=title, description=description, category=category, can_work=can_work)
 
 @app.route("/queue")
 def queue():

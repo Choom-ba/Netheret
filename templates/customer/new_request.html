@@ -4,12 +4,34 @@
     {% block content %}
     <h1>Log a new request</h1>
     <form id="request-form" method="post" action="{{url_for('new_request')}}" novalidate>
+        <fieldset>
+            <legend>What is the problem about?</legend>
+            {% for option in ["Printer", "Email", "Network", "Accounts", "Other"] %}
+            <label class="choice">
+                <input type="radio" name="category" value="{{ option }}" {% if category == option %}checked{% endif %}>
+                {{ option }}
+            </label>
+            {% endfor %}
+            <p class="field-error" id="category-error">{{ errors.category }}</p>
+        </fieldset>
+
+        <fieldset>
+            <legend>Can you still work?</legend>
+            {% for option in ["Yes", "Slowly", "No"] %}
+            <label class="choice">
+                <input type="radio" name="can_work" value="{{ option }}" {% if can_work == option %}checked{% endif %}>
+                {{ option }}
+            </label>
+            {% endfor %}
+            <p class="field-error" id="can_work-error">{{ errors.can_work }}</p>
+        </fieldset>
+
         <label for="title">Title</label>
         <input aria-describedby="title-error" type="text" id="title" name="title" value="{{ title }}">
-        <p class="field-error" id="title-error" >{{errors.title}}</p>
+        <p class="field-error" id="title-error">{{ errors.title }}</p>
         <label for="description">Description</label>
         <textarea aria-describedby="description-error" id="description" name="description" rows="6">{{ description }}</textarea>
-        <p class="field-error" id="description-error" >{{errors.description}}</p>
+        <p class="field-error" id="description-error">{{ errors.description }}</p>
         <button type="submit">Send request</button>
     </form>
     {% endblock %}
