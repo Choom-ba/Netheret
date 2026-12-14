@@ -681,6 +681,24 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C31 – Scheduler (in progress)
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.31 · **Commit:** not yet
+**Files:** app.py, templates/staff/scheduler.html (new), templates/base.html
+
+**What changed (step 1: list of bookings)**
+- New route `/scheduler` with a query that JOINs jobs → users (engineer's name) → tickets → customers, shows jobs that aren't completed, sorted by engineer then start time (`ORDER BY u.full_name, j.start_time`), as in the design's one-row-per-engineer layout.
+- Template shows Engineer, Date (`strftime('%d/%m/%Y')`, British format), Time (start–end), Ticket and Customer.
+- "Scheduler" nav link for staff (hidden from admin). First attempt: T197, B140–B143; fixed T200–T201. **Step 1 finished 14/12/2026.**
+
+**Why:** FR09 – schedule on-site jobs; FR02 – staff only.
+
+**Sources**
+- Claude (AI tutor) gave the step plan and code with blanks; I typed it in. **Claude added the role checks to `scheduler()` and fixed the users JOIN at my request.** Claude ran the tests.
+
+**Tests:** T197–T201 · **Bugs:** B140–B143
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -886,6 +904,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T194 | C30 | Retest T193: job sheet saves | Throwaway copy; as tier3 POST /jobs/2 with "Replaced the USB cable and reinstalled the drivers", 45 | Redirect with message; only job 2 changed | 302 → /jobs, "Job sheet saved for job 2". Job 2: work_done saved, minutes_spent 45, completed 1. Jobs 1 and 3 unchanged (the WHERE worked) | Pass |
 | T195 | C30 | Completed job drops off My jobs | Open My jobs after T194 | Jobs 1 and 3 only | Jobs 1 and 3 | Pass |
 | T196 | C30 | Invalid job sheet isn't saved | POST /jobs/3 with "short" and "abc" | Errors shown; job 3 still not completed | 200 with errors; job 3 completed = 0 | Pass |
+| T197 | C31 | Scheduler page | Flask test client: GET /scheduler logged out, and as tier1 | Logged out → /login; tier1 → bookings table | 500 both: template not found (B141); logged out wasn't sent to log in (B140) | Fail |
+| T198 | C31 | Retest T197: who can open the Scheduler | Flask test client: logged out, then each role | Logged out → /login; customer and admin → 403; tier1–3 and manager → 200 | Logged out → /login ✓, customer and admin → 403 ✓; tier1–3 and manager → 500 TemplateSyntaxError "unknown tag 'endfor'" – the `{% for %}` line was put after `</tbody>`, below the `{% endfor %}` (B143) | Fail |
+| T199 | C31 | Retest T198 | Same as T198 | Staff → 200 | Still 500 twice: the `{% for %}` line was moved to just before `</tbody>`, then inside the row after the cells ("'booking' is undefined") (B143) | Fail |
+| T200 | C31 | Retest: staff can open the Scheduler | tier1, tier2, tier3, manager | 200 | 200 for all four | Pass |
+| T201 | C31 | Scheduler shows the bookings | GET /scheduler as tier1 | Engineer's jobs, in time order, British date, nav highlighted | Daniel Owen 15/12/2026: 09:00–11:00 NET-00004 Carter & Co; 11:30–12:30 NET-00001 Acme Dental; 14:00–15:00 NET-00002 Bolton Builders. "Scheduler" highlighted in the nav | Pass |
 
 ---
 
@@ -1032,3 +1055,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B137 | C30 | My tickets crashed (500 KeyError) | `session["company_name"]` – the session doesn't hold a company name; login saved `session["customer_id"]` | `session["customer_id"]` in the query (T190). On the way, the login line was changed by mistake to `session["customer_id"] = session["company_name"]`, which would have crashed every log in; put back to `user["customer_id"]` |
 | B138 | C30 | Ref and Problem columns would be empty | `ticket.ref` and `ticket.problem` – the SELECT returns `ticket_ref` and `title` (the template must use the column names, or the SQL must rename them with AS) | `ticket.ticket_ref` and `ticket.title` (T191). On the way it became `ticket.ticket.ref` – a dot instead of the underscore |
 | B139 | C30 | Saving a job sheet crashed (500) | The UPDATE has three `%s` but the values were `(work, int(minutes), )` – the job number for `WHERE job_id = %s` was missing | Added `job_id` as the third value (T194) |
+| B140 | C31 | Anyone could open the Scheduler, even logged out | The two checks (logged in; tier1–3 or manager) weren't copied into `scheduler()` | Checks added to `scheduler()` by Claude at my request (T198) |
+| B141 | C31 | Scheduler crashed (500 TemplateNotFound) | scheduler.html was saved in templates/ instead of templates/staff/, but the route asks for "staff/scheduler.html" | Moved scheduler.html into templates/staff/ |
+| B142 | C31 | Engineer names would be wrong or missing | `JOIN users u ON j.engineer_id = u.customer_id` – engineer_id holds a user_id, so it must match `u.user_id` | `u.user_id`, changed by Claude at my request |
+| B143 | C31 | Scheduler template would crash (TemplateSyntaxError) | `{% endfor %}` without the opening `{% for booking in bookings %}` | **Claude moved the line at my request** to straight after `<tbody>`, before `<tr>`; a loop's variable can't be used before the loop starts (T200) |

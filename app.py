@@ -272,6 +272,31 @@ def job_brief(job_id):
 
     return render_template("staff/job_brief.html", job=job, errors=errors, work=work, minutes=minutes)
 
+@app.route("/scheduler")
+def scheduler():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT j.job_id, j.start_time, j.end_time, u.full_name AS engineer,
+                   t.ticket_ref AS ticket, c.company_name AS customer
+            FROM jobs j
+            JOIN users u ON j.engineer_id = u.user_id
+            JOIN tickets t ON j.ticket_id = t.ticket_id
+            JOIN customers c ON t.customer_id = c.customer_id
+            WHERE j.completed = FALSE
+            ORDER BY u.full_name, j.start_time
+        """)
+        bookings = cursor.fetchall()
+    db.close()
+
+    return render_template("staff/scheduler.html", bookings=bookings)
+
 @app.errorhandler(403)
 def access_denied(error):
     return render_template("403.html"), 403

@@ -24,6 +24,7 @@
                         {% if session.role != "admin" %}
                         <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Ticket queue</a>
                         <a href="{{url_for('knowledge_base')}}" {% if request.endpoint == 'knowledge_base' %}aria-current="page"{% endif %}>Knowledge base</a>
+                        <a href="{{url_for('scheduler')}}" {% if request.endpoint == 'scheduler' %}aria-current="page"{% endif %}>Scheduler</a>
                         {% endif %}
                         {% if session.role in ["tier3", "manager"] %}
                         <a href="{{url_for('jobs')}}" {% if request.endpoint == 'jobs' %}aria-current="page"{% endif %}>My jobs</a>

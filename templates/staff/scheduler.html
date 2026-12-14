@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+    {% block title %}Scheduler{% endblock %}
+    {% block content %}
+    <h1>Scheduler</h1>
+    <table>
+    <thead>
+        <tr>
+            <th scope="col">Engineer</th>
+            <th scope="col">Date</th>
+            <th scope="col">Time</th>
+            <th scope="col">Ticket</th>
+            <th scope="col">Customer</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.engineer }}</td>
+            <td>{{ booking.start_time.strftime('%d/%m/%Y') }}</td>
+            <td>{{ booking.start_time.strftime('%H:%M') }}–{{ booking.end_time.strftime('%H:%M') }}</td>
+            <td>{{ booking.ticket }}</td>
+            <td>{{ booking.customer }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    </table>
+    {% endblock %}
