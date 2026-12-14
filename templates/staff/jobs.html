@@ -16,8 +16,8 @@
     <tbody>
         {% for job in jobs %}
         <tr>
-            <td class="nowrap"><a href="{{ url_for('job_brief', ref=job.ref) }}">{{ job.ref }}</a></td>
-            <td>{{ job.time }}</td>
+            <td class="nowrap"><a href="{{ url_for('job_brief', job_id=job.job_id) }}">Job {{ job.job_id }}</a></td>
+            <td>{{ job.start_time.strftime('%H:%M') }}</td>
             <td>{{ job.customer }}</td>
             <td>{{ job.address }}</td>
             <td>{{ job.task }}</td>

@@ -648,6 +648,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - **Part 2 (14/12/2026):** deleted the old `USERS` dictionary and `TEST_HASH` from app.py – nothing used them any more, and the test hash no longer needs to be in the code. App still starts (T169).
 - **Part 3 (14/12/2026): Ticket queue from the database.** `queue()` runs a `SELECT … FROM tickets t JOIN customers c ON t.customer_id = c.customer_id ORDER BY t.sla_due_at`: the JOIN brings in the company name from the customers table, `AS ref` / `AS customer` keep the names the template already uses (queue.html unchanged), and ORDER BY puts the most urgent deadline first as the design says. No `%s` needed – nothing the user types goes into this query. First attempt: T170, B130; fixed T171.
 - **Part 4 (14/12/2026): Knowledge base from the database.** Deleted the old `TICKETS` list. `knowledge_base()` runs `SELECT title, category, steps AS summary FROM kb_articles WHERE approved = TRUE AND title LIKE %s ORDER BY title` with `("%" + search + "%",)`: LIKE with `%` on both sides means "contains", ignores capitals, and an empty search matches everything; the `%` signs go in the value, not glued into the SQL, so the search box can't inject SQL. `approved = TRUE` follows the data dictionary ("must be True to be shown"). First attempt: T172, B131; fixed T173.
+- **Part 5 (14/12/2026): My jobs from the database.** Deleted `ARTICLES` and `JOBS`. `jobs()` uses two JOINs (jobs → tickets → customers) to get the company and site address, `WHERE j.completed = FALSE` hides finished jobs, `ORDER BY j.start_time`. The ERD has no job ref, so jobs are shown and linked by `job_id` ("Job 1", `/jobs/1`); the time is shown with `strftime('%H:%M')`. T174 failed only because the job brief route still expects the old ref (finished in Part 6).
+- **Part 6 (14/12/2026): job brief from the database.** Route is now `/jobs/<int:job_id>` (`int:` means only whole numbers match, so `/jobs/abc` is a 404). The `for job in JOBS` loop is replaced by one query (`WHERE j.job_id = %s`, `fetchone()`), then `if job is None: abort(404)`. The flash message uses `str(job["job_id"])` because `+` can't join text and a number. job_brief.html shows `job.job_id`, the time with `strftime`, and the form posts to `job_id=job.job_id` (I changed these). **Claude re-indented the job brief code and filled the two blanks (`job_id`, `fetchone`) at my request** – the copied block had ended up inside the old loop with mixed indentation. All sample lists are now gone from app.py – every page reads the database. **Reading from the database finished 14/12/2026.** The job sheet still only shows a message; saving it is next (UPDATE).
 
 **Why:** Week 3 – replace sample data with queries; criterion 6.3 connecting code to data sources; NFR parameterised queries.
 
@@ -655,7 +657,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - PyMySQL documentation (`connect`, cursors, `execute` with parameters); OWASP SQL Injection Prevention Cheat Sheet (parameterised queries).
 - Claude (AI tutor) gave the step plan and the `get_db()` / query code with blanks; I typed it in. Claude ran the tests.
 
-**Tests:** T165–T173 · **Bugs:** B127–B131
+**Tests:** T165–T179 · **Bugs:** B127–B131
 
 ---
 
@@ -841,6 +843,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T171 | C29 | Retest T170: Ticket queue from the database | Flask test client as tier1: GET /queue | 4 database tickets with company names, earliest deadline first, badges still coloured | 200. NET-00004 (due 15/12 12:00), NET-00001 (15/12 13:00), NET-00002 (16/12), NET-00003 (18/12) – earliest first; companies from the customers table via the JOIN; badges high, high, medium, low | Pass |
 | T172 | C29 | Knowledge base reads kb_articles | Flask test client as tier1: no search; `printer`; `PRINTER`; `zebra`; `' OR '1'='1`; `%' OR 1=1 -- ` | 3 / 1 / 1 / 0 results; injections treated as text | 500 every time: AttributeError "no attribute '___'" (B131). Old `TICKETS` list deleted correctly | Fail |
 | T173 | C29 | Retest T172: Knowledge base from the database, including SQL injection | Flask test client as tier1: no search; `printer`; `PRINTER`; `zebra`; `' OR '1'='1`; `%' OR 1=1 -- ` | 3 articles A–Z; 1; 1 (capitals ignored); none; injections find nothing and are shown safely as text | All 3 (Email…, Printer…, Reset…) in A–Z order; "Printer shows offline" twice; 'No articles match "zebra".'; both injection attempts → "No articles match" with the text escaped – the SQL wasn't run | Pass |
+| T174 | C29 | My jobs from the database | Flask test client as tier3: GET /jobs | 3 open jobs, earliest first, linking to /jobs/1 etc. | 500 BuildError: the link asks for `job_id` but the job brief route still expects `ref` – expected until Part 6 changes the route | Fail (expected) |
+| T175 | C29 | Retest T174: My jobs from the database | Flask test client as tier3: GET /jobs | 3 open jobs, earliest first, with company, address and task | Job 1 09:00 Carter & Co Solicitors, 14 King Street…; Job 2 11:30 Acme Dental…; Job 3 14:00 Bolton Builders… | Pass |
+| T176 | C29 | Each job brief from the database | Follow each "Job n" link | Right details for each job, including the linked ticket ref | Job 1 → NET-00004, Job 2 → NET-00001, Job 3 → NET-00002, with matching time, customer, address, task and things to bring | Pass |
+| T177 | C29 | Unknown or invalid job number | GET /jobs/99 and /jobs/abc | 404 page | 404 both | Pass |
+| T178 | C29 | Job sheet still validates and confirms | POST /jobs/2 with work "Short", minutes "x"; then good work text and 45 | Both errors; then redirect to My jobs with "Job sheet saved for job 2" | As expected | Pass |
+| T179 | C29 | Roles still enforced | tier1: GET /jobs and /jobs/1 | 403 both | 403 both | Pass |
 
 ---
 

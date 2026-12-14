@@ -2,10 +2,10 @@
 
     {% block title %}Job brief{% endblock %}
     {% block content %}
-    <h1>Job {{ job.ref }}</h1>
+    <h1>Job {{ job.job_id }}</h1>
     <dl class="job-brief">
         <dt>Time</dt>
-        <dd>{{ job.time }}</dd>
+        <dd>{{ job.start_time.strftime('%H:%M') }}</dd>
         <dt>Customer</dt>
         <dd>{{ job.customer }}</dd>
         <dt>Address</dt>
@@ -18,7 +18,7 @@
         <dd>{{ job.ticket }}</dd>
     </dl>
     <h2>Job sheet</h2>
-    <form method="post" action="{{ url_for('job_brief', ref=job.ref) }}" novalidate>
+    <form method="post" action="{{ url_for('job_brief', job_id=job.job_id)}}" novalidate>
         <label for="work">Work carried out</label>
         <textarea id="work" name="work" rows="5" aria-describedby="work-error">{{ work }}</textarea>
         <p class="field-error" id="work-error">{{ errors.work }}</p>

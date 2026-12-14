@@ -15,18 +15,6 @@ def get_db():
         cursorclass=pymysql.cursors.DictCursor,
     )
 
-ARTICLES = [
-    {"title": "Reset a user's password", "category": "Accounts", "summary": "Steps to reset a password in the admin portal."},
-    {"title": "Printer shows offline", "category": "Printers", "summary": "Check the cable, restart the print spooler, re-add the printer."},
-    {"title": "Email not syncing on phone", "category": "Email", "summary": "Remove and re-add the account; check the server settings."},
-]
-
-JOBS = [
-    {"ref": "JB-201", "ticket": "NH-1004", "customer": "Carter & Co Solicitors", "address": "14 King Street, Manchester M2 4LQ", "time": "09:00", "task": "Replace failing server room switch", "bring": "Spare 24-port switch, patch cables"},
-    {"ref": "JB-202", "ticket": "NH-1001", "customer": "Acme Dental", "address": "3 Oak Road, Salford M6 8BT", "time": "11:30", "task": "Printer offline after remote fixes failed", "bring": "USB cable, printer drivers on USB stick"},
-    {"ref": "JB-203", "ticket": "NH-1002", "customer": "Bolton Builders", "address": "Unit 7, Mill Lane, Bolton BL1 2EH", "time": "14:00", "task": "Set up email on site phones", "bring": "Account details sheet"},
-]
-
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -186,39 +174,65 @@ def jobs():
     if session["role"] not in ["tier3", "manager"]:
         abort(403)
 
-    return render_template("staff/jobs.html", jobs=JOBS)
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT j.job_id, j.start_time, c.company_name AS customer,
+                   c.site_address AS address, j.task
+            FROM jobs j
+            JOIN tickets t ON j.ticket_id = t.ticket_id
+            JOIN customers c ON t.customer_id = c.customer_id
+            WHERE j.completed = FALSE
+            ORDER BY j.start_time
+        """)
+        job_list = cursor.fetchall()
+    db.close()
 
-@app.route("/jobs/<ref>", methods=["GET", "POST"])
-def job_brief(ref):
+    return render_template("staff/jobs.html", jobs=job_list)
+
+@app.route("/jobs/<int:job_id>", methods=["GET", "POST"])
+def job_brief(job_id):
     if "role" not in session:
         return redirect(url_for("login"))
 
     if session["role"] not in ["tier3", "manager"]:
         abort(403)
 
-    for job in JOBS:
-        if job["ref"] == ref:
-            errors = {}
-            work = ""
-            minutes = ""
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT j.job_id, j.start_time, j.task, j.bring, t.ticket_ref AS ticket,
+                   c.company_name AS customer, c.site_address AS address
+            FROM jobs j
+            JOIN tickets t ON j.ticket_id = t.ticket_id
+            JOIN customers c ON t.customer_id = c.customer_id
+            WHERE j.job_id = %s
+        """, (job_id,))
+        job = cursor.fetchone()
+    db.close()
 
-            if request.method == "POST":
-                work = request.form.get("work", "").strip()
-                minutes = request.form.get("minutes", "").strip()
+    if job is None:
+        abort(404)
 
-                if len(work) < 20:
-                    errors["work"] = "Describe the work in at least 20 characters"
+    errors = {}
+    work = ""
+    minutes = ""
 
-                if not minutes.isdigit() or int(minutes) < 1 or int(minutes) > 600:
-                    errors["minutes"] = "Enter the time in minutes, from 1 to 600"
+    if request.method == "POST":
+        work = request.form.get("work", "").strip()
+        minutes = request.form.get("minutes", "").strip()
 
-                if not errors:
-                    flash("Job sheet saved for " + job["ref"])
-                    return redirect(url_for("jobs"))
-                
-            return render_template("staff/job_brief.html", job=job, errors=errors, work=work, minutes=minutes)
+        if len(work) < 20:
+            errors["work"] = "Describe the work in at least 20 characters"
 
-    abort(404)
+        if not minutes.isdigit() or int(minutes) < 1 or int(minutes) > 600:
+            errors["minutes"] = "Enter the time in minutes, from 1 to 600"
+
+        if not errors:
+            flash("Job sheet saved for job " + str(job["job_id"]))
+            return redirect(url_for("jobs"))
+
+    return render_template("staff/job_brief.html", job=job, errors=errors, work=work, minutes=minutes)
 
 @app.errorhandler(403)
 def access_denied(error):
