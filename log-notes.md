@@ -54,7 +54,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
-| C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6 (step 1) | Ticket details page (in progress) |
+| C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85 (steps 1 to 4) | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
 
 ---
 
@@ -828,8 +828,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C38 – Ticket details page (in progress)
-**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** step 1 "Ticket details page" (8c4c1b6); step 2 not yet
+### C38 – Ticket details page
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** step 1 "Ticket details page" (8c4c1b6); steps 2 to 4 "Change status, assign and escalate tickets" (49ecb85); step 5 not yet
 **Files:** app.py, templates/staff/queue.html, templates/staff/ticket.html (new), templates/staff/escalate.html (new), static/css/style.css
 
 **What changed (step 1: open a ticket) – finished 15/12/2026 (T235–T236)**
@@ -837,7 +837,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - New template `staff/ticket.html`: the title and description, then customer, phone, category, priority, status, tier, assigned to and deadline in a `<dl>`.
 - Refs in the ticket queue are links to the ticket; the SELECT in `queue()` now fetches `t.ticket_id` as well, so the links have an address (B159).
 - A ticket with no deadline shows "Not set" instead of crashing (B160).
-- Still to come: history (step 5).
 
 **What changed (step 2: change the status) – finished 15/12/2026 (T238–T239)**
 - `TICKET_STATUSES` list at the top of app.py, used by both the dropdown and the server check.
@@ -854,6 +853,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Saving moves the ticket up one tier, clears `assigned_to` so the next tier can pick it up, and saves the reason in `ticket_updates` as a staff-only note. Both are saved with one `commit()`.
 - "Escalate to tier …" link on tier 1 and 2 tickets.
 
+**What changed (step 5: history) – finished 15/12/2026 (T246–T247). C38 is finished.**
+- `ticket_details` also fetches the ticket's rows from `ticket_updates`, newest first, with the name of the person who made each change. ticket.html lists them under "History", or says "No changes yet."
+- Changing the status and assigning a ticket now add a row to `ticket_updates`, like escalating does. Status changes aren't marked as staff-only, so customers could be shown them later.
+- style.css: `.history` rules (no bullets, a line between entries, long words wrap).
+
 **Why:** FR04, FR05 and FR06 (all High) – staff need to open a ticket before they can assign, update or escalate it.
 
 **Sources**
@@ -861,8 +865,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Step 2: Claude wrote the POST code, the status list and the form with four blanks, and tried the code on a separate copy first. I put it in place and filled in the blanks (two needed correcting: B161, B162). Claude ran the tests.
 - Step 3: Claude wrote the route with two blanks, the button with one blank and the CSS line, and tried them on a separate copy first. I put them in place and filled in all three blanks correctly. Claude ran the tests.
 - Step 4: Claude wrote the route, the escalate page and the link with five blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (four needed correcting: B164–B167). Claude ran the tests.
+- Step 5: Claude wrote the SELECT, the two INSERTs, the history list and the CSS with five blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (one needed correcting: B168). Claude ran the tests.
 
-**Tests:** T233–T244 · **Bugs:** B159–B167
+**Tests:** T233–T247 · **Bugs:** B159–B168
 
 ---
 
@@ -1119,6 +1124,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T242 | C38 | Escalate a ticket to the next tier | Flask test client and Chromium on a throwaway database, logging in for real: open and send the escalate form logged out and as each of the 6 roles; reasons of 0, 5, 9, 501 characters and only spaces; a good reason; a tier 3 ticket; a missing ticket; run T238 and T240 again | Logged out → /login; customer and admin 403; staff can open it; bad reasons refused with the text kept; a good reason moves the ticket up one tier, sets "Nobody yet" and saves the reason; 404 for tier 3 and missing tickets | Who can use it is right and bad reasons are refused ✓. Every tier 1 and tier 2 ticket page crashes: BuildError, 'esalate_ticket' (B164), so T238 and T240 fail now too. Good reasons are refused (B165). The page offers tier 3 for a tier 1 ticket (B166). The text box shows the error, or "None", instead of the reason (B167). Nothing was saved | Fail |
 | T243 | C38 | Retest T242, in a real browser as well | Same set-up as T242, plus: 500-character reason; HTML typed in the reason; double-click on the button; send the form with the keyboard; 375px wide screen | As T242; one double-click moves the ticket up one tier only; no sideways scrolling | NET-00001 goes from tier 1 to 2, shows "Nobody yet" and "NET-00001 has been escalated to tier 2", and the reason is saved as a staff-only note by tier1 ✓. Tier 2 → 3 works; tier 3 has no link and gives 404 ✓. Bad reasons refused, with the text kept and nothing saved ✓. Logged out → /login; customer and admin 403; missing ticket 404 ✓. HTML shown as text ✓. Double-click: up one tier only ✓. Other tickets unchanged ✓. No sideways scrolling; no JavaScript errors ✓. Screenshots: evidence/T243_escalate_error.png, evidence/T243_escalated.png | Pass |
 | T244 | C38 | Run T238 and T240 again after the fixes | Flask test client on a throwaway database: change status and assign to me | Both pass again | Both pass: all statuses save, wrong ones are refused, and each staff role can assign a ticket to themselves | Pass |
+| T245 | C38 | Ticket history | Flask test client on a throwaway database, logging in for real: open a ticket with no history; change its status, escalate it and assign it; run T238, T240 and T243 again | "No changes yet." at first; then one line for each change, newest first, with the name, date and time | Ticket pages open ✓. Assigning (T240) and escalating (T243) still work ✓. Changing to any correct status crashes: NameError, name 'status' is not defined (B168). The status isn't saved. The crash also left the database connection open with the ticket locked, so the next change to it had to wait and the test had to be stopped | Fail |
+| T246 | C38 | Retest T245, in a real browser as well | Same set-up as T245, plus: a wrong status and a too-short reason; HTML and a 150-character web address typed in the reason; 375px wide screen | "No changes yet." at first; one line for each change, newest first; nothing added when a change is refused; no sideways scrolling | Status change, escalation and assigning each add one line with the right name, date and time, newest first ✓. Refused changes add nothing ✓. A ticket nobody has changed still says "No changes yet" ✓. HTML shown as text ✓. The long web address wraps; no sideways scrolling; no JavaScript errors ✓. Screenshot: evidence/T246_ticket_history.png | Pass |
+| T247 | C38 | Run every ticket page test again now that it's finished | Flask test client on a throwaway database: T235, T238, T240 and T243 again | All pass | All pass: who can open each page, the details, the queue links, changing the status, assigning and escalating | Pass |
 
 ---
 
@@ -1293,3 +1301,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B165 | C38 | Every reason is refused with "Give a reason between 10 and 500 characters" | `request.form.get("escalate.html", "")` asks for a form field called escalate.html, but the text box is called `reason` (same mistake as B161) | Changed to `request.form.get("reason", "")` (T243) |
 | B166 | C38 | A tier 1 ticket would jump straight to tier 3, and a tier 2 ticket to tier 4, which doesn't exist | `ticket["tier"] + 2` goes up two tiers instead of one | Changed to `+ 1` (T243) |
 | B167 | C38 | The reason box starts with the word "None" in it, and shows the error message instead of what was typed | escalate.html puts `{{ error }}` inside the `<textarea>` instead of `{{ reason }}`. `error` is `None` until something goes wrong | Changed to `{{ reason }}` (T243) |
+| B168 | C38 | Changing a ticket's status crashes (500) and nothing is saved | The new INSERT in `ticket_details` uses `status`, but there is no variable with that name in app.py. The chosen status is in `new_status` | Changed to `new_status` (T246) |

@@ -43,5 +43,19 @@
         <button type="submit">Save status</button>
     </form>
 
+    <h2>History</h2>
+    {% if updates %}
+    <ul class="history">
+        {% for update in updates %}
+        <li>
+            <strong>{{ update.full_name }}</strong>, {{ update.created_at.strftime('%d/%m/%Y %H:%M') }}<br>
+            {{ update.message }}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No changes yet.</p>
+    {% endif %}
+
     <a href="{{ url_for('queue') }}">Back to the ticket queue</a>
     {% endblock %}

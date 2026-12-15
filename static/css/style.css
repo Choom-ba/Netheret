@@ -227,6 +227,18 @@ nav a[aria-current="page"] {
     color: var(--low-text);
 }
 
+.history {
+    list-style: none;
+    padding: 0;
+    max-width: 600px;
+}
+
+.history li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--field-border);
+    overflow-wrap: anywhere;
+}
+
 table {
     border-collapse: collapse;
     background: var(--white);

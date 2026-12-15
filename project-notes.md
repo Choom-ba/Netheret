@@ -173,16 +173,19 @@ PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in).
 ### C37 Logo and skip link – finished 15/12/2026 (T231–T232, B156–B157)
 Commit c62ec6b. Open and minor: B158 (Search button sticks out on phones).
 
-### In progress (now on Step 5, the last one): C38 Ticket details page (FR04, FR05, FR06 – all High priority)
-Steps 1 to 4 are finished (T233–T244, B159–B167): staff can open a ticket from the queue, change its status, assign it to themselves and escalate it. The history isn't shown yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); Step 2 change status (done); Step 3 assign to me (done); Step 4 escalate to the next tier with a reason (done: own page `/tickets/<id>/escalate` like `job_brief()`, new staff/escalate.html, link in ticket.html; saves the reason in `ticket_updates` and clears `assigned_to`); **Step 5 history from `ticket_updates` (given to the user 15/12/2026: list in ticket.html, and status changes and assigning now add a row too)**.
-FR08 guided diagnosis isn't built either.
+### C38 Ticket details page (FR04, FR05, FR06) – finished 15/12/2026 (T233–T247, B159–B168)
+Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign it to themselves (`/tickets/<id>/assign`, POST only), escalate it with a reason (`/tickets/<id>/escalate`) and see its history from `ticket_updates`. Steps 1 to 4 are committed (8c4c1b6, 49ecb85); step 5 wasn't committed yet when this was written.
+Blanks the user got wrong more than once: the field name in `request.form.get()` (used the template's file name), and names that look alike (`status` / `new_status`, `TICKET_STATUSES` / `statuses`). Give a clear hint for those.
+
+### Next: C39 FR08 guided diagnosis (the only High requirement not started). Suggested to the user 15/12/2026.
 
 **Next steps (pick with the user):**
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
-3. **Known gaps** below (secret key from an environment variable; don't strip passwords).
-4. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
-5. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
+3. ~~Ticket details page~~ – done (C38). FR08 guided diagnosis next (C39).
+4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
+5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
+6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
 Then Week 7: pytest automated tests; Week 8: screencast, packaging.
 
 **How the user has been working:** they often write part of a step and ask Claude to "do the rest" / "fix it" – Claude then finishes it, tests it, and records in log-notes.md exactly which parts Claude wrote (Source Log). They find nested `{% if %}`/`{% for %}` placement and the `REFERENCES table(column)` pattern hard; giving the exact block to paste works better than blanks for those.
@@ -195,6 +198,7 @@ Then Week 7: pytest automated tests; Week 8: screencast, packaging.
 
 **Known gaps vs the design (fix in week 5–6 or sooner)**
 - `app.py` and validation.js `.strip()`/`.trim()` the password. Spaces can be part of a real password, so only the email should be trimmed.
+- If a page crashes halfway through a save, its database connection isn't closed, so the ticket can stay locked until the app restarts (seen in T245). `try … finally: db.close()` would fix it.
 - `app.secret_key` is written in app.py and committed to GitHub. Before submission it should come from an environment variable.
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
 - Not built yet from the design: red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.

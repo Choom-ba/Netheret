@@ -249,6 +249,16 @@ def ticket_details(ticket_id):
             WHERE t.ticket_id = %s
         """, (ticket_id,))
         ticket = cursor.fetchone()
+        
+        cursor.execute("""
+            SELECT tu.message, tu.created_at, u.full_name
+            FROM ticket_updates tu
+            JOIN users u ON tu.user_id = u.user_id
+            WHERE tu.ticket_id = %s
+            ORDER BY tu.update_id DESC
+        """, (ticket_id,))
+        updates = cursor.fetchall()
+
     db.close()
 
     if ticket is None:
@@ -273,13 +283,19 @@ def ticket_details(ticket_id):
                     "UPDATE tickets SET status = %s, resolved_at = %s WHERE ticket_id = %s",
                     (new_status, resolved_at, ticket_id),
                 )
+            
+                cursor.execute(
+                    "INSERT INTO ticket_updates (ticket_id, user_id, message) VALUES (%s, %s, %s)",
+                    (ticket_id, session["user_id"], "Status changed from " + ticket["status"] + " to " + new_status),
+                )
+
             db.commit()
             db.close()
 
             flash(ticket["ref"] + " is now " + new_status)
             return redirect(url_for("ticket_details", ticket_id=ticket_id))
 
-    return render_template("staff/ticket.html", ticket=ticket, statuses=TICKET_STATUSES, error=error)
+    return render_template("staff/ticket.html", ticket=ticket, statuses=TICKET_STATUSES, error=error, updates=updates)
 
 @app.route("/tickets/<int:ticket_id>/assign", methods=["POST"])
 def assign_ticket(ticket_id):
@@ -302,6 +318,12 @@ def assign_ticket(ticket_id):
             "UPDATE tickets SET assigned_to = %s WHERE ticket_id = %s",
             (session["user_id"], ticket_id),
         )
+    
+        cursor.execute(
+            "INSERT INTO ticket_updates (ticket_id, user_id, message, is_internal) VALUES (%s, %s, %s, TRUE)",
+            (ticket_id, session["user_id"], "Assigned to themselves"),
+        )
+
     db.commit()
     db.close()
 
