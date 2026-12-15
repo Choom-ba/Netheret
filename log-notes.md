@@ -52,7 +52,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C33 | 14/12/2026 | Pre-Alpha V0.33 | 4f003ad (commit message is pasted code by mistake) | Staff sidebar menu; chart data moved to canvas attributes |
 | C34 | 14/12/2026 | Pre-Alpha V0.34 | a0543c0 | Phone layout: tables become cards |
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
-| C36 | 15/12/2026 | Pre-Alpha V0.36 | not yet | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
+| C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
+| C37 | 15/12/2026 | Pre-Alpha V0.37 | not yet | Logo and skip link (finished 15/12/2026) |
 
 ---
 
@@ -789,7 +790,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C36 – Account lock-out
-**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.36 · **Commit:** not yet
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.36 · **Commit:** "Account lock-out after 5 wrong passwords" (52157a3)
 **Files:** app.py, database/schema.sql
 
 **What changed (step 1: refuse log in while an account is locked)**
@@ -806,6 +807,23 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Claude (AI tutor) gave the ALTER TABLE statement and the `if`/`elif` block with two blanks (step 1), and **wrote the `save_login_attempt()` helper and the counting block with two blanks** (step 2). I added the column, put the code in place and filled in the blanks and the two limits. Claude ran the tests.
 
 **Tests:** T225–T230 · **Bugs:** B153–B155
+
+---
+
+### C37 – Logo and skip link
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.37 · **Commit:** not yet
+**Files:** templates/base.html, static/css/style.css
+
+**What changed**
+- Logo: a white "N" on a dark green rounded square (`.logo`) next to the site name (`.brand`) on every page. `aria-hidden="true"` because the N is decoration. Dark green instead of the design's main green, which wouldn't show against the green header.
+- Skip link: "Skip to main content" is the first thing Tab reaches. It's hidden above the screen until it has keyboard focus, and it jumps to `<main id="main">`. First attempt: T231, B156–B157. **C37 finished 15/12/2026 (T232).**
+
+**Why:** design (logo placeholder); WCAG 2.2 AA 2.4.1 Bypass Blocks – keyboard users don't have to tab through the whole menu on every page.
+
+**Sources**
+- Claude (AI tutor) gave the HTML and CSS with three blanks and explained each part. I put them in place and filled in the blanks. Claude ran the tests.
+
+**Tests:** T231–T232 · **Bugs:** B156–B158
 
 ---
 
@@ -1048,6 +1066,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T228 | C36 | A correct log in resets the count | Same set-up: 4 wrong passwords on tier3, the right one, then 4 more wrong ones | Count goes back to 0 after the correct log in, so 4 more wrong tries don't lock the account | Count stayed at 4 after the correct log in, so the very next wrong password locked the account (B155) | Fail |
 | T229 | C36 | Retest T228, and all of T225–T227 again | Same as T225, T227 and T228 | As T225, T227 and T228 | After 4 wrong passwords the correct log in puts the count back to 0; 4 more wrong tries give count 4 and no lock ✓. All earlier results the same ✓ | Pass |
 | T230 | C36 | Lock-out in the browser (automated browser test) | Playwright + Chromium on a throwaway database: 5 wrong passwords for tier2@netheret.com, then the right one (temporary test password) | Tries 1–4 "Incorrect email or password", try 5 and the right password "Too many wrong passwords. Try again in 15 minutes.", read out by screen readers | As expected; the message has `role="alert"`; no JavaScript errors. Screenshot: evidence/T230_account_locked.png | Pass |
+| T231 | C37 | Logo and skip link (automated browser test) | Playwright + Chromium on a throwaway database, logged in as manager (temporary test password): open 5 pages and look for the logo, skip link and `id="main"`; on /knowledge-base press Tab, then Enter | Logo on every page; Tab shows "Skip to main content" at the top left; Enter moves to the main content on the same page | Logo, skip link and `id="main"` on all 5 pages ✓; logo a 30×30px dark green square with a white N, hidden from screen readers ✓; no sideways scrolling ✓. Tab reaches the skip link first ✓ but it stays off the screen, 100px above the top (B157). Enter leaves the page for /main, which is a 404 (B156) | Fail |
+| T232 | C37 | Retest T231, plus high contrast, larger text and phone width | Same as T231, then Tab once more after Enter; turn on High contrast and Larger text; 375px wide screen | As T231; the next Tab lands in the main content; logo readable in every setting; no sideways scrolling | Tab: link appears 8px from the top with an amber outline ✓. Enter: stays on the page (#main) and the next Tab goes to the search box, past both menus ✓; link hides again ✓. High contrast: white N still clear on the black header ✓. Larger text: logo grows from 30px to 40px ✓. Phone: logo and name fit, no sideways scrolling ✓. No JavaScript errors. Screenshots: evidence/T232_skip_link.png, evidence/T232_logo_phone.png. Noticed: on a phone the knowledge base Search button sticks out about 13px past the article boxes (B158, minor, from C34) | Pass |
 
 ---
 
@@ -1210,3 +1230,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B153 | C36 | Log in crashes (500 TypeError) for any account that has a lock time | `user["locked_until"] > 2000` compares a date and time with a plain number, which Python can't do. It only crashes when `locked_until` has a value, so normal log ins hid it | Compared with `datetime.now()` instead (T226) |
 | B154 | C36 | schema.sql doesn't create the new `locked_until` column | The column was added to the PC's database with ALTER TABLE, but the line wasn't added to schema.sql (or not saved), so a fresh database wouldn't have it and every log in would crash | Added `locked_until DATETIME` under `failed_logins` in schema.sql (T226) |
 | B155 | C36 | One typo can lock a user out, because old wrong tries are never forgotten | A correct log in doesn't reset `failed_logins`: the line `save_login_attempt(user["user_id"], 0, None)` is missing from the `else:` branch in `login()` | Added the line as the first one in the `else:` branch (T229) |
+| B156 | C37 | Skip link opens a "page not found" page instead of jumping to the content | `href="main"` has no `#`, so the browser looks for a page called /main. `#main` means "the part of this page with the id main" | Changed to `href="#main"` (T232) |
+| B157 | C37 | Skip link stays hidden when you Tab to it, and the logo's text colour isn't set | Two blanks left in style.css: `top: ____;` and `color: var(--______);`. The browser ignores values it doesn't understand, so the link stays 100px above the screen. The N is white only because it copies the header's colour | Filled in: `top: 8px;` and `color: var(--white);` (T232) |
+| B158 | C34 | On a phone, the knowledge base Search button sticks out about 13px past the article boxes (minor) | The search form stays in one row, and the label, box and button together are wider than the screen's content area | Open |

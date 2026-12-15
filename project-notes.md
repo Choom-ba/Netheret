@@ -168,11 +168,18 @@ If XAMPP's MySQL on the PC has a root password, `get_db()` in app.py needs it (t
 **Reset the data any time:** phpMyAdmin → servicehub → Operations → Drop the database, then run schema.sql and seed.sql once each.
 
 ### C36 Account lock-out (FR01) – finished 15/12/2026 on the Windows PC
-PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in). 5 wrong passwords lock the account for 15 minutes: `users.locked_until`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES` and `save_login_attempt()` in app.py. T225–T230, B153–B155. Not committed yet when this was written.
+PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in). 5 wrong passwords lock the account for 15 minutes: `users.locked_until`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES` and `save_login_attempt()` in app.py. T225–T230, B153–B155. Commit 52157a3.
 **Mac:** its database needs the new column too. Run once in phpMyAdmin: `ALTER TABLE servicehub.users ADD COLUMN locked_until DATETIME NULL AFTER failed_logins;` (or drop the database and re-run schema.sql and seed.sql).
+### C37 Logo and skip link – finished 15/12/2026 (T231–T232, B156–B157)
+Not committed yet when this was written. Open and minor: B158 (Search button sticks out on phones).
+
+### Next: C38 Ticket details page (FR04, FR05, FR06 – all High priority)
+Staff can see the queue but can't open, assign, update or escalate a ticket. Nothing in app.py does this yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); Step 2 change status; Step 3 assign to me; Step 4 escalate to the next tier with a reason; Step 5 history from `ticket_updates`.
+FR08 guided diagnosis isn't built either.
+
 **Next steps (pick with the user):**
 1. ~~Account lock-out~~ – done (C36).
-2. **Logo and skip link** (design gaps, accessibility).
+2. ~~Logo and skip link~~ – done (C37).
 3. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 4. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
 5. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
@@ -190,5 +197,5 @@ Then Week 7: pytest automated tests; Week 8: screencast, packaging.
 - `app.py` and validation.js `.strip()`/`.trim()` the password. Spaces can be part of a real password, so only the email should be trimmed.
 - `app.secret_key` is written in app.py and committed to GitHub. Before submission it should come from an environment variable.
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
-- Not built yet from the design: skip link, logo, red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
+- Not built yet from the design: red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.

@@ -10,8 +10,12 @@
 
     </head>
     <body>
+        <a class="skip-link" href="#main">Skip to main content</a>
         <header>
-            Netheret ServiceHub
+            <div class="brand">
+                <span class="logo" aria-hidden="true">N</span>
+                Netheret ServiceHub
+            </div> 
             {% if session.role %}
             <span>Logged in as {{ session.user }} ({{ session.role }})</span>
             {% endif %}
@@ -44,7 +48,7 @@
                 </nav>
             </aside>
             {% endif %}
-            <main>
+            <main id="main">
                 {% for message in get_flashed_messages() %}
                 <p class="success" role="status">{{ message }}</p>
                 {% endfor %}
