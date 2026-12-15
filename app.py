@@ -7,6 +7,7 @@ PRIORITY_FROM_ANSWER = {"No": "High", "Slowly": "Medium", "Yes": "Low"}
 SLA_HOURS = {"High": 4, "Medium": 8, "Low": 24}
 MAX_FAILED_LOGINS = 5
 LOCK_MINUTES = 15
+TICKET_STATUSES = ["New", "In progress", "Scheduled", "Resolved", "Closed"]
 
 app = Flask(__name__)
 
@@ -227,7 +228,7 @@ def queue():
 
     return render_template("staff/queue.html", tickets=tickets)
 
-@app.route("/tickets/<int:ticket_id>")
+@app.route("/tickets/<int:ticket_id>", methods=["GET", "POST"])
 def ticket_details(ticket_id):
     if "role" not in session:
         return redirect(url_for("login"))
@@ -239,7 +240,7 @@ def ticket_details(ticket_id):
     with db.cursor() as cursor:
         cursor.execute("""
             SELECT t.ticket_id, t.ticket_ref AS ref, t.title, t.description, t.category,
-                   t.priority, t.status, t.tier, t.sla_due_at, t.created_at,
+                   t.priority, t.status, t.tier, t.sla_due_at, t.created_at, t.resolved_at, t.assigned_to,
                    c.company_name AS customer, c.contact_phone AS phone,
                    u.full_name AS assigned_name
             FROM tickets t
@@ -253,7 +254,106 @@ def ticket_details(ticket_id):
     if ticket is None:
         abort(404)
 
-    return render_template("staff/ticket.html", ticket=ticket)
+    error = None
+
+    if request.method == "POST":
+        new_status = request.form.get("status", "")
+
+        if new_status not in TICKET_STATUSES:
+            error = "Choose a status from the list"
+        else:
+            if new_status in ["Resolved", "Closed"]:
+                resolved_at = ticket["resolved_at"] or datetime.now()
+            else:
+                resolved_at = None
+
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE tickets SET status = %s, resolved_at = %s WHERE ticket_id = %s",
+                    (new_status, resolved_at, ticket_id),
+                )
+            db.commit()
+            db.close()
+
+            flash(ticket["ref"] + " is now " + new_status)
+            return redirect(url_for("ticket_details", ticket_id=ticket_id))
+
+    return render_template("staff/ticket.html", ticket=ticket, statuses=TICKET_STATUSES, error=error)
+
+@app.route("/tickets/<int:ticket_id>/assign", methods=["POST"])
+def assign_ticket(ticket_id):
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("SELECT ticket_ref FROM tickets WHERE ticket_id = %s", (ticket_id,))
+        ticket = cursor.fetchone()
+
+        if ticket is None:
+            db.close()
+            abort(404)
+
+        cursor.execute(
+            "UPDATE tickets SET assigned_to = %s WHERE ticket_id = %s",
+            (session["user_id"], ticket_id),
+        )
+    db.commit()
+    db.close()
+
+    flash(ticket["ticket_ref"] + " is now assigned to you")
+    return redirect(url_for("ticket_details", ticket_id=ticket_id))
+
+@app.route("/tickets/<int:ticket_id>/escalate", methods=["GET", "POST"])
+def escalate_ticket(ticket_id):
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("SELECT ticket_id, ticket_ref AS ref, title, tier FROM tickets WHERE ticket_id = %s", (ticket_id,))
+        ticket = cursor.fetchone()
+    db.close()
+
+    if ticket is None or ticket["tier"] >= 3:
+        abort(404)
+
+    next_tier = ticket["tier"] + 1
+    error = None
+    reason = ""
+
+    if request.method == "POST":
+        reason = request.form.get("reason", "").strip()
+
+        if len(reason) < 10 or len(reason) > 500:
+            error = "Give a reason between 10 and 500 characters"
+        else:
+            message = "Escalated to tier " + str(next_tier) + ": " + reason
+
+            db = get_db()
+            with db.cursor() as cursor:
+                cursor.execute(
+                    "UPDATE tickets SET tier = %s, assigned_to = NULL WHERE ticket_id = %s",
+                    (next_tier, ticket_id),
+                )
+                cursor.execute(
+                    "INSERT INTO ticket_updates (ticket_id, user_id, message, is_internal) VALUES (%s, %s, %s, TRUE)",
+                    (ticket_id, session["user_id"], message),
+                )
+            db.commit()
+            db.close()
+
+            flash(ticket["ref"] + " has been escalated to tier " + str(next_tier))
+            return redirect(url_for("ticket_details", ticket_id=ticket_id))
+
+    return render_template("staff/escalate.html", ticket=ticket, next_tier=next_tier, error=error, reason=reason)
 
 @app.route("/knowledge-base")
 def knowledge_base():

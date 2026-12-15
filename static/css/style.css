@@ -118,7 +118,7 @@ form {
     max-width: 320px;
 }
 
-input, textarea {
+input, textarea, select {
     border: 1px solid var(--field-border);
     padding: 8px;
     border-radius: 4px;

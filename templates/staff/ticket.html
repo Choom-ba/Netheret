@@ -23,5 +23,25 @@
         <dd>{{ ticket.tier }}</dd>
 
     </dl>
+    {% if ticket.assigned_to != session.user_id %}
+    <form method="post" action="{{ url_for('assign_ticket', ticket_id=ticket.ticket_id) }}">
+        <button type="submit">Assign to me</button>
+    </form>
+    {% endif %}
+    {% if ticket.tier < 3 %}
+    <p><a href="{{ url_for('escalate_ticket', ticket_id=ticket.ticket_id) }}">Escalate to tier {{ ticket.tier + 1 }}</a></p>
+    {% endif %}
+    <h2>Change the status</h2>
+    <form method="post" action="{{ url_for('ticket_details', ticket_id=ticket.ticket_id) }}">
+        <label for="status">New status</label>
+        <select id="status" name="status" aria-describedby="status-error">
+            {% for status in statuses %}
+            <option value="{{ status }}" {% if status == ticket.status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <p class="field-error" id="status-error">{{ error or "" }}</p>
+        <button type="submit">Save status</button>
+    </form>
+
     <a href="{{ url_for('queue') }}">Back to the ticket queue</a>
     {% endblock %}

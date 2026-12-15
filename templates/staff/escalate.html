@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+    {% block title %}Escalate {{ ticket.ref }}{% endblock %}
+    {% block content %}
+    <h1>Escalate {{ ticket.ref }} to tier {{ next_tier }}</h1>
+    <p>{{ ticket.title }}</p>
+    <form method="post" action="{{ url_for('escalate_ticket', ticket_id=ticket.ticket_id) }}" novalidate>
+        <label for="reason">Why does this need tier {{ next_tier }}?</label>
+        <textarea id="reason" name="reason" rows="5" aria-describedby="reason-error">{{ reason }}</textarea>
+        <p class="field-error" id="reason-error">{{ error or "" }}</p>
+        <button type="submit">Escalate ticket</button>
+    </form>
+    <a href="{{ url_for('ticket_details', ticket_id=ticket.ticket_id) }}">Back to the ticket</a>
+    {% endblock %}

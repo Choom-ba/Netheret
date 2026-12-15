@@ -173,8 +173,8 @@ PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in).
 ### C37 Logo and skip link – finished 15/12/2026 (T231–T232, B156–B157)
 Commit c62ec6b. Open and minor: B158 (Search button sticks out on phones).
 
-### In progress (now on Step 2): C38 Ticket details page (FR04, FR05, FR06 – all High priority)
-Step 1 is finished (T233–T236, B159–B160): staff can open a ticket from the queue. They can't assign, update or escalate it yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); **Step 2 change status (given to the user 15/12/2026: `TICKET_STATUSES` list in app.py, POST on `ticket_details`, form in ticket.html)**; Step 3 assign to me; Step 4 escalate to the next tier with a reason; Step 5 history from `ticket_updates`.
+### In progress (now on Step 5, the last one): C38 Ticket details page (FR04, FR05, FR06 – all High priority)
+Steps 1 to 4 are finished (T233–T244, B159–B167): staff can open a ticket from the queue, change its status, assign it to themselves and escalate it. The history isn't shown yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); Step 2 change status (done); Step 3 assign to me (done); Step 4 escalate to the next tier with a reason (done: own page `/tickets/<id>/escalate` like `job_brief()`, new staff/escalate.html, link in ticket.html; saves the reason in `ticket_updates` and clears `assigned_to`); **Step 5 history from `ticket_updates` (given to the user 15/12/2026: list in ticket.html, and status changes and assigning now add a row too)**.
 FR08 guided diagnosis isn't built either.
 
 **Next steps (pick with the user):**

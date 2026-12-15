@@ -54,7 +54,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
-| C38 | 15/12/2026 | Pre-Alpha V0.38 | not yet | Ticket details page (in progress) |
+| C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6 (step 1) | Ticket details page (in progress) |
 
 ---
 
@@ -829,22 +829,40 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C38 – Ticket details page (in progress)
-**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** not yet
-**Files:** app.py, templates/staff/queue.html, templates/staff/ticket.html (new)
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** step 1 "Ticket details page" (8c4c1b6); step 2 not yet
+**Files:** app.py, templates/staff/queue.html, templates/staff/ticket.html (new), templates/staff/escalate.html (new), static/css/style.css
 
 **What changed (step 1: open a ticket) – finished 15/12/2026 (T235–T236)**
 - New route `/tickets/<int:ticket_id>` (function `ticket_details`) for tier1–3 and the manager; 404 if the ticket doesn't exist. `LEFT JOIN users` gets the name of the person assigned and still finds tickets that have nobody assigned.
 - New template `staff/ticket.html`: the title and description, then customer, phone, category, priority, status, tier, assigned to and deadline in a `<dl>`.
 - Refs in the ticket queue are links to the ticket; the SELECT in `queue()` now fetches `t.ticket_id` as well, so the links have an address (B159).
 - A ticket with no deadline shows "Not set" instead of crashing (B160).
-- Still to come: change status (step 2), assign to me (step 3), escalate (step 4), history (step 5).
+- Still to come: history (step 5).
+
+**What changed (step 2: change the status) – finished 15/12/2026 (T238–T239)**
+- `TICKET_STATUSES` list at the top of app.py, used by both the dropdown and the server check.
+- `ticket_details` accepts POST: checks the status is in the list, updates `status` and `resolved_at` (set when Resolved or Closed, kept if already set, cleared if reopened), then shows a message and reloads the ticket.
+- ticket.html has a "Change the status" form with a dropdown that starts on the current status.
+
+**What changed (step 3: assign to me) – finished 15/12/2026 (T240–T241)**
+- New route `/tickets/<int:ticket_id>/assign` (function `assign_ticket`), POST only, so typing the address can't change a ticket. Saves the logged-in person's `user_id` in `assigned_to`.
+- "Assign to me" button in ticket.html, hidden when the ticket is already yours. `ticket_details` now fetches `t.assigned_to` for this.
+- style.css: `select` added to the `input, textarea` rule, so dropdowns match the other boxes (B163).
+
+**What changed (step 4: escalate) – finished 15/12/2026 (T243–T244)**
+- New page `/tickets/<int:ticket_id>/escalate` (function `escalate_ticket`, template `staff/escalate.html`) with a reason box, 10 to 500 characters. 404 for a tier 3 ticket, as there is no tier above it.
+- Saving moves the ticket up one tier, clears `assigned_to` so the next tier can pick it up, and saves the reason in `ticket_updates` as a staff-only note. Both are saved with one `commit()`.
+- "Escalate to tier …" link on tier 1 and 2 tickets.
 
 **Why:** FR04, FR05 and FR06 (all High) – staff need to open a ticket before they can assign, update or escalate it.
 
 **Sources**
 - Claude (AI tutor) wrote the route with two blanks, the queue link and the first half of the template. I filled in the blanks, put the code in place and wrote the phone, category, status and tier rows. For B159 and B160 Claude gave the corrected lines and I put them in. Claude ran the tests.
+- Step 2: Claude wrote the POST code, the status list and the form with four blanks, and tried the code on a separate copy first. I put it in place and filled in the blanks (two needed correcting: B161, B162). Claude ran the tests.
+- Step 3: Claude wrote the route with two blanks, the button with one blank and the CSS line, and tried them on a separate copy first. I put them in place and filled in all three blanks correctly. Claude ran the tests.
+- Step 4: Claude wrote the route, the escalate page and the link with five blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (four needed correcting: B164–B167). Claude ran the tests.
 
-**Tests:** T233–T236 · **Bugs:** B159–B160
+**Tests:** T233–T244 · **Bugs:** B159–B167
 
 ---
 
@@ -1093,6 +1111,14 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T234 | C38 | Open a ticket from the queue, and a ticket with no deadline | Same set-up: GET /queue as tier1; GET a ticket whose `sla_due_at` is empty | Queue shows 4 refs as links to /tickets/1–4; the page opens without a deadline | Queue crashed: UndefinedError, 'dict object' has no attribute 'ticket_id' (B159). Ticket with no deadline crashed: 'None' has no attribute 'strftime' (B160) | Fail |
 | T235 | C38 | Retest T233 and T234 | Same set-up: Flask test client on a throwaway database; every role, all 4 tickets, an unassigned ticket, a ticket with no deadline, addresses that don't exist, typed HTML | As T233 and T234 | Queue opens with links to all 4 tickets ✓. Ticket with no deadline opens ✓. Logged out → /login; customer and admin 403; tier1–3 and manager 200 ✓. All 8 details correct on every ticket; "Nobody yet" when unassigned ✓. /tickets/999, /tickets/0 and /tickets/abc give 404 ✓. Typed HTML shown as plain text ✓ | Pass |
 | T236 | C38 | Open a ticket in a real browser | Playwright + Chromium on the throwaway database: log in as tier1, click NET-00001 in the queue, click the back link; 375px wide screen | Ticket page opens, back link returns to the queue, no sideways scrolling | Lands on /queue after log in; NET-00001 opens /tickets/1; back link returns to /queue; no sideways scrolling at 375px; no JavaScript errors. Screenshot: evidence/T236_ticket_page.png | Pass |
+| T237 | C38 | Change a ticket's status | Flask test client on a throwaway database: POST each status to /tickets/1 logged out and as each of the 6 roles; wrong, empty, missing and 300-character statuses; a ticket that doesn't exist | Logged out → /login; customer and admin 403; tier1–3 and manager can save all 5 statuses; wrong values refused with a message; 404 for a missing ticket | Who can use it is right, wrong values are refused and the missing ticket gives 404 ✓. But every correct status is refused too, with "Choose a status from the list" (B161), and the dropdown has no options (B162). Nothing was saved | Fail |
+| T238 | C38 | Retest T237, plus the resolved time | Same set-up as T237; also Resolved → Closed → New, and check the other tickets | As T237; resolved time set when Resolved, kept when Closed, cleared when reopened; other tickets unchanged | Dropdown has all 5 statuses and starts on the current one ✓. tier1–3 and manager can save ✓. Resolved time set, kept and cleared correctly ✓. Wrong, empty, missing and 300-character statuses refused with "Choose a status from the list" and nothing saved ✓. Logged out → /login; customer and admin 403; missing ticket 404 ✓. Other tickets unchanged ✓ | Pass |
+| T239 | C38 | Change a status in a real browser with the keyboard only | Playwright + Chromium on the throwaway database as tier1: open NET-00001, Down arrow in the dropdown, Tab, Enter; refresh; 375px wide screen; back link | Status saved with a message; message gone after a refresh; queue shows the new status; no sideways scrolling | "NET-00001 is now In progress"; page and queue both show In progress; message gone after a refresh; no sideways scrolling; no JavaScript errors. Screenshot: evidence/T239_status_saved.png. Noticed: the dropdown is only 19px tall and in a different font (B163) | Pass |
+| T240 | C38 | Assign a ticket to me | Flask test client on a throwaway database, logging in for real: POST /tickets/3/assign logged out and as each of the 6 roles; press it twice; a ticket that doesn't exist; open the address with GET; run T238 again | Logged out → /login; customer and admin 403 and nothing saved; tier1–3 and manager become the assigned person; button gone when it's yours; 404 for a missing ticket; GET refused | Exactly as expected: each staff role's own name shows in "Assigned to" with the message "NET-00003 is now assigned to you"; button there before and gone after ✓. Pressing twice is fine ✓. Missing ticket 404; GET 405 ✓. Changing the status still works (T238 passes again) ✓ | Pass |
+| T241 | C38 | Assign to me in a real browser, and dropdown size | Playwright + Chromium on the throwaway database as tier1: open NET-00002 (belongs to Sam Okafor), press the button with Enter; measure the dropdowns here and on the scheduler; 375px wide screen | Name changes to Priya Shah, button goes; dropdowns at least 24px tall in the site's font; no sideways scrolling | Sam Okafor → Priya Shah with the message, button gone ✓. Dropdowns now 39px tall (were 19px) in Lexend on both pages ✓. No sideways scrolling; no JavaScript errors ✓. Screenshot: evidence/T241_assign_to_me.png | Pass |
+| T242 | C38 | Escalate a ticket to the next tier | Flask test client and Chromium on a throwaway database, logging in for real: open and send the escalate form logged out and as each of the 6 roles; reasons of 0, 5, 9, 501 characters and only spaces; a good reason; a tier 3 ticket; a missing ticket; run T238 and T240 again | Logged out → /login; customer and admin 403; staff can open it; bad reasons refused with the text kept; a good reason moves the ticket up one tier, sets "Nobody yet" and saves the reason; 404 for tier 3 and missing tickets | Who can use it is right and bad reasons are refused ✓. Every tier 1 and tier 2 ticket page crashes: BuildError, 'esalate_ticket' (B164), so T238 and T240 fail now too. Good reasons are refused (B165). The page offers tier 3 for a tier 1 ticket (B166). The text box shows the error, or "None", instead of the reason (B167). Nothing was saved | Fail |
+| T243 | C38 | Retest T242, in a real browser as well | Same set-up as T242, plus: 500-character reason; HTML typed in the reason; double-click on the button; send the form with the keyboard; 375px wide screen | As T242; one double-click moves the ticket up one tier only; no sideways scrolling | NET-00001 goes from tier 1 to 2, shows "Nobody yet" and "NET-00001 has been escalated to tier 2", and the reason is saved as a staff-only note by tier1 ✓. Tier 2 → 3 works; tier 3 has no link and gives 404 ✓. Bad reasons refused, with the text kept and nothing saved ✓. Logged out → /login; customer and admin 403; missing ticket 404 ✓. HTML shown as text ✓. Double-click: up one tier only ✓. Other tickets unchanged ✓. No sideways scrolling; no JavaScript errors ✓. Screenshots: evidence/T243_escalate_error.png, evidence/T243_escalated.png | Pass |
+| T244 | C38 | Run T238 and T240 again after the fixes | Flask test client on a throwaway database: change status and assign to me | Both pass again | Both pass: all statuses save, wrong ones are refused, and each staff role can assign a ticket to themselves | Pass |
 
 ---
 
@@ -1260,3 +1286,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B158 | C34 | On a phone, the knowledge base Search button sticks out about 13px past the article boxes (minor) | The search form stays in one row, and the label, box and button together are wider than the screen's content area | Open |
 | B159 | C38 | The ticket queue crashes (500) for all staff, so Tier 1–3 get an error straight after logging in | queue.html now uses `ticket.ticket_id` for the link, but the SELECT in `queue()` doesn't fetch `ticket_id`, so `url_for` has nothing to build the address with | Added `t.ticket_id` to the SELECT in `queue()` (T235) |
 | B160 | C38 | Ticket page would crash for a ticket with no deadline | `sla_due_at` is allowed to be empty in the database, and `None` has no `strftime`. Every ticket has a deadline at the moment, so it only showed up in testing. The line came from Claude | Changed to `{{ ... if ticket.sla_due_at else "Not set" }}` (T235) |
+| B161 | C38 | Saving a status always says "Choose a status from the list", even for a correct one | `request.form.get("ticket.html", "")` asks for a form field called ticket.html. The dropdown is called `status` (`name="status"`), so the answer is always empty | Changed to `request.form.get("status", "")` (T238) |
+| B162 | C38 | The status dropdown is empty | ticket.html loops over `TICKET_STATUSES`, but that name only exists in app.py. `render_template` sends the list to the page as `statuses`, and Jinja shows nothing for a name it doesn't know | Changed to `{% for status in statuses %}` (T238) |
+| B163 | C38 | Dropdowns are small (19px tall) and don't use the site's font (minor; also on the scheduler) | The CSS rule `input, textarea` gives the boxes their padding, border and font, but `select` was never added to it | Changed to `input, textarea, select` (T241) |
+| B164 | C38 | Every tier 1 and tier 2 ticket page crashes (500) | Typo in ticket.html: `url_for('esalate_ticket', …)` is missing a "c". Flask looks for a function with exactly that name and stops when there isn't one | Changed to `'escalate_ticket'` (T243) |
+| B165 | C38 | Every reason is refused with "Give a reason between 10 and 500 characters" | `request.form.get("escalate.html", "")` asks for a form field called escalate.html, but the text box is called `reason` (same mistake as B161) | Changed to `request.form.get("reason", "")` (T243) |
+| B166 | C38 | A tier 1 ticket would jump straight to tier 3, and a tier 2 ticket to tier 4, which doesn't exist | `ticket["tier"] + 2` goes up two tiers instead of one | Changed to `+ 1` (T243) |
+| B167 | C38 | The reason box starts with the word "None" in it, and shows the error message instead of what was typed | escalate.html puts `{{ error }}` inside the `<textarea>` instead of `{{ reason }}`. `error` is `None` until something goes wrong | Changed to `{{ reason }}` (T243) |
