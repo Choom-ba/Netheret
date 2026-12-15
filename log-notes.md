@@ -52,6 +52,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C33 | 14/12/2026 | Pre-Alpha V0.33 | 4f003ad (commit message is pasted code by mistake) | Staff sidebar menu; chart data moved to canvas attributes |
 | C34 | 14/12/2026 | Pre-Alpha V0.34 | a0543c0 | Phone layout: tables become cards |
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
+| C36 | 15/12/2026 | Pre-Alpha V0.36 | not yet | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 
 ---
 
@@ -787,6 +788,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C36 – Account lock-out
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.36 · **Commit:** not yet
+**Files:** app.py, database/schema.sql
+
+**What changed (step 1: refuse log in while an account is locked)**
+- New column `users.locked_until` (DATETIME, empty = not locked), added to the existing database with `ALTER TABLE`.
+- `login()` now checks in this order: unknown email, then locked, then wrong password, then log in. The lock check comes before the password check, so even the right password is refused while locked.
+- **Step 1 finished 15/12/2026 (T226).** First attempt compared the lock time with the number 2000 (T225, B153).
+- **Step 2 finished 15/12/2026 (T227):** the limits have names at the top of app.py (`MAX_FAILED_LOGINS = 5`, `LOCK_MINUTES = 15`). New helper `save_login_attempt()` updates one user's count and lock time. A wrong password adds 1 to `failed_logins`; the 5th sets `locked_until` to now + 15 minutes and puts the count back to 0, so there are 5 fresh tries after the lock.
+- **Step 3 finished 15/12/2026 (T229):** a correct log in calls `save_login_attempt(user["user_id"], 0, None)`, so old typos are forgotten. First attempt left this line out (T228, B155). **C36 finished 15/12/2026.**
+- Known limit: the locked message only appears for emails that have an account, so it does show that the account exists. Accepted, because a real user needs to know why they can't log in.
+
+**Why:** FR01 (High) – acceptance point: 5 wrong passwords lock the account for 15 minutes. Slows down password guessing.
+
+**Sources**
+- Claude (AI tutor) gave the ALTER TABLE statement and the `if`/`elif` block with two blanks (step 1), and **wrote the `save_login_attempt()` helper and the counting block with two blanks** (step 2). I added the column, put the code in place and filled in the blanks and the two limits. Claude ran the tests.
+
+**Tests:** T225–T230 · **Bugs:** B153–B155
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -1020,6 +1042,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T222 | C35 | Priority and deadline worked out correctly | Three valid requests answering No, Slowly, Yes | High / 4 hours, Medium / 8 hours, Low / 24 hours | NET-00005 High due in 4.0 h; NET-00006 Medium 8.0 h; NET-00007 Low 24.0 h; category Printer saved | Pass |
 | T223 | C35 | New tickets sorted by deadline in the queue (retest B136) | tier1 opens the Ticket queue after T222 | New tickets in deadline order, not all at the top | NET-00005 (4 h), NET-00006 (8 h), NET-00004 (15/12 12:00), NET-00001 (13:00), NET-00007 (24 h), NET-00002, NET-00003 | Pass |
 | T224 | C35 | Questions work with the keyboard (automated browser test) | Playwright: Tab to the first question, press the right arrow | Tab reaches the choices; arrow moves the choice; legends present; no errors | Tab reaches "Printer"; right arrow selects "Email"; legends "What is the problem about?" and "Can you still work?"; no JavaScript errors. Screenshot: evidence/T224_new_request_questions.png | Pass |
+| T225 | C36 | Log in is refused while an account is locked | Flask test client on a throwaway copy of the database (servicehub_test, built from schema.sql + seed.sql, temporary test password, dropped afterwards): log in with right and wrong passwords when not locked, with `locked_until` 15 minutes ahead, and with it 1 minute in the past; also an unknown email and a second account | Not locked: works as before. Locked: "Too many wrong passwords. Try again in 15 minutes." even with the right password. Lock in the past: can log in. Other accounts not affected | Not locked, unknown email and second account all correct. Any account with a lock time crashed: TypeError, '>' not supported between datetime and int (B153). schema.sql has no `locked_until` column (B154) | Fail |
+| T226 | C36 | Retest T225 | Same as T225 | As T225 | schema.sql creates the column ✓. Not locked: right password logs in, wrong password and unknown email give "Incorrect email or password" ✓. Locked: right and wrong passwords both give "Too many wrong passwords. Try again in 15 minutes." ✓. Second account logs in ✓. Lock that ended 1 minute ago: logs in ✓ | Pass |
+| T227 | C36 | Account locks on the 5th wrong password (boundary test) | Flask test client on a throwaway database as T225: 5 wrong passwords in a row on tier2, then the right one, then another wrong one; end the lock and try again; a second account; a password under 12 characters; an unknown email 6 times | Tries 1–4: "Incorrect email or password", count 1–4. Try 5: locked for 15 minutes. Right password refused while locked; more wrong tries don't make the lock longer; other accounts fine; a too-short password isn't counted | Exactly as expected: count 1, 2, 3, 4, then locked for 15.0 minutes with the count back to 0; right password refused; lock time unchanged by another try; manager logs in; after the lock ends a wrong try counts from 1; short password not counted; unknown email always "Incorrect email or password" | Pass |
+| T228 | C36 | A correct log in resets the count | Same set-up: 4 wrong passwords on tier3, the right one, then 4 more wrong ones | Count goes back to 0 after the correct log in, so 4 more wrong tries don't lock the account | Count stayed at 4 after the correct log in, so the very next wrong password locked the account (B155) | Fail |
+| T229 | C36 | Retest T228, and all of T225–T227 again | Same as T225, T227 and T228 | As T225, T227 and T228 | After 4 wrong passwords the correct log in puts the count back to 0; 4 more wrong tries give count 4 and no lock ✓. All earlier results the same ✓ | Pass |
+| T230 | C36 | Lock-out in the browser (automated browser test) | Playwright + Chromium on a throwaway database: 5 wrong passwords for tier2@netheret.com, then the right one (temporary test password) | Tries 1–4 "Incorrect email or password", try 5 and the right password "Too many wrong passwords. Try again in 15 minutes.", read out by screen readers | As expected; the message has `role="alert"`; no JavaScript errors. Screenshot: evidence/T230_account_locked.png | Pass |
 
 ---
 
@@ -1179,3 +1207,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B150 | C34 | Pages 19–120px wider than a phone screen | Cells had `width: 100%` plus padding, which adds on top; the header and customer menu didn't wrap | `box-sizing: border-box` on table parts; `flex-wrap: wrap` on header and nav in the phone rules (T217) |
 | B151 | C34 | Queue card shows `class="nowrap" data-label="Ref">` as text; priority labelled "Badge" | An extra `>` after `<td` closed the tag early, so the rest became text; `data-label="Badge"` instead of the column heading "Priority" | Removed the extra `>` and changed the label to "Priority" (T219) |
 | B152 | C35 | First attempt at the priority code would have crashed or sent nothing | Questions were placed above the `<form>` tag (outside it, so never sent); `PRIORITY_FROM_ANSWER[priority]` and `SLA_HOURS[sla_due_at]` looked up variables that didn't exist yet; `errors.can_work-error` (a dash means minus in Jinja); INSERT still had "Other", "Medium" | Fixed by Claude at my request (T220–T224) |
+| B153 | C36 | Log in crashes (500 TypeError) for any account that has a lock time | `user["locked_until"] > 2000` compares a date and time with a plain number, which Python can't do. It only crashes when `locked_until` has a value, so normal log ins hid it | Compared with `datetime.now()` instead (T226) |
+| B154 | C36 | schema.sql doesn't create the new `locked_until` column | The column was added to the PC's database with ALTER TABLE, but the line wasn't added to schema.sql (or not saved), so a fresh database wouldn't have it and every log in would crash | Added `locked_until DATETIME` under `failed_logins` in schema.sql (T226) |
+| B155 | C36 | One typo can lock a user out, because old wrong tries are never forgotten | A correct log in doesn't reset `failed_logins`: the line `save_login_attempt(user["user_id"], 0, None)` is missing from the `else:` branch in `login()` | Added the line as the first one in the `else:` branch (T229) |

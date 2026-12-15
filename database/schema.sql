@@ -19,6 +19,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role          VARCHAR(10)  NOT NULL,
     failed_logins TINYINT NOT NULL DEFAULT 0,
+    locked_until  DATETIME,
     high_contrast BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 );

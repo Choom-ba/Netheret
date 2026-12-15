@@ -5,6 +5,8 @@ from datetime import datetime, timedelta
 
 PRIORITY_FROM_ANSWER = {"No": "High", "Slowly": "Medium", "Yes": "Low"}
 SLA_HOURS = {"High": 4, "Medium": 8, "Low": 24}
+MAX_FAILED_LOGINS = 5
+LOCK_MINUTES = 15
 
 app = Flask(__name__)
 
@@ -18,6 +20,16 @@ def get_db():
         database="servicehub",
         cursorclass=pymysql.cursors.DictCursor,
     )
+
+def save_login_attempt(user_id, failed_logins, locked_until):
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute(
+            "UPDATE users SET failed_logins = %s, locked_until = %s WHERE user_id = %s",
+            (failed_logins, locked_until, user_id),
+        )
+    db.commit()
+    db.close()
 
 @app.route("/")
 def home():
@@ -46,9 +58,20 @@ def login():
                 user = cursor.fetchone()
             db.close()
         
-            if user is None or not check_password_hash(user["password_hash"], password):
-                error = ("Incorrect email or password")
+            if user is None:
+                error = "Incorrect email or password"
+            elif user["locked_until"] and user["locked_until"] > datetime.now():
+                error = "Too many wrong passwords. Try again in 15 minutes."
+            elif not check_password_hash(user["password_hash"], password):
+                fails = user["failed_logins"] + 1
+                if fails >= MAX_FAILED_LOGINS:
+                    save_login_attempt(user["user_id"], 0, datetime.now() + timedelta(minutes=LOCK_MINUTES))
+                    error = "Too many wrong passwords. Try again in 15 minutes."
+                else:
+                    save_login_attempt(user["user_id"], fails, None)
+                    error = "Incorrect email or password"
             else:
+                save_login_attempt(user["user_id"], 0, None)
                 session["user"] = email
                 session["role"] = user["role"]
                 session["user_id"] = user["user_id"]
@@ -161,6 +184,8 @@ def new_request():
         if not errors:
             priority = PRIORITY_FROM_ANSWER[can_work]
             sla_due_at = datetime.now() + timedelta(hours=SLA_HOURS[priority])
+            MAX_FAILED_LOGINS = ____
+            LOCK_MINUTES = ____
 
             db = get_db()
             with db.cursor() as cursor:

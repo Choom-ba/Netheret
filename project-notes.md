@@ -13,6 +13,7 @@ Read this at the start of every session. The user switches between a Windows PC 
 - They're a beginner learning Flask, HTML, CSS and JavaScript for coursework, and they write the code themselves. **Guide them, don't write their code.** Explain one small step at a time, then they write it.
 - When they say "done" or "check", read the file and give feedback. Point out each mistake, say why it breaks, and give a hint or a shape with blanks, not the finished line.
 - If they say "done" and the file hasn't changed, it's almost always **not saved**. Tell them to save (Ctrl + S on Windows, Cmd + S on Mac).
+- **Be descriptive about tasks (user asked, 15/12/2026):** for every change say exactly where it goes (file, line number, the lines above and below it), whether to add or replace, and what the code does. "Put it under `get_db()`" was confusing because `get_db()` appears many times.
 - Explain new terms in plain words with a tiny example. Use tables for property lists. Keep the English simple and British ("colour").
 - Only write code for them if they clearly ask ("just fix it", "do it for me"). They have asked Claude to run tests and write them up itself.
 - **Never put real passwords in notes, code comments or replies.** Only hashes go in the code.
@@ -142,7 +143,7 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 14/12/2026 (MacBook)_
+_Last updated: 15/12/2026 (Windows PC)_
 
 **Finished and committed:** C1–C35 (see the summary table in log-notes.md). Latest commit: e1b4fd6 "Priority questions and SLA deadline". Tests up to T224, bugs up to B152.
 
@@ -166,8 +167,11 @@ _Last updated: 14/12/2026 (MacBook)_
 If XAMPP's MySQL on the PC has a root password, `get_db()` in app.py needs it (the Mac's is empty).
 **Reset the data any time:** phpMyAdmin → servicehub → Operations → Drop the database, then run schema.sql and seed.sql once each.
 
+### C36 Account lock-out (FR01) – finished 15/12/2026 on the Windows PC
+PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in). 5 wrong passwords lock the account for 15 minutes: `users.locked_until`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES` and `save_login_attempt()` in app.py. T225–T230, B153–B155. Not committed yet when this was written.
+**Mac:** its database needs the new column too. Run once in phpMyAdmin: `ALTER TABLE servicehub.users ADD COLUMN locked_until DATETIME NULL AFTER failed_logins;` (or drop the database and re-run schema.sql and seed.sql).
 **Next steps (pick with the user):**
-1. **Account lock-out** – 5 wrong passwords lock the account for 15 minutes (login flowchart; `users.failed_logins` column already exists; needs a `locked_until DATETIME` column). Week 6.
+1. ~~Account lock-out~~ – done (C36).
 2. **Logo and skip link** (design gaps, accessibility).
 3. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 4. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
@@ -186,5 +190,5 @@ Then Week 7: pytest automated tests; Week 8: screencast, packaging.
 - `app.py` and validation.js `.strip()`/`.trim()` the password. Spaces can be part of a real password, so only the email should be trimmed.
 - `app.secret_key` is written in app.py and committed to GitHub. Before submission it should come from an environment variable.
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
-- Not built yet from the design: skip link, logo, staff sidebar, red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
+- Not built yet from the design: skip link, logo, red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.
