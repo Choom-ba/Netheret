@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+    {% block title %}Ticket {{ ticket.ref }}{% endblock %}
+    {% block content %}
+    <h1>{{ ticket.ref }}: {{ ticket.title }}</h1>
+    <p>{{ ticket.description }}</p>
+    <dl>
+        <dt>Customer</dt>
+        <dd>{{ ticket.customer }}</dd>
+        <dt>Priority</dt>
+        <dd><span class="badge badge-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></dd>
+        <dt>Assigned to</dt>
+        <dd>{{ ticket.assigned_name or "Nobody yet" }}</dd>
+        <dt>Deadline</dt>
+        <dd>{{ ticket.sla_due_at.strftime('%d/%m/%Y %H:%M') if ticket.sla_due_at else "Not set" }}</dd>
+        <dt>Phone</dt>
+        <dd>{{ ticket.phone }}</dd>
+        <dt>Category</dt>
+        <dd>{{ ticket.category }}</dd>
+        <dt>Status</dt>
+        <dd>{{ ticket.status }}</dd>
+        <dt>Tier</dt>
+        <dd>{{ ticket.tier }}</dd>
+
+    </dl>
+    <a href="{{ url_for('queue') }}">Back to the ticket queue</a>
+    {% endblock %}

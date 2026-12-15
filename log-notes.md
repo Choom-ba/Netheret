@@ -53,7 +53,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C34 | 14/12/2026 | Pre-Alpha V0.34 | a0543c0 | Phone layout: tables become cards |
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
-| C37 | 15/12/2026 | Pre-Alpha V0.37 | not yet | Logo and skip link (finished 15/12/2026) |
+| C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
+| C38 | 15/12/2026 | Pre-Alpha V0.38 | not yet | Ticket details page (in progress) |
 
 ---
 
@@ -811,7 +812,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C37 – Logo and skip link
-**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.37 · **Commit:** not yet
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.37 · **Commit:** "Logo and skip link" (c62ec6b)
 **Files:** templates/base.html, static/css/style.css
 
 **What changed**
@@ -824,6 +825,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Claude (AI tutor) gave the HTML and CSS with three blanks and explained each part. I put them in place and filled in the blanks. Claude ran the tests.
 
 **Tests:** T231–T232 · **Bugs:** B156–B158
+
+---
+
+### C38 – Ticket details page (in progress)
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** not yet
+**Files:** app.py, templates/staff/queue.html, templates/staff/ticket.html (new)
+
+**What changed (step 1: open a ticket) – finished 15/12/2026 (T235–T236)**
+- New route `/tickets/<int:ticket_id>` (function `ticket_details`) for tier1–3 and the manager; 404 if the ticket doesn't exist. `LEFT JOIN users` gets the name of the person assigned and still finds tickets that have nobody assigned.
+- New template `staff/ticket.html`: the title and description, then customer, phone, category, priority, status, tier, assigned to and deadline in a `<dl>`.
+- Refs in the ticket queue are links to the ticket; the SELECT in `queue()` now fetches `t.ticket_id` as well, so the links have an address (B159).
+- A ticket with no deadline shows "Not set" instead of crashing (B160).
+- Still to come: change status (step 2), assign to me (step 3), escalate (step 4), history (step 5).
+
+**Why:** FR04, FR05 and FR06 (all High) – staff need to open a ticket before they can assign, update or escalate it.
+
+**Sources**
+- Claude (AI tutor) wrote the route with two blanks, the queue link and the first half of the template. I filled in the blanks, put the code in place and wrote the phone, category, status and tier rows. For B159 and B160 Claude gave the corrected lines and I put them in. Claude ran the tests.
+
+**Tests:** T233–T236 · **Bugs:** B159–B160
 
 ---
 
@@ -1068,6 +1089,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T230 | C36 | Lock-out in the browser (automated browser test) | Playwright + Chromium on a throwaway database: 5 wrong passwords for tier2@netheret.com, then the right one (temporary test password) | Tries 1–4 "Incorrect email or password", try 5 and the right password "Too many wrong passwords. Try again in 15 minutes.", read out by screen readers | As expected; the message has `role="alert"`; no JavaScript errors. Screenshot: evidence/T230_account_locked.png | Pass |
 | T231 | C37 | Logo and skip link (automated browser test) | Playwright + Chromium on a throwaway database, logged in as manager (temporary test password): open 5 pages and look for the logo, skip link and `id="main"`; on /knowledge-base press Tab, then Enter | Logo on every page; Tab shows "Skip to main content" at the top left; Enter moves to the main content on the same page | Logo, skip link and `id="main"` on all 5 pages ✓; logo a 30×30px dark green square with a white N, hidden from screen readers ✓; no sideways scrolling ✓. Tab reaches the skip link first ✓ but it stays off the screen, 100px above the top (B157). Enter leaves the page for /main, which is a 404 (B156) | Fail |
 | T232 | C37 | Retest T231, plus high contrast, larger text and phone width | Same as T231, then Tab once more after Enter; turn on High contrast and Larger text; 375px wide screen | As T231; the next Tab lands in the main content; logo readable in every setting; no sideways scrolling | Tab: link appears 8px from the top with an amber outline ✓. Enter: stays on the page (#main) and the next Tab goes to the search box, past both menus ✓; link hides again ✓. High contrast: white N still clear on the black header ✓. Larger text: logo grows from 30px to 40px ✓. Phone: logo and name fit, no sideways scrolling ✓. No JavaScript errors. Screenshots: evidence/T232_skip_link.png, evidence/T232_logo_phone.png. Noticed: on a phone the knowledge base Search button sticks out about 13px past the article boxes (B158, minor, from C34) | Pass |
+| T233 | C38 | Ticket page: who can open it, and what it shows | Flask test client on a throwaway database: GET /tickets/1 logged out and as each of the 6 roles; open all 4 sample tickets, with NET-00003 changed to have nobody assigned; /tickets/999, /tickets/0, /tickets/abc; a ticket with HTML typed in its title and description | Logged out → /login; customer and admin 403; tier1–3 and manager 200; all details correct; "Nobody yet" when unassigned; 404 for tickets that don't exist; typed HTML shown as plain text | Exactly as expected, including all 8 details on each ticket and "Nobody yet" on NET-00003 (the LEFT JOIN works) | Pass |
+| T234 | C38 | Open a ticket from the queue, and a ticket with no deadline | Same set-up: GET /queue as tier1; GET a ticket whose `sla_due_at` is empty | Queue shows 4 refs as links to /tickets/1–4; the page opens without a deadline | Queue crashed: UndefinedError, 'dict object' has no attribute 'ticket_id' (B159). Ticket with no deadline crashed: 'None' has no attribute 'strftime' (B160) | Fail |
+| T235 | C38 | Retest T233 and T234 | Same set-up: Flask test client on a throwaway database; every role, all 4 tickets, an unassigned ticket, a ticket with no deadline, addresses that don't exist, typed HTML | As T233 and T234 | Queue opens with links to all 4 tickets ✓. Ticket with no deadline opens ✓. Logged out → /login; customer and admin 403; tier1–3 and manager 200 ✓. All 8 details correct on every ticket; "Nobody yet" when unassigned ✓. /tickets/999, /tickets/0 and /tickets/abc give 404 ✓. Typed HTML shown as plain text ✓ | Pass |
+| T236 | C38 | Open a ticket in a real browser | Playwright + Chromium on the throwaway database: log in as tier1, click NET-00001 in the queue, click the back link; 375px wide screen | Ticket page opens, back link returns to the queue, no sideways scrolling | Lands on /queue after log in; NET-00001 opens /tickets/1; back link returns to /queue; no sideways scrolling at 375px; no JavaScript errors. Screenshot: evidence/T236_ticket_page.png | Pass |
 
 ---
 
@@ -1233,3 +1258,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B156 | C37 | Skip link opens a "page not found" page instead of jumping to the content | `href="main"` has no `#`, so the browser looks for a page called /main. `#main` means "the part of this page with the id main" | Changed to `href="#main"` (T232) |
 | B157 | C37 | Skip link stays hidden when you Tab to it, and the logo's text colour isn't set | Two blanks left in style.css: `top: ____;` and `color: var(--______);`. The browser ignores values it doesn't understand, so the link stays 100px above the screen. The N is white only because it copies the header's colour | Filled in: `top: 8px;` and `color: var(--white);` (T232) |
 | B158 | C34 | On a phone, the knowledge base Search button sticks out about 13px past the article boxes (minor) | The search form stays in one row, and the label, box and button together are wider than the screen's content area | Open |
+| B159 | C38 | The ticket queue crashes (500) for all staff, so Tier 1–3 get an error straight after logging in | queue.html now uses `ticket.ticket_id` for the link, but the SELECT in `queue()` doesn't fetch `ticket_id`, so `url_for` has nothing to build the address with | Added `t.ticket_id` to the SELECT in `queue()` (T235) |
+| B160 | C38 | Ticket page would crash for a ticket with no deadline | `sla_due_at` is allowed to be empty in the database, and `None` has no `strftime`. Every ticket has a deadline at the moment, so it only showed up in testing. The line came from Claude | Changed to `{{ ... if ticket.sla_due_at else "Not set" }}` (T235) |

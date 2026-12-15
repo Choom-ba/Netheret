@@ -171,10 +171,10 @@ If XAMPP's MySQL on the PC has a root password, `get_db()` in app.py needs it (t
 PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in). 5 wrong passwords lock the account for 15 minutes: `users.locked_until`, `MAX_FAILED_LOGINS`, `LOCK_MINUTES` and `save_login_attempt()` in app.py. T225–T230, B153–B155. Commit 52157a3.
 **Mac:** its database needs the new column too. Run once in phpMyAdmin: `ALTER TABLE servicehub.users ADD COLUMN locked_until DATETIME NULL AFTER failed_logins;` (or drop the database and re-run schema.sql and seed.sql).
 ### C37 Logo and skip link – finished 15/12/2026 (T231–T232, B156–B157)
-Not committed yet when this was written. Open and minor: B158 (Search button sticks out on phones).
+Commit c62ec6b. Open and minor: B158 (Search button sticks out on phones).
 
-### Next: C38 Ticket details page (FR04, FR05, FR06 – all High priority)
-Staff can see the queue but can't open, assign, update or escalate a ticket. Nothing in app.py does this yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); Step 2 change status; Step 3 assign to me; Step 4 escalate to the next tier with a reason; Step 5 history from `ticket_updates`.
+### In progress (now on Step 2): C38 Ticket details page (FR04, FR05, FR06 – all High priority)
+Step 1 is finished (T233–T236, B159–B160): staff can open a ticket from the queue. They can't assign, update or escalate it yet; the `ticket_updates` table is ready, and `tickets` already has `assigned_to`, `status` and `tier`. Plan: Step 1 `/tickets/<int:ticket_id>` page with the details, and refs in the queue become links (same pattern as `job_brief()`); **Step 2 change status (given to the user 15/12/2026: `TICKET_STATUSES` list in app.py, POST on `ticket_details`, form in ticket.html)**; Step 3 assign to me; Step 4 escalate to the next tier with a reason; Step 5 history from `ticket_updates`.
 FR08 guided diagnosis isn't built either.
 
 **Next steps (pick with the user):**

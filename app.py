@@ -216,7 +216,7 @@ def queue():
     db = get_db()
     with db.cursor() as cursor:
         cursor.execute("""
-            SELECT t.ticket_ref AS ref, t.title, c.company_name AS customer,
+            SELECT t.ticket_id, t.ticket_ref AS ref, t.title, c.company_name AS customer,
                    t.priority, t.status, t.tier
             FROM tickets t
             JOIN customers c ON t.customer_id = c.customer_id
@@ -226,6 +226,34 @@ def queue():
     db.close()
 
     return render_template("staff/queue.html", tickets=tickets)
+
+@app.route("/tickets/<int:ticket_id>")
+def ticket_details(ticket_id):
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT t.ticket_id, t.ticket_ref AS ref, t.title, t.description, t.category,
+                   t.priority, t.status, t.tier, t.sla_due_at, t.created_at,
+                   c.company_name AS customer, c.contact_phone AS phone,
+                   u.full_name AS assigned_name
+            FROM tickets t
+            JOIN customers c ON t.customer_id = c.customer_id
+            LEFT JOIN users u ON t.assigned_to = u.user_id
+            WHERE t.ticket_id = %s
+        """, (ticket_id,))
+        ticket = cursor.fetchone()
+    db.close()
+
+    if ticket is None:
+        abort(404)
+
+    return render_template("staff/ticket.html", ticket=ticket)
 
 @app.route("/knowledge-base")
 def knowledge_base():
