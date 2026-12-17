@@ -55,7 +55,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
 | C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
-| C39 | 17/12/2026 | Pre-Alpha V0.39 | not yet | Guided diagnosis (in progress) |
+| C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99 (step 1) | Guided diagnosis (in progress) |
 
 ---
 
@@ -873,22 +873,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C39 – Guided diagnosis (in progress)
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** not yet
-**Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new)
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** step 1 "Guided diagnosis steps and new request fix" (11eff99); step 2 not yet
+**Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new), static/css/style.css
 
 **What changed (step 1: show one step at a time) – finished 17/12/2026 (T249–T250)**
 - Knowledge base articles now have four steps each, one per line, in seed.sql.
 - New page `/knowledge-base/<int:article_id>/guide` (function `guide`) for tier1–3 and the manager. It splits the article into steps and shows the one in the address (`?step=2`). 404 for a missing or unapproved article, or a step that doesn't exist.
 - "Start the guide" link on every article.
-- Still to come: Yes / No buttons and what to do when nothing worked (step 2).
 - Also removes two lines left over from C36 that crashed new requests (B169).
+
+**What changed (step 2: Yes / No) – finished 17/12/2026 (T252)**
+- "Did this fix it?" with two buttons on every step. No goes to the next step; after the last step it shows "None of the steps worked" and tells staff to escalate. Yes shows "Problem fixed". The answer is passed in the address (`?result=`).
+- style.css: `.button-link` makes a link look like a button, with the same focus outline; `.answers` puts the two side by side.
+- Still to come: a link from a ticket to the right guide (step 3).
 
 **Why:** FR08 (High) – the design asks for a guided knowledge base that takes staff through a fix with Yes / No questions.
 
 **Sources**
 - Claude (AI tutor) wrote the route, the page, the link and the article steps, with blanks for me to fill in, and tried them on a separate copy first. I put them in place, filled in all four blanks correctly, removed the two leftover lines and ran the SQL on my own database. Claude ran the tests.
+- Step 2: Claude wrote the two app.py lines, the Yes / No block and the CSS with three blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (one needed correcting: B170). Claude ran the tests.
 
-**Tests:** T248–T250 · **Bugs:** B169
+**Tests:** T248–T252 · **Bugs:** B169–B170
 
 ---
 
@@ -1151,6 +1156,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T248 | C39 | Customer sends a new request | Flask test client on a throwaway database as the customer: Printer / No / "Printer is jammed" / a 44-character description | Saved as NET-00005 with High priority; back to My tickets with a message | Crashed: NameError, name '____' is not defined (B169). Nothing was saved. Found by reading app.py. It had been broken since C36, because the tests after C36 didn't send a new request | Fail |
 | T249 | C39 | Retest T248, and the guide page | Flask test client on a throwaway database, logging in for real: send a new request; open the guide logged out and as each of the 6 roles; steps 1, 2, 4, 0, -1, 5, "abc" and empty; a missing article; an unapproved article; HTML in a step | Request saved. Logged out → /login; customer and admin 403; tier1–3 and manager see the right step; 404 for steps and articles that don't exist or aren't approved | New request saved as NET-00005, High priority ✓. All 3 articles have 4 steps and a link in the knowledge base ✓. Roles correct ✓. Steps 1, 2 and 4 show the right text; 0, -1 and 5 give 404; "abc" and empty show step 1 ✓. Missing and unapproved articles 404 ✓. HTML shown as text ✓. Also checked that my own database has the new steps ✓ | Pass |
 | T250 | C39 | Guide page in a real browser | Playwright + Chromium on the throwaway database as tier1: Knowledge base → Start the guide: Printer shows offline; then ?step=2; 375px wide screen | Step 1, then step 2; no sideways scrolling | "Step 1 of 4" and "Step 2 of 4" with the right text; no sideways scrolling on the guide or the knowledge base; no JavaScript errors. Screenshot: evidence/T250_guide_step.png | Pass |
+| T251 | C39 | "Did this fix it?" buttons | Playwright + Chromium on a throwaway database as tier1, keyboard only: press No on all 4 steps of "Printer shows offline", then press Yes; 375px wide screen; run T249 again | No goes through steps 2, 3 and 4, then "None of the steps worked"; Yes shows "Problem fixed" | No works on every step and ends on "None of the steps worked" ✓. Last button says "No, still broken" ✓. Buttons 39px tall with the green focus outline; no sideways scrolling; T249 passes again ✓. Yes goes back to step 1 instead of "Problem fixed" (B170) | Fail |
+| T252 | C39 | Retest T251 | Same set-up as T251, and T249 again | As T251 | Yes shows "Problem fixed" ✓. No goes through all 4 steps to "None of the steps worked" ✓. Works with the keyboard; buttons 39px tall with a clear focus outline; no sideways scrolling; no JavaScript errors ✓. T249 passes again ✓. Screenshot: evidence/T252_guide_yes_no.png | Pass |
 
 ---
 
@@ -1327,3 +1334,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B167 | C38 | The reason box starts with the word "None" in it, and shows the error message instead of what was typed | escalate.html puts `{{ error }}` inside the `<textarea>` instead of `{{ reason }}`. `error` is `None` until something goes wrong | Changed to `{{ reason }}` (T243) |
 | B168 | C38 | Changing a ticket's status crashes (500) and nothing is saved | The new INSERT in `ticket_details` uses `status`, but there is no variable with that name in app.py. The chosen status is in `new_status` | Changed to `new_status` (T246) |
 | B169 | C36 | Customers can't send a new request: the page crashes (500) | Two practice lines from C36, `MAX_FAILED_LOGINS = ____` and `LOCK_MINUTES = ____`, were left inside `new_request()`. The finished lines are at the top of app.py. Claude's checks after C36 missed it | Deleted both lines (T249) |
+| B170 | C39 | "Yes, it's fixed" goes back to step 1 instead of showing "Problem fixed" | The link sends `result='answers'`, which is the name of the CSS class. The page only checks for `"fixed"` and `"not-fixed"`, so it falls through to the `else` and shows the first step | Changed to `result='fixed'` (T252) |

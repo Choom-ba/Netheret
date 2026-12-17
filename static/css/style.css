@@ -136,9 +136,24 @@ button {
     cursor: pointer;
 }
 
-input:focus-visible, button:focus-visible, textarea:focus-visible {
+input:focus-visible, button:focus-visible, textarea:focus-visible, .button-link:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+.answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.button-link {
+    background: var(--primary);
+    color: var(--white);
+    padding: 10px 16px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
 }
 
 .error { 

@@ -422,11 +422,12 @@ def guide(article_id):
 
     steps = article["steps"].splitlines()
     step = request.args.get("step", 1, type=int)
+    result = request.args.get("result", "")
 
     if step < 1 or step > len(steps):
         abort(404)
 
-    return render_template("staff/guide.html", article=article, step=step, total=len(steps), instruction=steps[step - 1])
+    return render_template("staff/guide.html", article=article, step=step, total=len(steps), instruction=steps[step - 1], result=result)
 
 @app.route("/settings")
 def settings():

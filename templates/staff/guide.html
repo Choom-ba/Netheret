@@ -3,7 +3,24 @@
     {% block title %}{{ article.title }}, step {{ step }}{% endblock %}
     {% block content %}
     <h1>{{ article.title }}</h1>
+    {% if result == "fixed" %}
+    <h2>Problem fixed</h2>
+    <p>Open the ticket and change its status to Resolved.</p>
+    {% elif result == "not-fixed" %}
+    <h2>None of the steps worked</h2>
+    <p>Open the ticket and escalate it to the next tier. Say which steps you tried.</p>
+    {% else %}
     <h2>Step {{ step }} of {{ total }}</h2>
     <p>{{ instruction }}</p>
+    <h3>Did this fix it?</h3>
+    <p class="answers">
+        <a class="button-link" href="{{ url_for('guide', article_id=article.article_id, result='fixed') }}">Yes, it's fixed</a>
+        {% if step < total %}
+        <a class="button-link" href="{{ url_for('guide', article_id=article.article_id, step=step + 1) }}">No, next step</a>
+        {% else %}
+        <a class="button-link" href="{{ url_for('guide', article_id=article.article_id, result='not-fixed') }}">No, still broken</a>
+        {% endif %}
+    </p>
+    {% endif %}
     <a href="{{ url_for('knowledge_base') }}">Back to the knowledge base</a>
     {% endblock %}
