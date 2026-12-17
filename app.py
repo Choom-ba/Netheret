@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, session, redirect, url_for, abort, flash
+from flask import Flask, render_template, request, session, redirect, url_for, abort, flash, g
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.security import check_password_hash 
 import pymysql
@@ -21,13 +21,21 @@ app.config["WTF_CSRF_TIME_LIMIT"] = None
 CSRFProtect(app)
 
 def get_db():
-    return pymysql.connect(
+    conections = pymysql.connect(
         host="localhost",
         user="root",
         password="",
         database="servicehub",
         cursorclass=pymysql.cursors.DictCursor,
     )
+    g.setdefault("connections", []).append(db)
+    return g.setdefault
+
+@app.teardown_request
+def close_db(error):
+    for db in g.pop("connections", []):
+        if db.open:
+            db.close()
 
 def save_login_attempt(user_id, failed_logins, locked_until):
     db = get_db()
