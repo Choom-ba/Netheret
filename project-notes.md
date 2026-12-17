@@ -196,6 +196,7 @@ A 500 page ("Something went wrong"), debug mode switched on from `.env` (`FLASK_
 
 ### Next: C45 automated tests with pytest (Step 1 given to the user 17/12/2026)
 pytest.ini, tests/conftest.py (builds `servicehub_test` from schema.sql and seed.sql, gives everyone a made-up password, points `get_db` at it, drops it after each test) and tests/test_login.py. conftest.py is written by Claude. Step 2: tests for tickets. Step 3: new requests, guides, scheduler, security log. Run with `venv\Scripts\python -m pytest -v`; MySQL must be on.
+**Status 17/12/2026:** Step 1 finished. T271 fail, T272 pass (4 passed). B178–B181 closed; the user asked Claude to make the B179–B181 fixes, and that's logged. Next: Step 2, ticket tests. C44 and C45 Step 1 still need committing.
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 

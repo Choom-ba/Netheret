@@ -1008,6 +1008,30 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
+### C45 – Automated tests with pytest
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.45 · **Commit:** not yet
+**Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py
+
+**What changed (Step 1)**
+- `pytest` added to requirements.txt and installed in the venv.
+- `pytest.ini` tells pytest where the app and the tests are.
+- `tests/conftest.py` builds a separate `servicehub_test` database from schema.sql and seed.sql for each test, gives every account a made-up password, and deletes the database afterwards. It also has a pretend browser (`client`) and a `login` helper. The real database is never used.
+- `tests/test_login.py` has 4 tests: right password, wrong password, lock-out after 5 wrong tries, and a customer refused from the queue.
+
+**Why:** one command now tests the app in a couple of seconds, so I can check nothing broke after every change. This is Week 7 of the plan.
+
+**Sources**
+- pytest (MIT licence), https://docs.pytest.org
+- Claude (AI tutor) wrote conftest.py and pytest.ini in full, and test_login.py with 4 blanks, and tried them on a separate copy first (4 passed; with the lock-out and role check broken on purpose, 2 failed as they should). I made the files and filled in the blanks. Claude ran the tests.
+- One of Claude's hints pointed to the wrong line of app.py (B180).
+- When I asked, Claude made the fixes for B179–B181 in test_login.py and renamed the `Tests` folder to `tests`.
+
+**Step 1 finished 17/12/2026 (T272).** Steps 2 and 3 still to do.
+
+**Tests:** T271–T272 · **Bugs:** B178–B181
+
+---
+
 ## Test Log
 
 **How the tests were run**
@@ -1287,6 +1311,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T268 | C43 | Run every older test again, and check debug mode | Security log, CSRF, secret key, ticket, guide and new request tests on the throwaway database; read the settings without displaying the key | All pass; debug mode on for my PC | All pass ✓. Debug mode is off, because `.env` has no `FLASK_DEBUG` line (B176). The app still works | Pass, with B176 to fix |
 | T269 | C44 | Red borders on every form | Playwright + Chromium on a throwaway database: send the log in and new request forms empty, then with one field fixed; a short escalation reason; an incomplete job sheet | Only the wrong fields get a red border, and it goes when the field is fixed; no JavaScript errors | Errors sent back by the server get a red border on log in, escalate and the job sheet ✓. When the log in or new request form is sent, JavaScript stops with "____ is not defined" (B177), so the browser's own check no longer stops the form. The server still refuses it | Fail |
 | T270 | C44 | Retest T269, and send every form properly | Same set-up as T269; then T258 and T262 again (all 7 forms and the password check in Chromium) | As T269; correct forms still send | No red borders when a page first opens ✓. Empty log in and new request forms: every wrong text field goes red, the form isn't sent and the cursor jumps to the first one ✓. A fixed field loses its red border ✓. Escalate and job sheet errors from the server go red ✓. All 7 forms still send; no JavaScript errors ✓. Screenshot: evidence/T270_red_borders.png | Pass |
+| T271 | C45 | Run the first automated tests | `venv\Scripts\python -m pytest -v` with XAMPP MySQL on. Then on a separate copy with the set-up file renamed, to see what the blanks do | 4 passed | Project: 4 errors, "fixture 'login' not found", because the set-up file is called `confest.py` (B178). Copy: lock-out test passed ✓; tier 1 test failed, got `/queue` not `/dashboard` (B179); wrong password test failed, page says "Incorrect email or password" (B180); customer test failed, got 403 not 1 (B181). `servicehub_test` deleted afterwards; real database not touched | Fail |
+| T272 | C45 | Retest T271 after the fixes | `venv\Scripts\python -m pytest -v` on the project with XAMPP MySQL on; then list the databases | 4 passed; only `servicehub` left | 4 passed in 1.66s ✓. Only `servicehub` is left, so the test database was deleted ✓ | Pass |
 
 ---
 
@@ -1471,3 +1497,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B175 | C42 | The 403 page crashes (500) instead of showing "Access denied", and nothing is recorded | The 403 handler calls `db.fetchall()`. `fetchall` belongs to the cursor and is for reading rows after a SELECT. After an INSERT the change has to be saved with `db.commit()` | Changed to `db.commit()` (T264) |
 | B176 | C43 | Debug mode is off on my PC, so the app doesn't restart by itself after a change or show what went wrong | The line `FLASK_DEBUG=1` isn't in `.env`. It's a setting for my PC only, so the website isn't affected | Added `FLASK_DEBUG=1` to `.env` and checked that debug mode is on |
 | B177 | C44 | The browser's check on the log in and new request forms has stopped working | Two blanks, `____();`, were left in validation.js. JavaScript looks for a function called `____`, can't find it and stops before `event.preventDefault()` | Both changed to `markErrors();` (T270) |
+| B178 | C45 | Every test stops with "fixture 'login' not found" | The set-up file is called `confest.py`. pytest only reads a file called exactly `conftest.py`, so it never finds `client` or `login` | Renamed to `conftest.py`, and the folder `Tests` to `tests` (T272) |
+| B179 | C45 | The right password test fails: expected `/dashboard`, got `/queue` | Blank 1 was `/dashboard`. In app.py tier 1, 2 and 3 go to the queue; only the manager and admin go to the dashboard | Claude changed it to `/queue` when I asked (T272) |
+| B180 | C45 | The wrong password test fails | Claude's hint said line 77 of app.py, but line 77 is the lock-out message. The wrong password message is on line 80: "Incorrect email or password". The blank was copied correctly from the wrong line | Claude changed it to `Incorrect email or password` (T272) |
+| B181 | C45 | The customer test fails: expected 1, got 403 | Blank 4 was `1`. "Access denied" is status code 403 | Claude changed it to `403` when I asked (T272) |
