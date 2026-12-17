@@ -58,8 +58,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5, a93d92e | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
 | C40 | 17/12/2026 | Pre-Alpha V0.40 | 44bb9bf | CSRF protection on every form (finished 17/12/2026) |
 | C41 | 17/12/2026 | Pre-Alpha V0.41 | efcfa1d | Secret key out of the code, and spaces in passwords (finished 17/12/2026) |
-| C42 | 17/12/2026 | Pre-Alpha V0.42 | not yet | Security log: refused pages are recorded (finished 17/12/2026) |
-| C43 | 17/12/2026 | Pre-Alpha V0.43 | not yet | Error page, debug mode off by default, booking date and phone Search button (finished 17/12/2026) |
+| C42 | 17/12/2026 | Pre-Alpha V0.42 | 85e6b2e | Security log: refused pages are recorded (finished 17/12/2026) |
+| C43 | 17/12/2026 | Pre-Alpha V0.43 | 85e6b2e | Error page, debug mode off by default, booking date and phone Search button (finished 17/12/2026) |
+| C44 | 17/12/2026 | Pre-Alpha V0.44 | not yet | Red borders on fields with errors (finished 17/12/2026) |
 
 ---
 
@@ -948,7 +949,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C42 – Security log
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.42 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.42 · **Commit:** "Security log, error page and small fixes" (85e6b2e)
 **Files:** app.py, database/schema.sql, templates/base.html, templates/staff/access_log.html (new)
 
 **What changed**
@@ -968,7 +969,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C43 – Error page and small fixes
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.43 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.43 · **Commit:** "Security log, error page and small fixes" (85e6b2e)
 **Files:** app.py, templates/500.html (new), static/css/style.css, .env.example, .env (not on GitHub)
 
 **What changed**
@@ -985,6 +986,25 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 17/12/2026.**
 
 **Tests:** T266–T268 · **Bugs:** B146, B158 and B176
+
+---
+
+### C44 – Red borders on fields with errors
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.44 · **Commit:** not yet
+**Files:** static/js/validation.js, static/css/style.css
+
+**What changed**
+- New JavaScript function `markErrors()`: any field whose error message has text in it gets `aria-invalid="true"`. It runs when a page opens and when the log in and new request forms are checked.
+- style.css gives those fields a red border. Screen readers also say that the field is wrong.
+
+**Why:** the design asks for a red border as well as the message, and `aria-invalid` helps people who can't see the border (WCAG 2.2, 3.3.1 and 4.1.2).
+
+**Sources**
+- Claude (AI tutor) wrote the function, the two calls and the CSS with three blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (one was left empty in two places: B177). Claude ran the tests.
+
+**Finished 17/12/2026 (T270).**
+
+**Tests:** T269–T270 · **Bugs:** B177
 
 ---
 
@@ -1265,6 +1285,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T266 | C43 | Booking message shows a UK date | Playwright + Chromium on a throwaway database as tier1: book an engineer for 11/01/2027, 09:00 to 10:00 | "Engineer booked for 11/01/2027 09:00–10:00" | As expected | Pass |
 | T267 | C43 | Search button on phones, and the error page | Chromium at 320, 375, 700, 701 and 1280px wide; then delete the throwaway database while the app is running and open /queue | Button never goes past the articles; no sideways scrolling; "Something went wrong" with status 500 and no code shown | Button stays inside at every width ✓. Error page shown with status 500 and the phone number, with no code or database details; the home page still works ✓. Screenshots: evidence/T267_search_phone.png, evidence/T267_error_page.png | Pass |
 | T268 | C43 | Run every older test again, and check debug mode | Security log, CSRF, secret key, ticket, guide and new request tests on the throwaway database; read the settings without displaying the key | All pass; debug mode on for my PC | All pass ✓. Debug mode is off, because `.env` has no `FLASK_DEBUG` line (B176). The app still works | Pass, with B176 to fix |
+| T269 | C44 | Red borders on every form | Playwright + Chromium on a throwaway database: send the log in and new request forms empty, then with one field fixed; a short escalation reason; an incomplete job sheet | Only the wrong fields get a red border, and it goes when the field is fixed; no JavaScript errors | Errors sent back by the server get a red border on log in, escalate and the job sheet ✓. When the log in or new request form is sent, JavaScript stops with "____ is not defined" (B177), so the browser's own check no longer stops the form. The server still refuses it | Fail |
+| T270 | C44 | Retest T269, and send every form properly | Same set-up as T269; then T258 and T262 again (all 7 forms and the password check in Chromium) | As T269; correct forms still send | No red borders when a page first opens ✓. Empty log in and new request forms: every wrong text field goes red, the form isn't sent and the cursor jumps to the first one ✓. A fixed field loses its red border ✓. Escalate and job sheet errors from the server go red ✓. All 7 forms still send; no JavaScript errors ✓. Screenshot: evidence/T270_red_borders.png | Pass |
 
 ---
 
@@ -1447,4 +1469,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B173 | C41 | The app won't start: 'module' object is not callable | app.py has `os()` instead of `load_dotenv()`. `os` is a module (a box of tools), not a function, so it can't be run with brackets. `.env` is also never read | Changed to `load_dotenv()` (T261) |
 | B174 | C41 | `.env.example` had my own text in it instead of the example text | The file goes on GitHub, so nothing private should be in it. Found before it was committed | Replaced with `put-your-own-long-random-key-here` (T261) |
 | B175 | C42 | The 403 page crashes (500) instead of showing "Access denied", and nothing is recorded | The 403 handler calls `db.fetchall()`. `fetchall` belongs to the cursor and is for reading rows after a SELECT. After an INSERT the change has to be saved with `db.commit()` | Changed to `db.commit()` (T264) |
-| B176 | C43 | Debug mode is off on my PC, so the app doesn't restart by itself after a change or show what went wrong | The line `FLASK_DEBUG=1` isn't in `.env`. It's a setting for my PC only, so the website isn't affected | Open |
+| B176 | C43 | Debug mode is off on my PC, so the app doesn't restart by itself after a change or show what went wrong | The line `FLASK_DEBUG=1` isn't in `.env`. It's a setting for my PC only, so the website isn't affected | Added `FLASK_DEBUG=1` to `.env` and checked that debug mode is on |
+| B177 | C44 | The browser's check on the log in and new request forms has stopped working | Two blanks, `____();`, were left in validation.js. JavaScript looks for a function called `____`, can't find it and stops before `event.preventDefault()` | Both changed to `markErrors();` (T270) |

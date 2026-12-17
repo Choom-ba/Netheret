@@ -49,6 +49,7 @@ if (form) {
         }
 
         // Stop the form being sent and jump to the first problem
+        markErrors();
         if (firstProblem) {
             event.preventDefault();
             firstProblem.focus();
@@ -91,11 +92,26 @@ if (requestForm) {
                 firstProblem = description;
             }
         }
-
         // Stop the form being sent and jump to the first problem
+        markErrors();
         if (firstProblem) {
             event.preventDefault();
             firstProblem.focus();
         }
     });
 }
+
+// Give every field with an error message a red border
+function markErrors() {
+    document.querySelectorAll(".field-error").forEach((message) => {
+        const field = document.querySelector('[aria-describedby="' + message.id + '"]');
+
+        if (field && message.textContent.trim() !== "") {
+            field.setAttribute("aria-invalid", "true");
+        } else if (field) {
+            field.removeAttribute("aria-invalid");
+        }
+    });
+}
+
+markErrors();
