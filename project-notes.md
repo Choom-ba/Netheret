@@ -178,12 +178,15 @@ Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign 
 Blanks the user got wrong more than once: the field name in `request.form.get()` (used the template's file name), and names that look alike (`status` / `new_status`, `TICKET_STATUSES` / `statuses`). Give a clear hint for those.
 
 ### C39 FR08 guided diagnosis – finished 17/12/2026 (T248–T255, B169–B171)
-`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time with Yes / No (`?result=`); the ticket page links to approved articles with the same category. Steps 1 and 2 are committed (11eff99, 6885fe5); step 3 wasn't yet when this was written. **Every High requirement now has a working version.**
+`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time with Yes / No (`?result=`); the ticket page links to approved articles with the same category. Steps 1 and 2 are committed (11eff99, 6885fe5); step 3 is a93d92e. **Every High requirement now has a working version.**
 **Mac:** its database needs the new article steps too: easiest is to drop the database and re-run schema.sql and seed.sql. (On the PC the steps were updated by hand, and `UPDATE kb_articles SET category = 'Printer' WHERE category = 'Printers';` was run.)
 **Code left, as told to the user (about 75% done on 17/12/2026, before FR08 was finished):** CSRF protection, secret key out of app.py and no password trimming, recording 403s, pytest, comments; then the small fixes.
 
-### Next: C40 CSRF protection (given to the user 17/12/2026)
+### C40 CSRF protection – finished 17/12/2026 (T256–T259, B172)
 Flask-WTF's `CSRFProtect(app)`, a hidden `csrf_token` in all 7 POST forms, and a friendly 400.html. Needs `pip install -r requirements.txt` again on the Mac. Tried on a separate copy first and it works. Source Log: Flask-WTF (BSD licence).
+
+### Next: C41 secret key and password spaces (given to the user 17/12/2026)
+python-dotenv reads `SECRET_KEY` from a `.env` file, which git ignores; `.env.example` shows what's needed. The old key is in the GitHub history, so the new one must be freshly made. **The Mac needs its own `.env`**, or the app won't start there. Also stops trimming passwords in app.py and validation.js. Never print or ask for the key.
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
@@ -191,7 +194,7 @@ Flask-WTF's `CSRFProtect(app)`, a hidden `csrf_token` in all 7 POST forms, and a
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
 3. ~~Ticket details page~~ – done (C38). 
-   ~~FR08 guided diagnosis~~ – done (C39). CSRF protection next (C40).
+   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). Secret key and password spaces next (C41).
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
 6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).

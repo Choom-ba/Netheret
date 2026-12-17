@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, session, redirect, url_for, abort, flash
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.security import check_password_hash 
 import pymysql
 from datetime import datetime, timedelta
@@ -12,6 +13,8 @@ TICKET_STATUSES = ["New", "In progress", "Scheduled", "Resolved", "Closed"]
 app = Flask(__name__)
 
 app.secret_key = "7t3rxnop§o2rm3r§p3[]rtmtoin3[§2nt2i§[nt3gme,tp'kto3[rtmr[§23mtr[23r§omrt2t0§84p7"
+app.config["WTF_CSRF_TIME_LIMIT"] = None
+CSRFProtect(app)
 
 def get_db():
     return pymysql.connect(
@@ -617,6 +620,10 @@ def access_denied(error):
 @app.errorhandler(404)
 def page_not_found(error):
     return render_template("404.html"), 404
+
+@app.errorhandler(CSRFError)
+def form_refused(error):
+    return render_template("400.html"), 400
 
 if __name__ == "__main__":
     app.run(debug=True)

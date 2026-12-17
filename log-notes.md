@@ -55,7 +55,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
 | C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
-| C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5 (steps 1 and 2) | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
+| C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5, a93d92e | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
+| C40 | 17/12/2026 | Pre-Alpha V0.40 | not yet | CSRF protection on every form (finished 17/12/2026) |
 
 ---
 
@@ -873,7 +874,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C39 – Guided diagnosis
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** step 1 "Guided diagnosis steps and new request fix" (11eff99); step 2 "Guided diagnosis yes and no" (6885fe5); step 3 not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** step 1 "Guided diagnosis steps and new request fix" (11eff99); step 2 "Guided diagnosis yes and no" (6885fe5); step 3 "Link tickets to guides" (a93d92e)
 **Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new), templates/staff/ticket.html, static/css/style.css
 
 **What changed (step 1: show one step at a time) – finished 17/12/2026 (T249–T250)**
@@ -898,6 +899,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Step 3: Claude wrote the SELECT, the list and the SQL update with three blanks, and tried them on a separate copy first. I put them in place and filled in all three blanks correctly (one line had the wrong indentation: B171). Claude ran the tests.
 
 **Tests:** T248–T255 · **Bugs:** B169–B171
+
+---
+
+### C40 – CSRF protection
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.40 · **Commit:** not yet
+**Files:** app.py, requirements.txt, templates/400.html (new), templates/login.html, templates/customer/new_request.html, templates/staff/ticket.html, templates/staff/escalate.html, templates/staff/job_brief.html, templates/staff/scheduler.html
+
+**What changed**
+- Flask-WTF's `CSRFProtect(app)` checks every form that saves something. Each of the 7 forms sends a hidden token that other websites can't see.
+- A form with a missing or wrong token is refused, nothing is saved, and the new 400.html page explains what to do.
+- `WTF_CSRF_TIME_LIMIT = None`: the token lasts as long as the log in, so nobody loses a long form after an hour.
+
+**Why:** the design's non-functional requirements (High) ask for CSRF protection. Without it, another website could make a logged-in person's browser change a ticket.
+
+**Sources**
+- Flask-WTF 1.3.0 and WTForms 3.3.2 (https://flask-wtf.readthedocs.io, BSD licence): used as a library, not copied.
+- Claude (AI tutor) wrote the app.py lines, the 400 page and the hidden field with three blanks, and tried them on a separate copy first. I put them in place, filled in all three blanks correctly and added the field to all 7 forms. Claude ran the tests.
+
+**Finished 17/12/2026 (T259).**
+
+**Tests:** T256–T259 · **Bugs:** B172
 
 ---
 
@@ -1165,6 +1187,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T253 | C39 | Guides on the ticket page | Flask test client on a throwaway database as tier1, and Chromium: open all 4 tickets and a missing one; an unapproved article; two articles in one category; run the tests for the ticket page, status, assign, escalate, history and guides again | NET-00001 to NET-00003 each show the matching guide; NET-00004 (Network) shows none; all the older tests still pass | Every ticket page crashes when it's opened: TypeError, the view function for 'ticket_details' did not return a valid response (B171). Missing ticket still 404 ✓. Saving a status, assigning and escalating still save ✓. The guide pages still work ✓. My own database has the new category ✓ | Fail |
 | T254 | C39 | Retest T253 | Same set-up as T253, with all the older ticket and guide tests again | As T253 | NET-00001 shows "Printer shows offline", NET-00002 "Email not syncing on phone", NET-00003 "Reset a user's password"; NET-00004 shows no section ✓. Each link opens its guide ✓. Unapproved articles hidden; two articles in one category both show; HTML shown as text ✓. Missing ticket 404 ✓. Ticket page, status, assign, escalate, history, guide and new request tests all pass ✓ | Pass |
 | T255 | C39 | Guides on the ticket page in a real browser | Playwright + Chromium on the throwaway database as tier1: open NET-00001, click the guide, then open NET-00004; 375px wide screen | Link opens the guide at step 1; no section on NET-00004; no sideways scrolling | As expected; no JavaScript errors. The first try failed because the test script clicked the ticket's description, which has the same words; the script was changed to click the link. Screenshot: evidence/T255_ticket_guides.png | Pass |
+| T256 | C40 | Start the app with the project's own Python (venv) | `venv/Scripts/python`, load app.py | The app starts | ModuleNotFoundError: No module named 'flask_wtf' (B172) | Fail |
+| T257 | C40 | All 7 forms with no token, a wrong token, someone else's token and the right token | Flask test client on a throwaway database, logging in for real as customer, tier1, tier2 and tier3. Run in a separate environment with Flask-WTF, because of B172. All the older ticket, guide and new request tests run again with the check turned off | Only the right token is accepted; the others give the "Please try again" page and save nothing | No token, a wrong token and someone else's token all give 400 and nothing is saved ✓. All 7 forms work with the right token ✓. Every form has a token ✓. The older tests give the same results as before ✓ | Pass |
+| T258 | C40 | Use every form in a real browser, and send one from another page | Playwright + Chromium on the throwaway database, in the same separate environment: log in, new request, assign, status, escalate, scheduler and job sheet; then a fake "Win a prize" form that tries to close NET-00001 | All 7 forms work as normal; the fake form is refused | All 7 forms work with their usual messages ✓. The fake form shows "Please try again" and the ticket isn't closed ✓. Screenshot: evidence/T258_form_refused.png | Pass |
+| T259 | C40 | Run T256 to T258 again with the project's own venv | Same as T256, T257 and T258, after installing Flask-WTF 1.3.0 | The app starts; same results as T257 and T258 | The app starts ✓. No token, a wrong token and someone else's token are all refused and nothing is saved ✓. All 7 forms work, with the test client and in Chromium ✓. The fake form is refused ✓. Older ticket, guide and new request tests pass ✓ | Pass |
 
 ---
 
@@ -1343,3 +1369,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B169 | C36 | Customers can't send a new request: the page crashes (500) | Two practice lines from C36, `MAX_FAILED_LOGINS = ____` and `LOCK_MINUTES = ____`, were left inside `new_request()`. The finished lines are at the top of app.py. Claude's checks after C36 missed it | Deleted both lines (T249) |
 | B170 | C39 | "Yes, it's fixed" goes back to step 1 instead of showing "Problem fixed" | The link sends `result='answers'`, which is the name of the CSS class. The page only checks for `"fixed"` and `"not-fixed"`, so it falls through to the `else` and shows the first step | Changed to `result='fixed'` (T252) |
 | B171 | C39 | Every ticket page crashes (500) when it's opened | The last line of `ticket_details` has 8 spaces in front of it instead of 4, so it's inside `if request.method == "POST":`. Opening a page is a GET, so Python skips it and the function ends without returning a page | Moved the line left to 4 spaces (T254) |
+| B172 | C40 | The app won't start: No module named 'flask_wtf' | Flask-WTF is listed in requirements.txt but hasn't been installed in the project's venv yet | Ran `pip install -r requirements.txt` in the venv (T259) |

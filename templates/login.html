@@ -7,6 +7,7 @@
     <p role="alert" class="error" >{{error}}</p>
     {% endif %}
     <form id="login-form" method="post" action="{{url_for('login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="email">Email address</label>
         <input aria-describedby="email-error" type="email" id="email" name="email">
         <p class="field-error" id="email-error">{{errors.email}}</p>

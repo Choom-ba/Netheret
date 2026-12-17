@@ -19,6 +19,7 @@
     </dl>
     <h2>Job sheet</h2>
     <form method="post" action="{{ url_for('job_brief', job_id=job.job_id)}}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="work">Work carried out</label>
         <textarea id="work" name="work" rows="5" aria-describedby="work-error">{{ work }}</textarea>
         <p class="field-error" id="work-error">{{ errors.work }}</p>

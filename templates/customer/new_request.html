@@ -4,6 +4,7 @@
     {% block content %}
     <h1>Log a new request</h1>
     <form id="request-form" method="post" action="{{url_for('new_request')}}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <fieldset>
             <legend>What is the problem about?</legend>
             {% for option in ["Printer", "Email", "Network", "Accounts", "Other"] %}

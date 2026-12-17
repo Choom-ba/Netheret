@@ -33,6 +33,7 @@
     {% endif %}
     {% if ticket.assigned_to != session.user_id %}
     <form method="post" action="{{ url_for('assign_ticket', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Assign to me</button>
     </form>
     {% endif %}
@@ -41,6 +42,7 @@
     {% endif %}
     <h2>Change the status</h2>
     <form method="post" action="{{ url_for('ticket_details', ticket_id=ticket.ticket_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="status">New status</label>
         <select id="status" name="status" aria-describedby="status-error">
             {% for status in statuses %}
