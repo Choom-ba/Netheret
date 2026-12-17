@@ -41,7 +41,7 @@ if (form) {
         }
 
         // Password check
-        if (password.value.trim().length < 12) {
+        if (password.value.length < 12) {
             passwordError.textContent = "Your password must be at least 12 characters";
             if (firstProblem === null) {
                 firstProblem = password;

@@ -56,7 +56,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
 | C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
 | C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5, a93d92e | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
-| C40 | 17/12/2026 | Pre-Alpha V0.40 | not yet | CSRF protection on every form (finished 17/12/2026) |
+| C40 | 17/12/2026 | Pre-Alpha V0.40 | 44bb9bf | CSRF protection on every form (finished 17/12/2026) |
+| C41 | 17/12/2026 | Pre-Alpha V0.41 | not yet | Secret key out of the code, and spaces in passwords (finished 17/12/2026) |
 
 ---
 
@@ -903,7 +904,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C40 – CSRF protection
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.40 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.40 · **Commit:** "CSRF protection" (44bb9bf)
 **Files:** app.py, requirements.txt, templates/400.html (new), templates/login.html, templates/customer/new_request.html, templates/staff/ticket.html, templates/staff/escalate.html, templates/staff/job_brief.html, templates/staff/scheduler.html
 
 **What changed**
@@ -920,6 +921,27 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 17/12/2026 (T259).**
 
 **Tests:** T256–T259 · **Bugs:** B172
+
+---
+
+### C41 – Secret key out of the code, and spaces in passwords
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.41 · **Commit:** not yet
+**Files:** app.py, requirements.txt, static/js/validation.js, .env (not on GitHub), .env.example (new)
+
+**What changed**
+- The secret key is read from a `.env` file, which git ignores, instead of being written in app.py. A new random key was made, because the old one can still be seen in old commits.
+- `.env.example` shows what `.env` needs, without the real key.
+- Log in no longer cuts spaces off the password, in app.py or in validation.js. The email is still trimmed.
+
+**Why:** anyone with the secret key could make a fake log in cookie. A space can be part of a real password, so trimming it would lock that person out.
+
+**Sources**
+- python-dotenv 1.2.4 (https://pypi.org/project/python-dotenv/, BSD licence): used as a library, not copied.
+- Claude (AI tutor) wrote the new lines with two blanks, and tried them on a separate copy first. I made the key and the files, put the code in place and filled in the blanks (one needed correcting: B173). Claude ran the tests and never displayed the key.
+
+**Finished 17/12/2026 (T261–T262).**
+
+**Tests:** T260–T262 · **Bugs:** B173–B174
 
 ---
 
@@ -1191,6 +1213,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T257 | C40 | All 7 forms with no token, a wrong token, someone else's token and the right token | Flask test client on a throwaway database, logging in for real as customer, tier1, tier2 and tier3. Run in a separate environment with Flask-WTF, because of B172. All the older ticket, guide and new request tests run again with the check turned off | Only the right token is accepted; the others give the "Please try again" page and save nothing | No token, a wrong token and someone else's token all give 400 and nothing is saved ✓. All 7 forms work with the right token ✓. Every form has a token ✓. The older tests give the same results as before ✓ | Pass |
 | T258 | C40 | Use every form in a real browser, and send one from another page | Playwright + Chromium on the throwaway database, in the same separate environment: log in, new request, assign, status, escalate, scheduler and job sheet; then a fake "Win a prize" form that tries to close NET-00001 | All 7 forms work as normal; the fake form is refused | All 7 forms work with their usual messages ✓. The fake form shows "Please try again" and the ticket isn't closed ✓. Screenshot: evidence/T258_form_refused.png | Pass |
 | T259 | C40 | Run T256 to T258 again with the project's own venv | Same as T256, T257 and T258, after installing Flask-WTF 1.3.0 | The app starts; same results as T257 and T258 | The app starts ✓. No token, a wrong token and someone else's token are all refused and nothing is saved ✓. All 7 forms work, with the test client and in Chromium ✓. The fake form is refused ✓. Older ticket, guide and new request tests pass ✓ | Pass |
+| T260 | C41 | Start the app with the key in `.env` | Project's venv on a throwaway database; check the `.env` file without displaying the key | The app starts and uses the key from `.env`; the key isn't in app.py or on GitHub | `.env` has a 64-character key and git ignores it ✓. The key isn't in app.py ✓. The app doesn't start: TypeError, 'module' object is not callable (B173) | Fail |
+| T261 | C41 | Retest T260, and passwords with spaces | Project's venv on a throwaway database: log in with the normal password, the same one with spaces added, an email with spaces, a password that really has spaces, 11 characters and empty; then every form with and without its token, and all the older ticket, guide and new request tests | The app uses the key from `.env`; spaces in a password count; spaces around an email don't; nothing else changes | 64-character key read from `.env`, not in app.py, never in a commit ✓. A password with real spaces works, and the same one without them is refused ✓. Spaces around the email are still ignored ✓. 11 characters and empty are refused ✓. All forms and older tests pass ✓. `.env.example` has only the example text ✓ | Pass |
+| T262 | C41 | Password check in a real browser | Playwright + Chromium: 11 characters; 12 characters made of a word with spaces around it; the right password | 11 refused by the page; 12 sent to the server; the right one logs in | 11: "Your password must be at least 12 characters". 12 with spaces: sent, then "Incorrect email or password". Right password: ticket queue | Pass |
 
 ---
 
@@ -1370,3 +1395,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B170 | C39 | "Yes, it's fixed" goes back to step 1 instead of showing "Problem fixed" | The link sends `result='answers'`, which is the name of the CSS class. The page only checks for `"fixed"` and `"not-fixed"`, so it falls through to the `else` and shows the first step | Changed to `result='fixed'` (T252) |
 | B171 | C39 | Every ticket page crashes (500) when it's opened | The last line of `ticket_details` has 8 spaces in front of it instead of 4, so it's inside `if request.method == "POST":`. Opening a page is a GET, so Python skips it and the function ends without returning a page | Moved the line left to 4 spaces (T254) |
 | B172 | C40 | The app won't start: No module named 'flask_wtf' | Flask-WTF is listed in requirements.txt but hasn't been installed in the project's venv yet | Ran `pip install -r requirements.txt` in the venv (T259) |
+| B173 | C41 | The app won't start: 'module' object is not callable | app.py has `os()` instead of `load_dotenv()`. `os` is a module (a box of tools), not a function, so it can't be run with brackets. `.env` is also never read | Changed to `load_dotenv()` (T261) |
+| B174 | C41 | `.env.example` had my own text in it instead of the example text | The file goes on GitHub, so nothing private should be in it. Found before it was committed | Replaced with `put-your-own-long-random-key-here` (T261) |

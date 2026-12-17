@@ -185,8 +185,11 @@ Blanks the user got wrong more than once: the field name in `request.form.get()`
 ### C40 CSRF protection – finished 17/12/2026 (T256–T259, B172)
 Flask-WTF's `CSRFProtect(app)`, a hidden `csrf_token` in all 7 POST forms, and a friendly 400.html. Needs `pip install -r requirements.txt` again on the Mac. Tried on a separate copy first and it works. Source Log: Flask-WTF (BSD licence).
 
-### Next: C41 secret key and password spaces (given to the user 17/12/2026)
+### C41 secret key and password spaces – finished 17/12/2026 (T260–T262, B173–B174)
 python-dotenv reads `SECRET_KEY` from a `.env` file, which git ignores; `.env.example` shows what's needed. The old key is in the GitHub history, so the new one must be freshly made. **The Mac needs its own `.env`**, or the app won't start there. Also stops trimming passwords in app.py and validation.js. Never print or ask for the key.
+
+### Next: C42 record 403s (FR02/FR17, given to the user 17/12/2026)
+New `access_log` table, the 403 handler adds a row, and a "Security log" page (`/access-log`) for the manager and admin. **The Mac's database needs the new table too**, or every 403 page crashes there.
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
@@ -194,7 +197,7 @@ python-dotenv reads `SECRET_KEY` from a `.env` file, which git ignores; `.env.ex
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
 3. ~~Ticket details page~~ – done (C38). 
-   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). Secret key and password spaces next (C41).
+   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). ~~Secret key and password spaces~~ – done (C41). Recording 403s next (C42).
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
 6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
@@ -209,9 +212,7 @@ Then Week 7: pytest automated tests; Week 8: screencast, packaging.
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).
 
 **Known gaps vs the design (fix in week 5–6 or sooner)**
-- `app.py` and validation.js `.strip()`/`.trim()` the password. Spaces can be part of a real password, so only the email should be trimmed.
 - If a page crashes halfway through a save, its database connection isn't closed, so the ticket can stay locked until the app restarts (seen in T245). `try … finally: db.close()` would fix it.
-- `app.secret_key` is written in app.py and committed to GitHub. Before submission it should come from an environment variable.
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
 - Not built yet from the design: red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.
