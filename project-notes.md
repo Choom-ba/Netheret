@@ -174,10 +174,14 @@ PC set-up is done (PyMySQL installed, `servicehub` created, all 6 users log in).
 Commit c62ec6b. Open and minor: B158 (Search button sticks out on phones).
 
 ### C38 Ticket details page (FR04, FR05, FR06) – finished 15/12/2026 (T233–T247, B159–B168)
-Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign it to themselves (`/tickets/<id>/assign`, POST only), escalate it with a reason (`/tickets/<id>/escalate`) and see its history from `ticket_updates`. Steps 1 to 4 are committed (8c4c1b6, 49ecb85); step 5 wasn't committed yet when this was written.
+Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign it to themselves (`/tickets/<id>/assign`, POST only), escalate it with a reason (`/tickets/<id>/escalate`) and see its history from `ticket_updates`. Commits 8c4c1b6, 49ecb85, c58feb1.
 Blanks the user got wrong more than once: the field name in `request.form.get()` (used the template's file name), and names that look alike (`status` / `new_status`, `TICKET_STATUSES` / `statuses`). Give a clear hint for those.
 
-### Next: C39 FR08 guided diagnosis (the only High requirement not started). Suggested to the user 15/12/2026.
+### In progress (now on Step 2): C39 FR08 guided diagnosis (Step 1 finished 17/12/2026, T249–T250, B169 fixed)
+`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time. Step 1: the article steps (one per line) in seed.sql and in the database, the `guide` route, guide.html, a link on each article. Step 2 (given to the user 17/12/2026): "Did this fix it?" Yes / No and what to do when nothing worked, using `?result=` in guide.html. Step 3: a link from the ticket page to the right guide (careful: the ticket category is `Printer` but the article's is `Printers`).
+**Mac:** its database needs the new article steps too: run the three `UPDATE kb_articles` lines from this step, or drop the database and re-run schema.sql and seed.sql.
+**Code left, as told to the user (about 75% done):** FR08, CSRF protection, secret key out of app.py and no password trimming, recording 403s, pytest, comments; then the small fixes.
+**Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
 **Next steps (pick with the user):**
 1. ~~Account lock-out~~ – done (C36).

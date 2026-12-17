@@ -20,9 +20,9 @@ INSERT INTO tickets (ticket_ref, customer_id, assigned_to, title, description, c
 ('NET-00004', 3, 4, 'Server room switch failing', 'The switch in the server room keeps dropping connections and the lights are flashing amber.', 'Network', 'High', 'Scheduled', 3, '2026-12-15 12:00:00');
 
 INSERT INTO kb_articles (author_id, title, category, steps, approved) VALUES
-(3, 'Reset a user''s password', 'Accounts', 'Steps to reset a password in the admin portal.', TRUE),
-(3, 'Printer shows offline', 'Printers', 'Check the cable, restart the print spooler, re-add the printer.', TRUE),
-(4, 'Email not syncing on phone', 'Email', 'Remove and re-add the account; check the server settings.', TRUE);
+(3, 'Reset a user''s password', 'Accounts', 'Check who is asking: call them back on the phone number we have for them.\nOpen the admin portal and search for their email address.\nChoose Reset password and give them the temporary password by phone.\nAsk them to log in and choose a new password.', TRUE),
+(3, 'Printer shows offline', 'Printers', 'Check the printer is switched on and has paper.\nCheck the cable or Wi-Fi connection on the printer.\nRestart the print spooler on the PC.\nRemove the printer from the PC and add it again.', TRUE),
+(4, 'Email not syncing on phone', 'Email', 'Check the phone is online by opening a website.\nCheck the email password has not changed or expired.\nCheck the server settings on the phone.\nRemove the email account from the phone and add it again.', TRUE);
 
 INSERT INTO jobs (ticket_id, engineer_id, start_time, end_time, task, bring) VALUES
 (4, 4, '2026-12-15 09:00:00', '2026-12-15 11:00:00', 'Replace failing server room switch', 'Spare 24-port switch, patch cables'),

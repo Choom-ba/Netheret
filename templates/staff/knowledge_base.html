@@ -13,6 +13,7 @@
     <article>
         <h2>{{ article.title }}</h2>
         <p>{{ article.category }} · {{ article.summary }}</p>
+        <a href="{{ url_for('guide', article_id=article.article_id) }}">Start the guide: {{ article.title }}</a>
     </article>
     {% else %}
     <p>No articles match "{{ search }}".</p>

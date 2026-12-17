@@ -185,8 +185,6 @@ def new_request():
         if not errors:
             priority = PRIORITY_FROM_ANSWER[can_work]
             sla_due_at = datetime.now() + timedelta(hours=SLA_HOURS[priority])
-            MAX_FAILED_LOGINS = ____
-            LOCK_MINUTES = ____
 
             db = get_db()
             with db.cursor() as cursor:
@@ -390,7 +388,7 @@ def knowledge_base():
     db = get_db()
     with db.cursor() as cursor:
         cursor.execute("""
-            SELECT title, category, steps AS summary
+            SELECT article_id, title, category, steps AS summary
             FROM kb_articles
             WHERE approved = TRUE AND title LIKE %s
             ORDER BY title
@@ -399,6 +397,36 @@ def knowledge_base():
     db.close()
 
     return render_template("staff/knowledge_base.html", articles=results, search=search)
+
+
+@app.route("/knowledge-base/<int:article_id>/guide")
+def guide(article_id):
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["tier1", "tier2", "tier3", "manager"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT article_id, title, steps
+            FROM kb_articles
+            WHERE article_id = %s AND approved = TRUE
+        """, (article_id,))
+        article = cursor.fetchone()
+    db.close()
+
+    if article is None:
+        abort(404)
+
+    steps = article["steps"].splitlines()
+    step = request.args.get("step", 1, type=int)
+
+    if step < 1 or step > len(steps):
+        abort(404)
+
+    return render_template("staff/guide.html", article=article, step=step, total=len(steps), instruction=steps[step - 1])
 
 @app.route("/settings")
 def settings():

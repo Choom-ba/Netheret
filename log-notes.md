@@ -54,7 +54,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C35 | 14/12/2026 | Pre-Alpha V0.35 | e1b4fd6 | Priority questions and SLA deadline |
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
-| C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85 (steps 1 to 4) | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
+| C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
+| C39 | 17/12/2026 | Pre-Alpha V0.39 | not yet | Guided diagnosis (in progress) |
 
 ---
 
@@ -829,7 +830,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C38 – Ticket details page
-**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** step 1 "Ticket details page" (8c4c1b6); steps 2 to 4 "Change status, assign and escalate tickets" (49ecb85); step 5 not yet
+**Date:** 15/12/2026 · **Version:** Pre-Alpha V0.38 · **Commit:** step 1 "Ticket details page" (8c4c1b6); steps 2 to 4 "Change status, assign and escalate tickets" (49ecb85); step 5 "Ticket history" (c58feb1)
 **Files:** app.py, templates/staff/queue.html, templates/staff/ticket.html (new), templates/staff/escalate.html (new), static/css/style.css
 
 **What changed (step 1: open a ticket) – finished 15/12/2026 (T235–T236)**
@@ -868,6 +869,26 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Step 5: Claude wrote the SELECT, the two INSERTs, the history list and the CSS with five blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (one needed correcting: B168). Claude ran the tests.
 
 **Tests:** T233–T247 · **Bugs:** B159–B168
+
+---
+
+### C39 – Guided diagnosis (in progress)
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** not yet
+**Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new)
+
+**What changed (step 1: show one step at a time) – finished 17/12/2026 (T249–T250)**
+- Knowledge base articles now have four steps each, one per line, in seed.sql.
+- New page `/knowledge-base/<int:article_id>/guide` (function `guide`) for tier1–3 and the manager. It splits the article into steps and shows the one in the address (`?step=2`). 404 for a missing or unapproved article, or a step that doesn't exist.
+- "Start the guide" link on every article.
+- Still to come: Yes / No buttons and what to do when nothing worked (step 2).
+- Also removes two lines left over from C36 that crashed new requests (B169).
+
+**Why:** FR08 (High) – the design asks for a guided knowledge base that takes staff through a fix with Yes / No questions.
+
+**Sources**
+- Claude (AI tutor) wrote the route, the page, the link and the article steps, with blanks for me to fill in, and tried them on a separate copy first. I put them in place, filled in all four blanks correctly, removed the two leftover lines and ran the SQL on my own database. Claude ran the tests.
+
+**Tests:** T248–T250 · **Bugs:** B169
 
 ---
 
@@ -1127,6 +1148,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T245 | C38 | Ticket history | Flask test client on a throwaway database, logging in for real: open a ticket with no history; change its status, escalate it and assign it; run T238, T240 and T243 again | "No changes yet." at first; then one line for each change, newest first, with the name, date and time | Ticket pages open ✓. Assigning (T240) and escalating (T243) still work ✓. Changing to any correct status crashes: NameError, name 'status' is not defined (B168). The status isn't saved. The crash also left the database connection open with the ticket locked, so the next change to it had to wait and the test had to be stopped | Fail |
 | T246 | C38 | Retest T245, in a real browser as well | Same set-up as T245, plus: a wrong status and a too-short reason; HTML and a 150-character web address typed in the reason; 375px wide screen | "No changes yet." at first; one line for each change, newest first; nothing added when a change is refused; no sideways scrolling | Status change, escalation and assigning each add one line with the right name, date and time, newest first ✓. Refused changes add nothing ✓. A ticket nobody has changed still says "No changes yet" ✓. HTML shown as text ✓. The long web address wraps; no sideways scrolling; no JavaScript errors ✓. Screenshot: evidence/T246_ticket_history.png | Pass |
 | T247 | C38 | Run every ticket page test again now that it's finished | Flask test client on a throwaway database: T235, T238, T240 and T243 again | All pass | All pass: who can open each page, the details, the queue links, changing the status, assigning and escalating | Pass |
+| T248 | C39 | Customer sends a new request | Flask test client on a throwaway database as the customer: Printer / No / "Printer is jammed" / a 44-character description | Saved as NET-00005 with High priority; back to My tickets with a message | Crashed: NameError, name '____' is not defined (B169). Nothing was saved. Found by reading app.py. It had been broken since C36, because the tests after C36 didn't send a new request | Fail |
+| T249 | C39 | Retest T248, and the guide page | Flask test client on a throwaway database, logging in for real: send a new request; open the guide logged out and as each of the 6 roles; steps 1, 2, 4, 0, -1, 5, "abc" and empty; a missing article; an unapproved article; HTML in a step | Request saved. Logged out → /login; customer and admin 403; tier1–3 and manager see the right step; 404 for steps and articles that don't exist or aren't approved | New request saved as NET-00005, High priority ✓. All 3 articles have 4 steps and a link in the knowledge base ✓. Roles correct ✓. Steps 1, 2 and 4 show the right text; 0, -1 and 5 give 404; "abc" and empty show step 1 ✓. Missing and unapproved articles 404 ✓. HTML shown as text ✓. Also checked that my own database has the new steps ✓ | Pass |
+| T250 | C39 | Guide page in a real browser | Playwright + Chromium on the throwaway database as tier1: Knowledge base → Start the guide: Printer shows offline; then ?step=2; 375px wide screen | Step 1, then step 2; no sideways scrolling | "Step 1 of 4" and "Step 2 of 4" with the right text; no sideways scrolling on the guide or the knowledge base; no JavaScript errors. Screenshot: evidence/T250_guide_step.png | Pass |
 
 ---
 
@@ -1302,3 +1326,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B166 | C38 | A tier 1 ticket would jump straight to tier 3, and a tier 2 ticket to tier 4, which doesn't exist | `ticket["tier"] + 2` goes up two tiers instead of one | Changed to `+ 1` (T243) |
 | B167 | C38 | The reason box starts with the word "None" in it, and shows the error message instead of what was typed | escalate.html puts `{{ error }}` inside the `<textarea>` instead of `{{ reason }}`. `error` is `None` until something goes wrong | Changed to `{{ reason }}` (T243) |
 | B168 | C38 | Changing a ticket's status crashes (500) and nothing is saved | The new INSERT in `ticket_details` uses `status`, but there is no variable with that name in app.py. The chosen status is in `new_status` | Changed to `new_status` (T246) |
+| B169 | C36 | Customers can't send a new request: the page crashes (500) | Two practice lines from C36, `MAX_FAILED_LOGINS = ____` and `LOCK_MINUTES = ____`, were left inside `new_request()`. The finished lines are at the top of app.py. Claude's checks after C36 missed it | Deleted both lines (T249) |
