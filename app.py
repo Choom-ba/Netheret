@@ -257,6 +257,15 @@ def ticket_details(ticket_id):
         """, (ticket_id,))
         updates = cursor.fetchall()
 
+        cursor.execute("""
+            SELECT a.article_id, a.title
+            FROM kb_articles a
+            JOIN tickets t ON a.category = t.category
+            WHERE t.ticket_id = %s AND a.approved = TRUE
+            ORDER BY a.title
+        """, (ticket_id,))
+        guides = cursor.fetchall()
+
     db.close()
 
     if ticket is None:
@@ -293,7 +302,7 @@ def ticket_details(ticket_id):
             flash(ticket["ref"] + " is now " + new_status)
             return redirect(url_for("ticket_details", ticket_id=ticket_id))
 
-    return render_template("staff/ticket.html", ticket=ticket, statuses=TICKET_STATUSES, error=error, updates=updates)
+    return render_template("staff/ticket.html", ticket=ticket, statuses=TICKET_STATUSES, error=error, updates=updates, guides=guides)
 
 @app.route("/tickets/<int:ticket_id>/assign", methods=["POST"])
 def assign_ticket(ticket_id):

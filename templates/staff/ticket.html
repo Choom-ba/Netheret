@@ -23,6 +23,14 @@
         <dd>{{ ticket.tier }}</dd>
 
     </dl>
+    {% if guides %}
+    <h2>Guides that might help</h2>
+    <ul>
+        {% for guide in guides %}
+        <li><a href="{{ url_for('guide', article_id=guide.article_id) }}">{{ guide.title }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endif %}
     {% if ticket.assigned_to != session.user_id %}
     <form method="post" action="{{ url_for('assign_ticket', ticket_id=ticket.ticket_id) }}">
         <button type="submit">Assign to me</button>

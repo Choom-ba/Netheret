@@ -21,7 +21,7 @@ INSERT INTO tickets (ticket_ref, customer_id, assigned_to, title, description, c
 
 INSERT INTO kb_articles (author_id, title, category, steps, approved) VALUES
 (3, 'Reset a user''s password', 'Accounts', 'Check who is asking: call them back on the phone number we have for them.\nOpen the admin portal and search for their email address.\nChoose Reset password and give them the temporary password by phone.\nAsk them to log in and choose a new password.', TRUE),
-(3, 'Printer shows offline', 'Printers', 'Check the printer is switched on and has paper.\nCheck the cable or Wi-Fi connection on the printer.\nRestart the print spooler on the PC.\nRemove the printer from the PC and add it again.', TRUE),
+(3, 'Printer shows offline', 'Printer', 'Check the printer is switched on and has paper.\nCheck the cable or Wi-Fi connection on the printer.\nRestart the print spooler on the PC.\nRemove the printer from the PC and add it again.', TRUE),
 (4, 'Email not syncing on phone', 'Email', 'Check the phone is online by opening a website.\nCheck the email password has not changed or expired.\nCheck the server settings on the phone.\nRemove the email account from the phone and add it again.', TRUE);
 
 INSERT INTO jobs (ticket_id, engineer_id, start_time, end_time, task, bring) VALUES

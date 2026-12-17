@@ -55,7 +55,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C36 | 15/12/2026 | Pre-Alpha V0.36 | 52157a3 | Account lock-out after 5 wrong passwords (finished 15/12/2026) |
 | C37 | 15/12/2026 | Pre-Alpha V0.37 | c62ec6b | Logo and skip link (finished 15/12/2026) |
 | C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
-| C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99 (step 1) | Guided diagnosis (in progress) |
+| C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5 (steps 1 and 2) | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
 
 ---
 
@@ -872,9 +872,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ---
 
-### C39 – Guided diagnosis (in progress)
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** step 1 "Guided diagnosis steps and new request fix" (11eff99); step 2 not yet
-**Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new), static/css/style.css
+### C39 – Guided diagnosis
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.39 · **Commit:** step 1 "Guided diagnosis steps and new request fix" (11eff99); step 2 "Guided diagnosis yes and no" (6885fe5); step 3 not yet
+**Files:** app.py, database/seed.sql, templates/staff/knowledge_base.html, templates/staff/guide.html (new), templates/staff/ticket.html, static/css/style.css
 
 **What changed (step 1: show one step at a time) – finished 17/12/2026 (T249–T250)**
 - Knowledge base articles now have four steps each, one per line, in seed.sql.
@@ -885,15 +885,19 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **What changed (step 2: Yes / No) – finished 17/12/2026 (T252)**
 - "Did this fix it?" with two buttons on every step. No goes to the next step; after the last step it shows "None of the steps worked" and tells staff to escalate. Yes shows "Problem fixed". The answer is passed in the address (`?result=`).
 - style.css: `.button-link` makes a link look like a button, with the same focus outline; `.answers` puts the two side by side.
-- Still to come: a link from a ticket to the right guide (step 3).
+
+**What changed (step 3: guides on the ticket page) – finished 17/12/2026 (T254–T255). C39 is finished.**
+- The ticket page lists approved articles with the same category as the ticket, under "Guides that might help". The section is hidden when there aren't any.
+- The printer article's category changed from `Printers` to `Printer` in seed.sql and in my own database, so it matches the ticket category.
 
 **Why:** FR08 (High) – the design asks for a guided knowledge base that takes staff through a fix with Yes / No questions.
 
 **Sources**
 - Claude (AI tutor) wrote the route, the page, the link and the article steps, with blanks for me to fill in, and tried them on a separate copy first. I put them in place, filled in all four blanks correctly, removed the two leftover lines and ran the SQL on my own database. Claude ran the tests.
 - Step 2: Claude wrote the two app.py lines, the Yes / No block and the CSS with three blanks, and tried them on a separate copy first. I put them in place and filled in the blanks (one needed correcting: B170). Claude ran the tests.
+- Step 3: Claude wrote the SELECT, the list and the SQL update with three blanks, and tried them on a separate copy first. I put them in place and filled in all three blanks correctly (one line had the wrong indentation: B171). Claude ran the tests.
 
-**Tests:** T248–T252 · **Bugs:** B169–B170
+**Tests:** T248–T255 · **Bugs:** B169–B171
 
 ---
 
@@ -1158,6 +1162,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T250 | C39 | Guide page in a real browser | Playwright + Chromium on the throwaway database as tier1: Knowledge base → Start the guide: Printer shows offline; then ?step=2; 375px wide screen | Step 1, then step 2; no sideways scrolling | "Step 1 of 4" and "Step 2 of 4" with the right text; no sideways scrolling on the guide or the knowledge base; no JavaScript errors. Screenshot: evidence/T250_guide_step.png | Pass |
 | T251 | C39 | "Did this fix it?" buttons | Playwright + Chromium on a throwaway database as tier1, keyboard only: press No on all 4 steps of "Printer shows offline", then press Yes; 375px wide screen; run T249 again | No goes through steps 2, 3 and 4, then "None of the steps worked"; Yes shows "Problem fixed" | No works on every step and ends on "None of the steps worked" ✓. Last button says "No, still broken" ✓. Buttons 39px tall with the green focus outline; no sideways scrolling; T249 passes again ✓. Yes goes back to step 1 instead of "Problem fixed" (B170) | Fail |
 | T252 | C39 | Retest T251 | Same set-up as T251, and T249 again | As T251 | Yes shows "Problem fixed" ✓. No goes through all 4 steps to "None of the steps worked" ✓. Works with the keyboard; buttons 39px tall with a clear focus outline; no sideways scrolling; no JavaScript errors ✓. T249 passes again ✓. Screenshot: evidence/T252_guide_yes_no.png | Pass |
+| T253 | C39 | Guides on the ticket page | Flask test client on a throwaway database as tier1, and Chromium: open all 4 tickets and a missing one; an unapproved article; two articles in one category; run the tests for the ticket page, status, assign, escalate, history and guides again | NET-00001 to NET-00003 each show the matching guide; NET-00004 (Network) shows none; all the older tests still pass | Every ticket page crashes when it's opened: TypeError, the view function for 'ticket_details' did not return a valid response (B171). Missing ticket still 404 ✓. Saving a status, assigning and escalating still save ✓. The guide pages still work ✓. My own database has the new category ✓ | Fail |
+| T254 | C39 | Retest T253 | Same set-up as T253, with all the older ticket and guide tests again | As T253 | NET-00001 shows "Printer shows offline", NET-00002 "Email not syncing on phone", NET-00003 "Reset a user's password"; NET-00004 shows no section ✓. Each link opens its guide ✓. Unapproved articles hidden; two articles in one category both show; HTML shown as text ✓. Missing ticket 404 ✓. Ticket page, status, assign, escalate, history, guide and new request tests all pass ✓ | Pass |
+| T255 | C39 | Guides on the ticket page in a real browser | Playwright + Chromium on the throwaway database as tier1: open NET-00001, click the guide, then open NET-00004; 375px wide screen | Link opens the guide at step 1; no section on NET-00004; no sideways scrolling | As expected; no JavaScript errors. The first try failed because the test script clicked the ticket's description, which has the same words; the script was changed to click the link. Screenshot: evidence/T255_ticket_guides.png | Pass |
 
 ---
 
@@ -1335,3 +1342,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B168 | C38 | Changing a ticket's status crashes (500) and nothing is saved | The new INSERT in `ticket_details` uses `status`, but there is no variable with that name in app.py. The chosen status is in `new_status` | Changed to `new_status` (T246) |
 | B169 | C36 | Customers can't send a new request: the page crashes (500) | Two practice lines from C36, `MAX_FAILED_LOGINS = ____` and `LOCK_MINUTES = ____`, were left inside `new_request()`. The finished lines are at the top of app.py. Claude's checks after C36 missed it | Deleted both lines (T249) |
 | B170 | C39 | "Yes, it's fixed" goes back to step 1 instead of showing "Problem fixed" | The link sends `result='answers'`, which is the name of the CSS class. The page only checks for `"fixed"` and `"not-fixed"`, so it falls through to the `else` and shows the first step | Changed to `result='fixed'` (T252) |
+| B171 | C39 | Every ticket page crashes (500) when it's opened | The last line of `ticket_details` has 8 spaces in front of it instead of 4, so it's inside `if request.method == "POST":`. Opening a page is a GET, so Python skips it and the function ends without returning a page | Moved the line left to 4 spaces (T254) |

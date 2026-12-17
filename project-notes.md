@@ -177,16 +177,21 @@ Commit c62ec6b. Open and minor: B158 (Search button sticks out on phones).
 Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign it to themselves (`/tickets/<id>/assign`, POST only), escalate it with a reason (`/tickets/<id>/escalate`) and see its history from `ticket_updates`. Commits 8c4c1b6, 49ecb85, c58feb1.
 Blanks the user got wrong more than once: the field name in `request.form.get()` (used the template's file name), and names that look alike (`status` / `new_status`, `TICKET_STATUSES` / `statuses`). Give a clear hint for those.
 
-### In progress (now on Step 3, the last one): C39 FR08 guided diagnosis (Steps 1 and 2 finished 17/12/2026, T249–T252, B169–B170 fixed)
-`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time. Step 1: the article steps (one per line) in seed.sql and in the database, the `guide` route, guide.html, a link on each article. Step 2 (done): "Did this fix it?" Yes / No and what to do when nothing worked, using `?result=` in guide.html. Step 3 (given to the user 17/12/2026): "Guides that might help" on the ticket page, matched by category. The article category `Printers` has to become `Printer` in seed.sql and in both databases: `UPDATE kb_articles SET category = 'Printer' WHERE category = 'Printers';`
-**Mac:** its database needs the new article steps too: run the three `UPDATE kb_articles` lines from this step, or drop the database and re-run schema.sql and seed.sql.
-**Code left, as told to the user (about 75% done):** FR08, CSRF protection, secret key out of app.py and no password trimming, recording 403s, pytest, comments; then the small fixes.
+### C39 FR08 guided diagnosis – finished 17/12/2026 (T248–T255, B169–B171)
+`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time with Yes / No (`?result=`); the ticket page links to approved articles with the same category. Steps 1 and 2 are committed (11eff99, 6885fe5); step 3 wasn't yet when this was written. **Every High requirement now has a working version.**
+**Mac:** its database needs the new article steps too: easiest is to drop the database and re-run schema.sql and seed.sql. (On the PC the steps were updated by hand, and `UPDATE kb_articles SET category = 'Printer' WHERE category = 'Printers';` was run.)
+**Code left, as told to the user (about 75% done on 17/12/2026, before FR08 was finished):** CSRF protection, secret key out of app.py and no password trimming, recording 403s, pytest, comments; then the small fixes.
+
+### Next: C40 CSRF protection (given to the user 17/12/2026)
+Flask-WTF's `CSRFProtect(app)`, a hidden `csrf_token` in all 7 POST forms, and a friendly 400.html. Needs `pip install -r requirements.txt` again on the Mac. Tried on a separate copy first and it works. Source Log: Flask-WTF (BSD licence).
+
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
 **Next steps (pick with the user):**
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
-3. ~~Ticket details page~~ – done (C38). FR08 guided diagnosis next (C39).
+3. ~~Ticket details page~~ – done (C38). 
+   ~~FR08 guided diagnosis~~ – done (C39). CSRF protection next (C40).
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
 6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
