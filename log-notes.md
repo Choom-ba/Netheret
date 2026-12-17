@@ -1010,7 +1010,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ### C45 – Automated tests with pytest
 **Date:** 17/12/2026 · **Version:** Pre-Alpha V0.45 · **Commit:** not yet
-**Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py
+**Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py, tests/test_tickets.py
 
 **What changed (Step 1)**
 - `pytest` added to requirements.txt and installed in the venv.
@@ -1026,9 +1026,18 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - One of Claude's hints pointed to the wrong line of app.py (B180).
 - When I asked, Claude made the fixes for B179–B181 in test_login.py and renamed the `Tests` folder to `tests`.
 
-**Step 1 finished 17/12/2026 (T272).** Steps 2 and 3 still to do.
+**Step 1 finished 17/12/2026 (T272).**
 
-**Tests:** T271–T272 · **Bugs:** B178–B181
+**What changed (Step 2)**
+- `tests/test_tickets.py` has 8 tests: a status change is saved with its history message; a made-up status is refused; a resolved ticket gets a resolved time; "Assign to me" saves the right person; escalating moves a ticket up a tier and unassigns it; a short reason is refused; a tier 3 ticket can't be escalated (404); a customer can't change a ticket (403).
+- Two helper functions read a ticket and its history straight from the test database, so the tests check what was actually saved, not just the page.
+
+**Sources (Step 2)**
+- Claude (AI tutor) wrote test_tickets.py with 5 blanks and tried it on a separate copy first (12 passed; with three things in app.py broken on purpose, 3 failed as they should). I made the file. When I asked, Claude filled in the 5 blanks. Claude ran the tests.
+
+**Step 2 finished 17/12/2026 (T273).** Step 3 still to do.
+
+**Tests:** T271–T273 · **Bugs:** B178–B181
 
 ---
 
@@ -1313,6 +1322,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T270 | C44 | Retest T269, and send every form properly | Same set-up as T269; then T258 and T262 again (all 7 forms and the password check in Chromium) | As T269; correct forms still send | No red borders when a page first opens ✓. Empty log in and new request forms: every wrong text field goes red, the form isn't sent and the cursor jumps to the first one ✓. A fixed field loses its red border ✓. Escalate and job sheet errors from the server go red ✓. All 7 forms still send; no JavaScript errors ✓. Screenshot: evidence/T270_red_borders.png | Pass |
 | T271 | C45 | Run the first automated tests | `venv\Scripts\python -m pytest -v` with XAMPP MySQL on. Then on a separate copy with the set-up file renamed, to see what the blanks do | 4 passed | Project: 4 errors, "fixture 'login' not found", because the set-up file is called `confest.py` (B178). Copy: lock-out test passed ✓; tier 1 test failed, got `/queue` not `/dashboard` (B179); wrong password test failed, page says "Incorrect email or password" (B180); customer test failed, got 403 not 1 (B181). `servicehub_test` deleted afterwards; real database not touched | Fail |
 | T272 | C45 | Retest T271 after the fixes | `venv\Scripts\python -m pytest -v` on the project with XAMPP MySQL on; then list the databases | 4 passed; only `servicehub` left | 4 passed in 1.66s ✓. Only `servicehub` is left, so the test database was deleted ✓ | Pass |
+| T273 | C45 | Ticket tests with pytest | First on a separate copy: run test_tickets.py, then break three things in app.py on purpose (escalate +2 tiers, reasons of 1 character allowed, assign always saves user 2). Then on the project: `venv\Scripts\python -m pytest -v` with XAMPP MySQL on | Copy: the 3 broken things make 3 tests fail. Project: 12 passed; only `servicehub` left | Copy: 3 failed as they should ✓. Project: 12 passed in 3.93s ✓. Only `servicehub` left ✓ | Pass |
 
 ---
 
