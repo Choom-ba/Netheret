@@ -1010,7 +1010,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 ### C45 – Automated tests with pytest
 **Date:** 17/12/2026 · **Version:** Pre-Alpha V0.45 · **Commit:** not yet
-**Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py, tests/test_tickets.py
+**Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py, tests/test_tickets.py, tests/test_pages.py
 
 **What changed (Step 1)**
 - `pytest` added to requirements.txt and installed in the venv.
@@ -1035,9 +1035,17 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Sources (Step 2)**
 - Claude (AI tutor) wrote test_tickets.py with 5 blanks and tried it on a separate copy first (12 passed; with three things in app.py broken on purpose, 3 failed as they should). I made the file. When I asked, Claude filled in the 5 blanks. Claude ran the tests.
 
-**Step 2 finished 17/12/2026 (T273).** Step 3 still to do.
+**Step 2 finished 17/12/2026 (T273).**
 
-**Tests:** T271–T273 · **Bugs:** B178–B181
+**What changed (Step 3)**
+- `tests/test_pages.py` has 8 tests, two for each remaining feature: a new request is saved for the right customer with the right priority, and a short description is refused; the guide shows step 1 of 4, and a step that doesn't exist gives 404; booking an engineer saves the job and marks the ticket Scheduled, and a clashing booking is refused; a refused page is saved in the security log, and the manager can see it.
+
+**Sources (Step 3)**
+- Claude (AI tutor) wrote test_pages.py with 5 blanks and tried it on a separate copy first (20 passed; with four things in app.py broken on purpose, 5 failed as they should). When I asked, Claude made the file with the blanks filled in and ran the tests.
+
+**Finished 17/12/2026 (T274).** 20 automated tests in all.
+
+**Tests:** T271–T274 · **Bugs:** B178–B181
 
 ---
 
@@ -1323,6 +1331,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T271 | C45 | Run the first automated tests | `venv\Scripts\python -m pytest -v` with XAMPP MySQL on. Then on a separate copy with the set-up file renamed, to see what the blanks do | 4 passed | Project: 4 errors, "fixture 'login' not found", because the set-up file is called `confest.py` (B178). Copy: lock-out test passed ✓; tier 1 test failed, got `/queue` not `/dashboard` (B179); wrong password test failed, page says "Incorrect email or password" (B180); customer test failed, got 403 not 1 (B181). `servicehub_test` deleted afterwards; real database not touched | Fail |
 | T272 | C45 | Retest T271 after the fixes | `venv\Scripts\python -m pytest -v` on the project with XAMPP MySQL on; then list the databases | 4 passed; only `servicehub` left | 4 passed in 1.66s ✓. Only `servicehub` is left, so the test database was deleted ✓ | Pass |
 | T273 | C45 | Ticket tests with pytest | First on a separate copy: run test_tickets.py, then break three things in app.py on purpose (escalate +2 tiers, reasons of 1 character allowed, assign always saves user 2). Then on the project: `venv\Scripts\python -m pytest -v` with XAMPP MySQL on | Copy: the 3 broken things make 3 tests fail. Project: 12 passed; only `servicehub` left | Copy: 3 failed as they should ✓. Project: 12 passed in 3.93s ✓. Only `servicehub` left ✓ | Pass |
+| T274 | C45 | New request, guide, scheduler and security log tests with pytest | First on a separate copy: run test_pages.py, then break four things in app.py on purpose ("No" gives Low priority, guide allows 5 extra steps, clashes ignored, 403s not saved). Then on the project: `venv\Scripts\python -m pytest -v` with XAMPP MySQL on | Copy: the broken things make tests fail. Project: 20 passed; only `servicehub` left | Copy: 5 failed as they should ✓. Project: 20 passed in 6.16s ✓. Only `servicehub` left ✓ | Pass |
 
 ---
 
