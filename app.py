@@ -581,7 +581,8 @@ def scheduler():
             db.close()
 
             if error is None:
-                flash("Engineer booked for " + date + " " + start + "–" + end)
+                booked_date = datetime.strptime(date, "%Y-%m-%d").strftime("%d/%m/%Y")
+                flash("Engineer booked for " + booked_date + " " + start + "–" + end)
                 return redirect(url_for("scheduler"))
 
     db = get_db()
@@ -617,8 +618,39 @@ def scheduler():
 
     return render_template("staff/scheduler.html", bookings=bookings, open_tickets=open_tickets, engineers=engineers, error=error)
 
+@app.route("/access-log")
+def access_log():
+    if "role" not in session:
+        return redirect(url_for("login"))
+
+    if session["role"] not in ["manager", "admin"]:
+        abort(403)
+
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute("""
+            SELECT a.created_at, a.path, u.full_name, u.role
+            FROM access_log a
+            JOIN users u ON a.user_id = u.user_id
+            ORDER BY a.log_id DESC
+            LIMIT 100
+        """)
+        entries = cursor.fetchall()
+    db.close()
+
+    return render_template("staff/access_log.html", entries=entries)
+
 @app.errorhandler(403)
 def access_denied(error):
+    db = get_db()
+    with db.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO access_log (user_id, path) VALUES (%s, %s)",
+            (session["user_id"], request.path[:255]),
+        )
+    db.commit()
+    db.close()
+
     return render_template("403.html"), 403
 
 @app.errorhandler(404)
@@ -629,5 +661,9 @@ def page_not_found(error):
 def form_refused(error):
     return render_template("400.html"), 400
 
+@app.errorhandler(500)
+def something_went_wrong(error):
+    return render_template("500.html"), 500
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

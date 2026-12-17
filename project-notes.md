@@ -188,8 +188,11 @@ Flask-WTF's `CSRFProtect(app)`, a hidden `csrf_token` in all 7 POST forms, and a
 ### C41 secret key and password spaces – finished 17/12/2026 (T260–T262, B173–B174)
 python-dotenv reads `SECRET_KEY` from a `.env` file, which git ignores; `.env.example` shows what's needed. The old key is in the GitHub history, so the new one must be freshly made. **The Mac needs its own `.env`**, or the app won't start there. Also stops trimming passwords in app.py and validation.js. Never print or ask for the key.
 
-### Next: C42 record 403s (FR02/FR17, given to the user 17/12/2026)
+### C42 record 403s (FR02/FR17) – finished 17/12/2026 (T263–T265, B175)
 New `access_log` table, the 403 handler adds a row, and a "Security log" page (`/access-log`) for the manager and admin. **The Mac's database needs the new table too**, or every 403 page crashes there.
+
+### C43 error page and small fixes – finished 17/12/2026 (T266–T268; B176 still open: add `FLASK_DEBUG=1` to the PC's `.env`)
+A 500 page ("Something went wrong"), debug mode switched on from `.env` (`FLASK_DEBUG=1`) so it's off by default, B146 booking date, B158 Search button on phones. Still to do: red borders and `aria-invalid`, phone menu, closing the database connection after a crash, pytest, comments.
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
@@ -197,7 +200,7 @@ New `access_log` table, the 403 handler adds a row, and a "Security log" page (`
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
 3. ~~Ticket details page~~ – done (C38). 
-   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). ~~Secret key and password spaces~~ – done (C41). Recording 403s next (C42).
+   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). ~~Secret key and password spaces~~ – done (C41). ~~Recording 403s~~ – done (C42). ~~Error page and small fixes~~ – done (C43). Red borders and `aria-invalid` next (C44).
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
 6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).

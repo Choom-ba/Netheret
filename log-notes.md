@@ -57,7 +57,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C38 | 15/12/2026 | Pre-Alpha V0.38 | 8c4c1b6, 49ecb85, c58feb1 | Ticket details page: open, change status, assign, escalate, history (finished 15/12/2026) |
 | C39 | 17/12/2026 | Pre-Alpha V0.39 | 11eff99, 6885fe5, a93d92e | Guided diagnosis: step-by-step guides, Yes / No, links from tickets (finished 17/12/2026) |
 | C40 | 17/12/2026 | Pre-Alpha V0.40 | 44bb9bf | CSRF protection on every form (finished 17/12/2026) |
-| C41 | 17/12/2026 | Pre-Alpha V0.41 | not yet | Secret key out of the code, and spaces in passwords (finished 17/12/2026) |
+| C41 | 17/12/2026 | Pre-Alpha V0.41 | efcfa1d | Secret key out of the code, and spaces in passwords (finished 17/12/2026) |
+| C42 | 17/12/2026 | Pre-Alpha V0.42 | not yet | Security log: refused pages are recorded (finished 17/12/2026) |
+| C43 | 17/12/2026 | Pre-Alpha V0.43 | not yet | Error page, debug mode off by default, booking date and phone Search button (finished 17/12/2026) |
 
 ---
 
@@ -925,7 +927,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C41 – Secret key out of the code, and spaces in passwords
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.41 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.41 · **Commit:** "Secret key in env file" (efcfa1d)
 **Files:** app.py, requirements.txt, static/js/validation.js, .env (not on GitHub), .env.example (new)
 
 **What changed**
@@ -942,6 +944,47 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 17/12/2026 (T261–T262).**
 
 **Tests:** T260–T262 · **Bugs:** B173–B174
+
+---
+
+### C42 – Security log
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.42 · **Commit:** not yet
+**Files:** app.py, database/schema.sql, templates/base.html, templates/staff/access_log.html (new)
+
+**What changed**
+- New table `access_log` (log_id, user_id, path, created_at), in schema.sql and in my own database. It isn't in the Task 1 design's six tables; it was added so refused pages can be recorded.
+- The 403 page now saves who was refused, which page they asked for and when.
+- New page `/access-log` ("Security log" in the staff menu) for the manager and admin: the newest 100 records.
+
+**Why:** the design says a user who opens a page without the right role gets a 403 page and it's recorded (FR02, FR17).
+
+**Sources**
+- Claude (AI tutor) wrote the table, the INSERT, the route, the page and the menu link with four blanks, and tried them on a separate copy first. I put them in place, created the table in my own database and filled in the blanks (one needed correcting: B175). Claude ran the tests.
+
+**Finished 17/12/2026 (T264–T265).**
+
+**Tests:** T263–T265 · **Bugs:** B175
+
+---
+
+### C43 – Error page and small fixes
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.43 · **Commit:** not yet
+**Files:** app.py, templates/500.html (new), static/css/style.css, .env.example, .env (not on GitHub)
+
+**What changed**
+- If a page crashes, or the database is down, people see "Something went wrong" with the phone number from the design, not an error report.
+- Debug mode is off unless `.env` has `FLASK_DEBUG=1`, so the finished site can't show its code.
+- The booking message shows the date as 11/01/2027 (B146).
+- On phones the knowledge base Search button moves under the box (B158).
+
+**Why:** the design asks for this message when the server or database is down. Debug mode isn't safe on a live site.
+
+**Sources**
+- Claude (AI tutor) wrote the changes with three blanks, and tried them on a separate copy first. I put them in place and filled in all three blanks correctly. Claude ran the tests.
+
+**Finished 17/12/2026.**
+
+**Tests:** T266–T268 · **Bugs:** B146, B158 and B176
 
 ---
 
@@ -1216,6 +1259,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T260 | C41 | Start the app with the key in `.env` | Project's venv on a throwaway database; check the `.env` file without displaying the key | The app starts and uses the key from `.env`; the key isn't in app.py or on GitHub | `.env` has a 64-character key and git ignores it ✓. The key isn't in app.py ✓. The app doesn't start: TypeError, 'module' object is not callable (B173) | Fail |
 | T261 | C41 | Retest T260, and passwords with spaces | Project's venv on a throwaway database: log in with the normal password, the same one with spaces added, an email with spaces, a password that really has spaces, 11 characters and empty; then every form with and without its token, and all the older ticket, guide and new request tests | The app uses the key from `.env`; spaces in a password count; spaces around an email don't; nothing else changes | 64-character key read from `.env`, not in app.py, never in a commit ✓. A password with real spaces works, and the same one without them is refused ✓. Spaces around the email are still ignored ✓. 11 characters and empty are refused ✓. All forms and older tests pass ✓. `.env.example` has only the example text ✓ | Pass |
 | T262 | C41 | Password check in a real browser | Playwright + Chromium: 11 characters; 12 characters made of a word with spaces around it; the right password | 11 refused by the page; 12 sent to the server; the right one logs in | 11: "Your password must be at least 12 characters". 12 with spaces: sent, then "Incorrect email or password". Right password: ticket queue | Pass |
+| T263 | C42 | Open a page without the right role | Flask test client on a throwaway database, logging in for real as each of the 6 roles; open /access-log, then /queue as the customer and /jobs as tier1 | 403 page shown and one row saved each time; manager and admin can open the Security log | The table is in my own database ✓. The 403 page crashes: 'Connection' object has no attribute 'fetchall' (B175). Nothing is saved, and the open connection left the database locked, so the rest of the test couldn't run | Fail |
+| T264 | C42 | Retest T263, and run every older test | Flask test client on a throwaway database: /access-log as each of the 6 roles and logged out; /queue as the customer, /jobs as tier1, a POST as admin; an allowed page and a 404; HTML in a path; more than 100 records; then the CSRF, ticket, guide and new request tests | Only the manager and admin can open it or see the link; each refused page is saved with the right name; nothing else is saved; newest 100 shown | As expected for every role ✓. 7 refused pages saved with the right names and paths, newest first ✓. Allowed pages, 404s and logged-out visitors add nothing ✓. HTML shown as text ✓. 116 saved, 100 shown ✓. All older tests pass ✓ | Pass |
+| T265 | C42 | Security log in a real browser | Playwright + Chromium on the throwaway database: tier1 opens /jobs, customer opens /queue, admin opens /scheduler; then the manager clicks Security log; 375px wide screen | "Access denied" three times, then three rows, newest first | As expected; menu link marked as the current page; no sideways scrolling. Screenshot: evidence/T265_security_log.png | Pass |
+| T266 | C43 | Booking message shows a UK date | Playwright + Chromium on a throwaway database as tier1: book an engineer for 11/01/2027, 09:00 to 10:00 | "Engineer booked for 11/01/2027 09:00–10:00" | As expected | Pass |
+| T267 | C43 | Search button on phones, and the error page | Chromium at 320, 375, 700, 701 and 1280px wide; then delete the throwaway database while the app is running and open /queue | Button never goes past the articles; no sideways scrolling; "Something went wrong" with status 500 and no code shown | Button stays inside at every width ✓. Error page shown with status 500 and the phone number, with no code or database details; the home page still works ✓. Screenshots: evidence/T267_search_phone.png, evidence/T267_error_page.png | Pass |
+| T268 | C43 | Run every older test again, and check debug mode | Security log, CSRF, secret key, ticket, guide and new request tests on the throwaway database; read the settings without displaying the key | All pass; debug mode on for my PC | All pass ✓. Debug mode is off, because `.env` has no `FLASK_DEBUG` line (B176). The app still works | Pass, with B176 to fix |
 
 ---
 
@@ -1368,7 +1417,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B143 | C31 | Scheduler template would crash (TemplateSyntaxError) | `{% endfor %}` without the opening `{% for booking in bookings %}` | **Claude moved the line at my request** to straight after `<tbody>`, before `<tr>`; a loop's variable can't be used before the loop starts (T200) |
 | B144 | C31 | Engineer query relies on luck | `role IN ('Tier2', 'Tier3')` – roles are stored as `tier2` / `tier3`. It only matched because MariaDB's default comparison ignores capitals; a case-sensitive database would find no engineers | `role IN ('tier2', 'tier3')` (T203) |
 | B145 | C31 | Engineer dropdown options are blank | `engineer.engineer_id` and `engineer.name` – the SELECT returns `user_id` and `full_name` | `engineer.user_id` and `engineer.full_name` (T204) |
-| B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | open (minor) – show it as 15/12/2026 |
+| B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | Changed with `strptime` and `strftime` to show 15/12/2026 (C43, T266) |
 | B147 | C32 | Two dashboard numbers blank | Template used `stats.tickets` and `stats.priority`; the query names them `open_tickets` and `high_open` (the AS names) | `stats.open_tickets` and `stats.high_open`, changed by Claude at my request (T210) |
 | B148 | C32 | High priority count would always be 0 | `priority = 'priority'` – compared with the word "priority" instead of the value 'High' | `priority = 'High'`, changed by Claude at my request (T210) |
 | B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | open – design says tables turn into cards and the menu becomes a hamburger on phones |
@@ -1380,7 +1429,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B155 | C36 | One typo can lock a user out, because old wrong tries are never forgotten | A correct log in doesn't reset `failed_logins`: the line `save_login_attempt(user["user_id"], 0, None)` is missing from the `else:` branch in `login()` | Added the line as the first one in the `else:` branch (T229) |
 | B156 | C37 | Skip link opens a "page not found" page instead of jumping to the content | `href="main"` has no `#`, so the browser looks for a page called /main. `#main` means "the part of this page with the id main" | Changed to `href="#main"` (T232) |
 | B157 | C37 | Skip link stays hidden when you Tab to it, and the logo's text colour isn't set | Two blanks left in style.css: `top: ____;` and `color: var(--______);`. The browser ignores values it doesn't understand, so the link stays 100px above the screen. The N is white only because it copies the header's colour | Filled in: `top: 8px;` and `color: var(--white);` (T232) |
-| B158 | C34 | On a phone, the knowledge base Search button sticks out about 13px past the article boxes (minor) | The search form stays in one row, and the label, box and button together are wider than the screen's content area | Open |
+| B158 | C34 | On a phone, the knowledge base Search button sticks out about 13px past the article boxes (minor) | The search form stays in one row, and the label, box and button together are wider than the screen's content area | `flex-wrap: wrap` on screens up to 700px (C43, T267) |
 | B159 | C38 | The ticket queue crashes (500) for all staff, so Tier 1–3 get an error straight after logging in | queue.html now uses `ticket.ticket_id` for the link, but the SELECT in `queue()` doesn't fetch `ticket_id`, so `url_for` has nothing to build the address with | Added `t.ticket_id` to the SELECT in `queue()` (T235) |
 | B160 | C38 | Ticket page would crash for a ticket with no deadline | `sla_due_at` is allowed to be empty in the database, and `None` has no `strftime`. Every ticket has a deadline at the moment, so it only showed up in testing. The line came from Claude | Changed to `{{ ... if ticket.sla_due_at else "Not set" }}` (T235) |
 | B161 | C38 | Saving a status always says "Choose a status from the list", even for a correct one | `request.form.get("ticket.html", "")` asks for a form field called ticket.html. The dropdown is called `status` (`name="status"`), so the answer is always empty | Changed to `request.form.get("status", "")` (T238) |
@@ -1397,3 +1446,5 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B172 | C40 | The app won't start: No module named 'flask_wtf' | Flask-WTF is listed in requirements.txt but hasn't been installed in the project's venv yet | Ran `pip install -r requirements.txt` in the venv (T259) |
 | B173 | C41 | The app won't start: 'module' object is not callable | app.py has `os()` instead of `load_dotenv()`. `os` is a module (a box of tools), not a function, so it can't be run with brackets. `.env` is also never read | Changed to `load_dotenv()` (T261) |
 | B174 | C41 | `.env.example` had my own text in it instead of the example text | The file goes on GitHub, so nothing private should be in it. Found before it was committed | Replaced with `put-your-own-long-random-key-here` (T261) |
+| B175 | C42 | The 403 page crashes (500) instead of showing "Access denied", and nothing is recorded | The 403 handler calls `db.fetchall()`. `fetchall` belongs to the cursor and is for reading rows after a SELECT. After an INSERT the change has to be saved with `db.commit()` | Changed to `db.commit()` (T264) |
+| B176 | C43 | Debug mode is off on my PC, so the app doesn't restart by itself after a change or show what went wrong | The line `FLASK_DEBUG=1` isn't in `.env`. It's a setting for my PC only, so the website isn't affected | Open |

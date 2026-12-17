@@ -81,3 +81,11 @@ CREATE TABLE jobs (
     FOREIGN KEY (ticket_id)   REFERENCES tickets(ticket_id),
     FOREIGN KEY (engineer_id) REFERENCES users(user_id)
 );
+
+CREATE TABLE access_log (
+    log_id     INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT NOT NULL,
+    path       VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);

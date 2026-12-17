@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+    {% block title %}Security log{% endblock %}
+    {% block content %}
+    <h1>Security log</h1>
+    <p>The last 100 times someone tried to open a page they don't have permission for.</p>
+    {% if entries %}
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Date and time</th>
+                <th scope="col">Name</th>
+                <th scope="col">Role</th>
+                <th scope="col">Page</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td data-label="Date and time">{{ entry.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td data-label="Name">{{ entry.full_name }}</td>
+                <td data-label="Role">{{ entry.role }}</td>
+                <td data-label="Page">{{ entry.path }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nothing has been recorded yet.</p>
+    {% endif %}
+    {% endblock %}

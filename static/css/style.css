@@ -386,6 +386,10 @@ legend {
 }
 
 @media (max-width: 700px) {
+        form[role="search"] {
+        flex-wrap: wrap;
+    }
+    
     .layout {
         flex-direction: column;
     }
