@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 
-    {# Engineer visits that haven't been finished yet #}
+    {# Visits that haven't been finished yet. Managers see everyone's, with the engineer's name #}
     {% block title %}Jobs{% endblock %}
     {% block content %}
-    <h1>My jobs</h1>
+    <h1>{{ "All jobs" if session.role == "manager" else "My jobs" }}</h1>
+    {% if jobs %}
     <table>
     <thead>
         <tr>
             <th scope="col">Job</th>
+            {% if session.role == "manager" %}
+            <th scope="col">Engineer</th>
+            {% endif %}
+            <th scope="col">Date</th>
             <th scope="col">Time</th>
             <th scope="col">Customer</th>
             <th scope="col">Address</th>
@@ -18,7 +23,11 @@
         {% for job in jobs %}
         <tr>
             <td class="nowrap" data-label="Job"><a href="{{ url_for('job_brief', job_id=job.job_id) }}">Job {{ job.job_id }}</a></td>
-            <td data-label="Time">{{ job.start_time.strftime('%H:%M') }}</td>
+            {% if session.role == "manager" %}
+            <td data-label="Engineer">{{ job.engineer }}</td>
+            {% endif %}
+            <td data-label="Date">{{ job.start_time.strftime('%d/%m/%Y') }}</td>
+            <td class="nowrap" data-label="Time">{{ job.start_time.strftime('%H:%M') }}–{{ job.end_time.strftime('%H:%M') }}</td>
             <td data-label="Customer">{{ job.customer }}</td>
             <td data-label="Address">{{ job.address }}</td>
             <td data-label="Task">{{ job.task }}</td>
@@ -26,4 +35,7 @@
         {% endfor %}
     </tbody>
     </table>
+    {% else %}
+    <p>There are no jobs booked.</p>
+    {% endif %}
     {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-    {# Form to report a problem. What was typed stays there if there is an error #}
+    {# Form to report a problem, for customers and staff. What was typed stays there if there is an error #}
     {% block title %}Log a new request{% endblock %}
     {% block content %}
     <h1>Log a new request</h1>
@@ -8,6 +8,18 @@
     {# Hidden token that proves the form came from our website #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {# aria-describedby links each question to its error message for screen readers #}
+        {# Only staff choose a customer. Customers can only log requests for their own company #}
+        {% if session.role != "customer" %}
+        <label for="customer_id">Customer</label>
+        <select id="customer_id" name="customer_id" aria-describedby="customer-error">
+            <option value="">Choose a customer</option>
+            {% for customer in customers %}
+            <option value="{{ customer.customer_id }}" {% if customer.customer_id == customer_id %}selected{% endif %}>{{ customer.company_name }}</option>
+            {% endfor %}
+        </select>
+        <p class="field-error" id="customer-error">{{ errors.customer }}</p>
+        {% endif %}
+
         <fieldset role="radiogroup" aria-describedby="category-error">
             <legend>What is the problem about?</legend>
             {% for option in ["Printer", "Email", "Network", "Accounts", "Other"] %}
@@ -20,7 +32,7 @@
         </fieldset>
 
         <fieldset role="radiogroup" aria-describedby="can_work-error">
-            <legend>Can you still work?</legend>
+            <legend>{{ "Can you still work?" if session.role == "customer" else "Can the customer still work?" }}</legend>
             {% for option in ["Yes", "Slowly", "No"] %}
             <label class="choice">
                 <input type="radio" name="can_work" value="{{ option }}" {% if can_work == option %}checked{% endif %}>

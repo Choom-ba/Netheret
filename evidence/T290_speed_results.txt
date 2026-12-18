@@ -1,0 +1,34 @@
+T290 and T291: speed test, 18/12/2026, Pre-Alpha V0.53
+Throwaway database with made-up data, Flask's own server and Chromium, all on one PC (Windows 11). No network in between.
+
+   customers: 200
+   users: 56
+   tickets: 1000
+   jobs: 300
+--- 1. Full page load in Chromium (slowest of 5 loads, in ms). Target: under 2,000
+   logged out /                                     87  (middle 10, page 1 KB)
+   logged out /login                                12  (middle 10, page 2 KB)
+   customer   /my-tickets                           40  (middle 29, page 4 KB)
+   customer   /new-request                          14  (middle 10, page 4 KB)
+   customer   /settings                             10  (middle 10, page 2 KB)
+   tier1      /queue                               136  (middle 88, page 419 KB)
+   tier1      /tickets/500                          57  (middle 36, page 4 KB)
+   tier1      /new-request                          43  (middle 38, page 19 KB)
+   tier1      /knowledge-base?q=printer             32  (middle 18, page 3 KB)
+   tier1      /knowledge-base/1/guide               45  (middle 34, page 3 KB)
+   tier1      /scheduler                            66  (middle 62, page 144 KB)
+   tier3      /jobs                                 56  (middle 35, page 15 KB)
+   tier3      /jobs/1                               41  (middle 20, page 3 KB)
+   manager    /dashboard                            37  (middle 20, page 4 KB)
+   manager    /jobs                                 79  (middle 76, page 150 KB)
+   manager    /access-log                           42  (middle 18, page 2 KB)
+   SLOWEST PAGE: 136 ms -> PASS
+--- 2. Server answer times (ms). Target: 95% under 500
+   one person at a time, 6 pages                  60 requests, middle    17, 95% under    32, slowest    43 -> PASS
+--- 3. All 50 staff at the same moment (ms)
+   50 at once: /tickets/500                       50 requests, middle   217, 95% under   362, slowest   365 -> PASS
+   50 at once: /knowledge-base?q=printer          50 requests, middle   192, 95% under   343, slowest   345 -> PASS
+   50 at once: /new-request                       50 requests, middle   227, 95% under   384, slowest   389 -> PASS
+   50 at once: /queue                             50 requests, middle   498, 95% under   884, slowest   919 -> FAIL
+--- 4. 50 staff working: each opens 4 pages, with 1 to 3 seconds between pages (ms)
+   50 staff working normally                     200 requests, middle    18, 95% under    40, slowest    54 -> PASS

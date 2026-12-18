@@ -175,7 +175,7 @@ def dashboard():
             chart_labels=[row["category"] for row in by_type],
             chart_values=[row["total"] for row in by_type])
 
-# ---------- Customer pages ----------
+# ---------- My tickets and new requests ----------
 
 # A customer only sees their own company's tickets
 @app.route("/my-tickets")
@@ -199,15 +199,28 @@ def my_tickets():
 
     return render_template("customer/my_tickets.html", tickets=tickets)
 
-# The form a customer uses to report a problem
+# The form to report a problem. Customers use it for their own company,
+# and staff use it for a customer who phones or emails
 @app.route("/new-request", methods=["GET", "POST"])
 def new_request():
 
     if "role" not in session:
         return redirect(url_for("login"))
 
-    if session["role"] != "customer":
+    if session["role"] not in ["customer", "tier1", "tier2", "tier3", "manager"]:
         abort(403)
+
+    # A customer's own company comes from their log in, never from the form
+    customer_id = session["customer_id"]
+    customers = []
+
+    # Staff choose the customer from a list
+    if session["role"] != "customer":
+        db = get_db()
+        with db.cursor() as cursor:
+            cursor.execute("SELECT customer_id, company_name FROM customers ORDER BY company_name")
+            customers = cursor.fetchall()
+        db.close()
 
     errors = {}
     # Keep what was typed, so it's still there if the form has an error
@@ -223,12 +236,18 @@ def new_request():
         category = request.form.get("category", "")
         can_work = request.form.get("can_work", "")
 
+        if session["role"] != "customer":
+            customer_id = request.form.get("customer_id", type=int)
+
+            if customer_id not in [customer["customer_id"] for customer in customers]:
+                errors["customer"] = "Choose the customer"
+
         # Only accept the real options, because a form can be changed in the browser
         if category not in ["Printer", "Email", "Network", "Accounts", "Other"]:
             errors["category"] = "Choose what the problem is about"
 
         if can_work not in PRIORITY_FROM_ANSWER:
-            errors["can_work"] = "Tell us if you can still work"
+            errors["can_work"] = "Choose Yes, Slowly or No"
 
         if len(title) < 5 or len(title) > 80:
             errors["title"] = "Give your request a short title"
@@ -253,15 +272,27 @@ def new_request():
                 cursor.execute("""
                     INSERT INTO tickets (ticket_ref, customer_id, title, description, category, priority, sla_due_at)
                     VALUES (%s, %s, %s, %s, %s, %s, %s)
-                """, (ticket_ref, session["customer_id"], title, description, category, priority, sla_due_at))
+                """, (ticket_ref, customer_id, title, description, category, priority, sla_due_at))
+                ticket_id = cursor.lastrowid
+
+                # Show who logged it in the ticket's history
+                if session["role"] != "customer":
+                    cursor.execute(
+                        "INSERT INTO ticket_updates (ticket_id, user_id, message) VALUES (%s, %s, %s)",
+                        (ticket_id, session["user_id"], "Logged for the customer"),
+                    )
             db.commit()
             db.close()
 
             # Go to another page after saving, so refreshing doesn't send the form twice
+            if session["role"] != "customer":
+                flash(ticket_ref + " has been logged")
+                return redirect(url_for("ticket_details", ticket_id=ticket_id))
+
             flash("Thanks – your request has been sent. Your ticket number is " + ticket_ref)
             return redirect(url_for("my_tickets"))
 
-    return render_template("customer/new_request.html", errors=errors, title=title, description=description, category=category, can_work=can_work)
+    return render_template("customer/new_request.html", errors=errors, title=title, description=description, category=category, can_work=can_work, customers=customers, customer_id=customer_id)
 
 # ---------- Tickets (staff only) ----------
 
@@ -531,26 +562,29 @@ def settings():
 
 # ---------- Engineer jobs ----------
 
-# Visits that haven't been finished yet
+# Visits that haven't been finished yet. Engineers see their own, managers see everyone's
 @app.route("/jobs")
 def jobs():
     if "role" not in session:
         return redirect(url_for("login"))
 
-    if session["role"] not in ["tier3", "manager"]:
+    if session["role"] not in ["tier2", "tier3", "manager"]:
         abort(403)
 
     db = get_db()
     with db.cursor() as cursor:
+        # The AND line lets a manager see every job, and an engineer only their own
         cursor.execute("""
-            SELECT j.job_id, j.start_time, c.company_name AS customer,
-                   c.site_address AS address, j.task
+            SELECT j.job_id, j.start_time, j.end_time, c.company_name AS customer,
+                   c.site_address AS address, j.task, u.full_name AS engineer
             FROM jobs j
             JOIN tickets t ON j.ticket_id = t.ticket_id
             JOIN customers c ON t.customer_id = c.customer_id
+            JOIN users u ON j.engineer_id = u.user_id
             WHERE j.completed = FALSE
+              AND (%s = 'manager' OR j.engineer_id = %s)
             ORDER BY j.start_time
-        """)
+        """, (session["role"], session["user_id"]))
         job_list = cursor.fetchall()
     db.close()
 
@@ -562,13 +596,14 @@ def job_brief(job_id):
     if "role" not in session:
         return redirect(url_for("login"))
 
-    if session["role"] not in ["tier3", "manager"]:
+    if session["role"] not in ["tier2", "tier3", "manager"]:
         abort(403)
 
     db = get_db()
     with db.cursor() as cursor:
         cursor.execute("""
-            SELECT j.job_id, j.start_time, j.task, j.bring, t.ticket_ref AS ticket,
+            SELECT j.job_id, j.engineer_id, j.start_time, j.end_time, j.task, j.bring,
+                   t.ticket_id, t.ticket_ref AS ticket,
                    c.company_name AS customer, c.site_address AS address
             FROM jobs j
             JOIN tickets t ON j.ticket_id = t.ticket_id
@@ -580,6 +615,10 @@ def job_brief(job_id):
 
     if job is None:
         abort(404)
+
+    # Engineers can only open their own jobs, even if they type the address
+    if session["role"] != "manager" and job["engineer_id"] != session["user_id"]:
+        abort(403)
 
     errors = {}
     work = ""

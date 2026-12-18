@@ -69,6 +69,9 @@ const titleError = document.getElementById("title-error");
 const descriptionError = document.getElementById("description-error");
 const categoryError = document.getElementById("category-error");
 const canWorkError = document.getElementById("can_work-error");
+// Only on the staff version of the form
+const customer = document.getElementById("customer_id");
+const customerError = document.getElementById("customer-error");
 
 if (requestForm) {
     requestForm.addEventListener("submit", (event) => {
@@ -80,14 +83,25 @@ if (requestForm) {
         titleError.textContent = "";
         descriptionError.textContent = "";
 
+        // Customer check, for staff
+        if (customer) {
+            customerError.textContent = "";
+            if (customer.value === "") {
+                customerError.textContent = "Choose the customer";
+                firstProblem = customer;
+            }
+        }
+
         // Radio button checks: one answer chosen in each group
         if (requestForm.querySelector('input[name="category"]:checked') === null) {
             categoryError.textContent = "Choose what the problem is about";
-            firstProblem = requestForm.querySelector('input[name="category"]');
+            if (firstProblem === null) {
+                firstProblem = requestForm.querySelector('input[name="category"]');
+            }
         }
 
         if (requestForm.querySelector('input[name="can_work"]:checked') === null) {
-            canWorkError.textContent = "Tell us if you can still work";
+            canWorkError.textContent = "Choose Yes, Slowly or No";
             if (firstProblem === null) {
                 firstProblem = requestForm.querySelector('input[name="can_work"]');
             }

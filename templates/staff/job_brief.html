@@ -5,8 +5,10 @@
     {% block content %}
     <h1>Job {{ job.job_id }}</h1>
     <dl class="job-brief">
+        <dt>Date</dt>
+        <dd>{{ job.start_time.strftime('%d/%m/%Y') }}</dd>
         <dt>Time</dt>
-        <dd>{{ job.start_time.strftime('%H:%M') }}</dd>
+        <dd>{{ job.start_time.strftime('%H:%M') }}–{{ job.end_time.strftime('%H:%M') }}</dd>
         <dt>Customer</dt>
         <dd>{{ job.customer }}</dd>
         <dt>Address</dt>
@@ -14,9 +16,10 @@
         <dt>Task</dt>
         <dd>{{ job.task }}</dd>
         <dt>Bring these</dt>
-        <dd>{{ job.bring }}</dd>
+        <dd>{{ job.bring or "Nothing listed" }}</dd>
+        {# The ticket has the full problem, the phone number and the history #}
         <dt>Ticket</dt>
-        <dd>{{ job.ticket }}</dd>
+        <dd><a href="{{ url_for('ticket_details', ticket_id=job.ticket_id) }}">{{ job.ticket }}</a></dd>
     </dl>
     <h2>Job sheet</h2>
     <form method="post" action="{{ url_for('job_brief', job_id=job.job_id)}}" novalidate>
@@ -32,5 +35,5 @@
 
         <button type="submit">Save job sheet</button>
     </form>
-    <a href="{{ url_for('jobs') }}">Back to My jobs</a>
+    <a href="{{ url_for('jobs') }}">Back to {{ "All jobs" if session.role == "manager" else "My jobs" }}</a>
     {% endblock %}

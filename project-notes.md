@@ -132,8 +132,8 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 | static/css/style.css | All styles. Colour variables in `:root` |
 | static/js/ | validation.js (show/hide password, log in + new request checks), settings.js (accessibility settings), menu.js (phone Menu button), chart.umd.min.js (Chart.js 4.4.1) |
 | static/fonts/ | Self-hosted Lexend and the dyslexia-friendly font |
-| evidence/ | Test screenshots (up to T224) |
-| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C35), Test Log (T1–T224) and Bugs table (B1–B152). Add to it after every step. No passwords. |
+| evidence/ | Test screenshots and speed results (up to T295) |
+| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C54), Test Log (T1–T297) and Bugs table (B1–B195). Add to it after every step. No passwords. |
 
 **Patterns already used:** label for/id, `role="alert"`, `aria-describedby` for field errors, `aria-current="page"` in the nav, `aria-pressed` on the show/hide button, `:focus-visible` outlines (amber on the green header). Only email and role go in the session, never the hash.
 
@@ -143,9 +143,9 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 ## Where we're up to
 
-_Last updated: 15/12/2026 (Windows PC)_
+_Last updated: 18/12/2026 (Windows PC). **Start with "Week 8" at the end of this section.**_
 
-**Finished and committed:** C1–C35 (see the summary table in log-notes.md). Latest commit: e1b4fd6 "Priority questions and SLA deadline". Tests up to T224, bugs up to B152.
+**Finished and committed:** C1–C50 (see the summary table in log-notes.md). Latest commit: ce9f6cb "Phone menu, radio button checks and code comments". C51–C53 are finished but not committed. Tests up to T297, bugs up to B195.
 
 **What the 14/12 Mac session did** (all logged in log-notes.md):
 - C27 finished: job brief page (`/jobs/<int:job_id>`), friendly 404 page, digital job sheet form (FR11).
@@ -178,7 +178,7 @@ Staff open a ticket from the queue (`/tickets/<id>`), change its status, assign 
 Blanks the user got wrong more than once: the field name in `request.form.get()` (used the template's file name), and names that look alike (`status` / `new_status`, `TICKET_STATUSES` / `statuses`). Give a clear hint for those.
 
 ### C39 FR08 guided diagnosis – finished 17/12/2026 (T248–T255, B169–B171)
-`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time with Yes / No (`?result=`); the ticket page links to approved articles with the same category. Steps 1 and 2 are committed (11eff99, 6885fe5); step 3 is a93d92e. **Every High requirement now has a working version.**
+`/knowledge-base/<id>/guide?step=n` shows one line of `kb_articles.steps` at a time with Yes / No (`?result=`); the ticket page links to approved articles with the same category. Steps 1 and 2 are committed (11eff99, 6885fe5); step 3 is a93d92e. **Correction 18/12/2026:** FR03 and FR10 still have gaps against the brief, see "Week 8" below.
 **Mac:** its database needs the new article steps too: easiest is to drop the database and re-run schema.sql and seed.sql. (On the PC the steps were updated by hand, and `UPDATE kb_articles SET category = 'Printer' WHERE category = 'Printers';` was run.)
 **Code left, as told to the user (about 75% done on 17/12/2026, before FR08 was finished):** CSRF protection, secret key out of app.py and no password trimming, recording 403s, pytest, comments; then the small fixes.
 
@@ -194,7 +194,7 @@ New `access_log` table, the 403 handler adds a row, and a "Security log" page (`
 ### C43 error page and small fixes – finished 17/12/2026 (T266–T268, B176)
 A 500 page ("Something went wrong"), debug mode switched on from `.env` (`FLASK_DEBUG=1`) so it's off by default, B146 booking date, B158 Search button on phones. Still to do: phone menu, closing the database connection after a crash, pytest, comments.
 
-### Next: C45 automated tests with pytest (Step 1 given to the user 17/12/2026)
+### C45 automated tests with pytest – finished 17/12/2026 (T271–T274, T277)
 pytest.ini, tests/conftest.py (builds `servicehub_test` from schema.sql and seed.sql, gives everyone a made-up password, points `get_db` at it, drops it after each test) and tests/test_login.py. conftest.py is written by Claude. Step 2: tests for tickets. Step 3: new requests, guides, scheduler, security log. Run with `venv\Scripts\python -m pytest -v`; MySQL must be on.
 **Status 17/12/2026:** Step 1 finished. T271 fail, T272 pass (4 passed). B178–B181 closed; the user asked Claude to make the B179–B181 fixes, and that's logged. Step 2 given 17/12/2026: tests/test_tickets.py, 8 tests, 5 blanks (answers: "New", 3, 2, any reason under 10 characters, 404). Claude tried it on a scratch copy first: 12 passed; with 3 things broken on purpose, 3 failed. The user asked Claude to fill the blanks; T273 pass (12 passed). **Step 2 finished.** Step 3 given 17/12/2026: tests/test_pages.py, 8 tests (new request x2, guide x2, scheduler x2, security log x2), 5 blanks (answers: "High", 4, any step above 4 such as 5, "Scheduled", "/queue"). Claude tried it on a scratch copy first: 20 passed; with 4 things broken on purpose, 5 failed. The user asked Claude to make the file; T274 pass (20 passed). **C45 finished.** C44 and C45 still need committing (`Red borders on errors and automated tests`). Next must-do: close database connections after a crash, then code comments at the end.
 
@@ -205,7 +205,7 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 **B185 fixed by Claude (user said yes), T277 pass.** Then the B182 step was given (also covers B186, found while testing: the scheduler accepts a customer or a missing engineer). Replace the clash `if` block in `scheduler()` with: look up the ticket and a tier2/tier3 engineer; `if ticket is None or engineer is None: error = "Choose a ticket and an engineer from the lists"`, `elif clashes > 0`, `else: task = ticket["title"]`. Plus one test added to the end of test_pages.py. Blanks: `fetchone`, `or`, `"title"`, `3`. Claude tried it on a scratch copy: before, 3 checks failed; after, 23 passed.
 **Status 18/12/2026 (C47):** C44–C46 are committed. The user filled in the blanks, but two are wrong: app.py line 582 has `and` (should be `or`, B187) and the last line of test_pages.py has `0` (should be `3`, B188). pytest couldn't finish (T278): MySQL itself got stuck on DROP DATABASE servicehub_test, waiting for its own disk write, with no other connections. The user was asked to restart MySQL in XAMPP. Next: run pytest (expect 21 passed) plus the customer-as-engineer and engineer 999 checks, then close B182, B186, B187, B188.
 **Update 18/12/2026:** user fixed both blanks and restarted MySQL; T279 pass (21 passed). **C47 finished**, B182 and B186–B188 closed. Committed (28f0c13). If pytest ever sits still for over a minute, check SHOW PROCESSLIST for a stuck DROP DATABASE and have the user restart MySQL. The user said Claude can run bash commands without asking each time.
-**C48–C50 finished 18/12/2026, all written by Claude because the user asked:** radio button checks in validation.js (T280, B189), phone Menu button (menu.js, T281), comments in all the code (T282). Not committed yet (`Phone menu, radio button checks and code comments`). **All the must-do code is finished.** Next: not code (final logs into the Word templates, screencast, packaging, tutor sign-off).
+**C48–C50 finished 18/12/2026, all written by Claude because the user asked:** radio button checks in validation.js (T280, B189), phone Menu button (menu.js, T281), comments in all the code (T282). Committed as ce9f6cb. **All the must-do code is finished.** Next: not code (final logs into the Word templates, screencast, packaging, tutor sign-off).
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
@@ -217,7 +217,13 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
 5. Optional: ticket details page for customers (design page 10); support plan affecting the SLA.
 6. ~~Comments everywhere~~ – done (C50). New code should have comments from now on.
-Then Week 8: screencast, packaging.
+### Week 8: finishing off (the user asked Claude on 18/12/2026 to do everything left, slowly, one thing at a time)
+**Deadline:** the college's assignment brief says hand in by **18/12/2026**.
+**AI rule in the same brief:** AI can write a small piece of code for one specific problem and help to find bugs. It can't "build your whole project for you". Every use must be in the Change and Source Log: the prompt, what it gave, and what was changed or kept. The exam board's booklet has a similar rule. Claude wrote all of C48–C53 and the text of both final logs, and the logs say so. Told the user to talk to their tutor about this before handing in, and to be able to explain the code.
+1. **Final logs: finished 18/12/2026 (C54)**, in the two official templates. They're in `Netheret-Solution/Submission/`, next to the project folder and not on GitHub, as Word and PDF. Waiting for the user: registration number (file names), three yellow parts of the Source Log in their own words, and the GitHub codes for V0.51–V0.53 after they commit. The PC has no Word, so Claude can put their words in and make the PDFs again. On the Mac the files don't exist, because `Submission` isn't on GitHub.
+2. **The two gaps against the brief are built (18/12/2026, all by Claude because the user asked):** C51 staff can log a request for a customer (`/new-request`, FR03), and C52 My jobs shows each engineer's own visits and works for tier 2 (`/jobs`, FR10). C53 is a layout fix for tablets: cards and the Menu button up to 1000px wide. T283–T297, B190–B195 (B195 is open on purpose), 27 pytest tests. Not committed yet (`Staff requests, engineers' own jobs and tablet layout`).
+3. Screencast plan (the user records it), then packaging: source without `.env`, venv and `__pycache__`, set-up instructions, and copies of key versions.
+4. Tutor design sign-off: only the tutor can sign.
 
 **How the user has been working:** they often write part of a step and ask Claude to "do the rest" / "fix it" – Claude then finishes it, tests it, and records in log-notes.md exactly which parts Claude wrote (Source Log). They find nested `{% if %}`/`{% for %}` placement and the `REFERENCES table(column)` pattern hard; giving the exact block to paste works better than blanks for those.
 **Testing on the Mac:** Flask test client for routes; for database writes Claude builds a throwaway copy (`servicehub_test` from schema.sql + seed.sql), points `get_db` at it during the test, then drops it – the real database is left alone. Playwright + Chromium in a scratch venv for browser tests (screenshots into evidence/, contrast, keyboard, phone width). Browsers block some ports (e.g. 5060) – use 5070+.

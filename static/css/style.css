@@ -154,7 +154,7 @@ button {
 }
 
 /* Show keyboard users which field or button they are on */
-input:focus-visible, button:focus-visible, textarea:focus-visible, .button-link:focus-visible {
+input:focus-visible, button:focus-visible, textarea:focus-visible, select:focus-visible, .button-link:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
@@ -396,8 +396,11 @@ input[type="checkbox"] {
     gap: 12px;
 }
 
+/* If a table is still too wide, it scrolls here instead of moving the whole page. */
+/* This also lets the chart shrink when a tablet is turned */
 .layout main {
     flex: 1;
+    overflow-x: auto;
 }
 
 /* Groups of radio buttons and tick boxes */
@@ -420,7 +423,7 @@ legend {
     margin: 6px 16px 0 0;
 }
 
-/* The Menu button is only needed on phones, so it's hidden here */
+/* The Menu button is only needed on small screens, so it's hidden here */
 .menu-button {
     display: none;
     border: 1px solid var(--white);
@@ -430,10 +433,15 @@ legend {
     outline: 2px solid var(--amber);
 }
 
-/* Phones and small screens */
-@media (max-width: 700px) {
+/* Phones, and tablets held upright */
+@media (max-width: 1000px) {
     form[role="search"] {
         flex-wrap: wrap;
+    }
+
+    form[role="search"] input {
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .layout {
@@ -496,8 +504,10 @@ legend {
         display: block;
     }
 
+    /* On a tablet, full-width cards would put the headings too far from the values */
     table {
         background: none;
+        max-width: 600px;
     }
 
     /* Hide the headings on screen but keep them for screen readers */

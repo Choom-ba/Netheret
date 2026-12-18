@@ -41,11 +41,11 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C22 | 01/12/2026 | Pre-Alpha V0.22 | 0e50ed6 | Nav links match the user's role |
 | C23 | 06/12/2026 | Pre-Alpha V0.23 | 9f2dc3c, a1ce30e | "Log a new request": form, server and JS validation, confirmation (finished 07/12/2026) |
 | C24 | 07/12/2026 | Pre-Alpha V0.24 | 2927423, dcc8189, 4608c37 | Ticket queue for staff, with priority badges |
-| C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37 + not yet | Knowledge base with search, nav link and styles (finished 08/12/2026) |
-| C26 | 08/12/2026 | Pre-Alpha V0.26 | see git log | Accessibility settings: larger text, high contrast, reduce motion, dyslexia-friendly font; self-hosted fonts (finished 08/12/2026) |
-| C27 | 08/12/2026 | Pre-Alpha V0.27 | abf7cff, b46bb54 + see git log | Engineer jobs, job brief, digital job sheet (finished 14/12/2026) |
-| C28 | 14/12/2026 | Pre-Alpha V0.28 | see git log | MySQL database from the ERD: database/schema.sql (6 tables, 9 foreign keys) and database/seed.sql (sample data) |
-| C29 | 14/12/2026 | Pre-Alpha V0.29 | 402ae54, 4a1a9c7, ec6b813, 67c6978 + queue commit | Flask connected to MySQL (PyMySQL): log in, ticket queue, knowledge base, jobs and job brief read the database; sample lists removed |
+| C25 | 07/12/2026 | Pre-Alpha V0.25 | 4608c37, 738aee2 | Knowledge base with search, nav link and styles (finished 08/12/2026) |
+| C26 | 08/12/2026 | Pre-Alpha V0.26 | fc1edd7, 9443e87, ffb08fd, ecbddd2 | Accessibility settings: larger text, high contrast, reduce motion, dyslexia-friendly font; self-hosted fonts (finished 08/12/2026) |
+| C27 | 08/12/2026 | Pre-Alpha V0.27 | abf7cff, b46bb54, 402ae54, 382aa0c | Engineer jobs, job brief, digital job sheet (finished 14/12/2026) |
+| C28 | 14/12/2026 | Pre-Alpha V0.28 | 402ae54 | MySQL database from the ERD: database/schema.sql (6 tables, 9 foreign keys) and database/seed.sql (sample data) |
+| C29 | 14/12/2026 | Pre-Alpha V0.29 | 402ae54, 4a1a9c7, ec6b813, 67c6978 (the queue is in ec6b813) | Flask connected to MySQL (PyMySQL): log in, ticket queue, knowledge base, jobs and job brief read the database; sample lists removed |
 | C30 | 14/12/2026 | Pre-Alpha V0.30 | 36166a6, 0f1dc43, 382aa0c | Forms save to the database: new request (INSERT), My tickets (customer's own only), job sheet (UPDATE) |
 | C31 | 14/12/2026 | Pre-Alpha V0.31 | 5774c81, 3a52dca | Scheduler: bookings list and "Book an engineer" with clash check |
 | C32 | 14/12/2026 | Pre-Alpha V0.32 | 0808247 + earlier | Performance dashboard: key numbers and Chart.js bar chart |
@@ -64,9 +64,13 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C45 | 17/12/2026 | Pre-Alpha V0.45 | 6151ba6, 501ed6b, 4e86cc5, 670ec6d | Automated tests with pytest (finished 17/12/2026) |
 | C46 | 17/12/2026 | Pre-Alpha V0.46 | 2568190, 670ec6d | Close database connections after a crash (finished 17/12/2026) |
 | C47 | 18/12/2026 | Pre-Alpha V0.47 | 28f0c13 | Scheduler checks the ticket and the engineer (finished 18/12/2026) |
-| C48 | 18/12/2026 | Pre-Alpha V0.48 | not yet | New request form: radio buttons checked in the browser (finished 18/12/2026) |
-| C49 | 18/12/2026 | Pre-Alpha V0.49 | not yet | Menu button on phones (finished 18/12/2026) |
-| C50 | 18/12/2026 | Pre-Alpha V0.50 | not yet | Comments in all the code (finished 18/12/2026) |
+| C48 | 18/12/2026 | Pre-Alpha V0.48 | ce9f6cb | New request form: radio buttons checked in the browser (finished 18/12/2026) |
+| C49 | 18/12/2026 | Pre-Alpha V0.49 | ce9f6cb | Menu button on phones (finished 18/12/2026) |
+| C50 | 18/12/2026 | Pre-Alpha V0.50 | ce9f6cb | Comments in all the code (finished 18/12/2026) |
+| C51 | 18/12/2026 | Pre-Alpha V0.51 | not yet | Staff can log a request for a customer (finished 18/12/2026) |
+| C52 | 18/12/2026 | Pre-Alpha V0.52 | not yet | My jobs: engineers see only their own visits, and tier 2 can use it (finished 18/12/2026) |
+| C53 | 18/12/2026 | Pre-Alpha V0.53 | not yet | Tablet layout, and tests for speed and other browsers (finished 18/12/2026) |
+| C54 | 18/12/2026 | Documents only | not in the repository | Final Change and Source Log, and final Test Log, in the official templates |
 
 ---
 
@@ -562,7 +566,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C25 – Knowledge base with search
-**Date:** 07/12/2026–08/12/2026 · **Version:** Pre-Alpha V0.25 · **Commits:** "Knowledge base page with search" (4608c37, step 1); steps 2–3 not committed yet
+**Date:** 07/12/2026–08/12/2026 · **Version:** Pre-Alpha V0.25 · **Commits:** "Knowledge base page with search" (4608c37, step 1), "Knowledge base nav link and styles" (738aee2, steps 2–3)
 **Files:** app.py, templates/staff/knowledge_base.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: page, sample articles, search)**
@@ -584,7 +588,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C26 – Accessibility settings
-**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** see git log (several commits on 08/12/2026)
+**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.26 · **Commit:** fc1edd7, 9443e87, ffb08fd, ecbddd2
 **Files:** app.py, templates/settings.html (new), templates/base.html, static/js/settings.js (new), static/css/style.css, static/fonts/Lexend/ (4 files), static/fonts/OpenDyslexic/ (3 files, new)
 
 **What changed (step 1: page and form)**
@@ -614,7 +618,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C27 – Engineer jobs, job brief and job sheet
-**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.27 · **Commit:** not yet
+**Date:** 08/12/2026 · **Version:** Pre-Alpha V0.27 · **Commit:** abf7cff, b46bb54, 402ae54, 382aa0c
 **Files:** app.py, templates/staff/jobs.html (new), templates/staff/job_brief.html (new), templates/404.html (new), templates/base.html, static/css/style.css
 
 **What changed (step 1: My jobs page)**
@@ -637,7 +641,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C28 – MySQL database from the ERD
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.28 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.28 · **Commit:** 402ae54
 **Files:** database/schema.sql (new), database/seed.sql (new)
 
 **What changed (step 1: customers and users; step 2: tickets; step 3: ticket_updates, kb_articles, jobs)**
@@ -661,7 +665,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C29 – Flask connected to MySQL
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.29 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.29 · **Commit:** 402ae54, 4a1a9c7, ec6b813, 67c6978
 **Files:** app.py, requirements.txt
 
 **What changed (part 1: log in from the database)**
@@ -687,7 +691,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C30 – Forms save to the database
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.30 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.30 · **Commit:** 36166a6, 0f1dc43, 382aa0c
 **Files:** app.py
 
 **What changed (part 1: Log a new request creates a ticket)**
@@ -705,7 +709,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C31 – Scheduler
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.31 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.31 · **Commit:** 5774c81, 3a52dca
 **Files:** app.py, templates/staff/scheduler.html (new), templates/base.html
 
 **What changed (step 1: list of bookings)**
@@ -725,7 +729,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C32 – Performance dashboard
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.32 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.32 · **Commit:** 0808247
 **Files:** app.py, templates/dashboard.html, static/css/style.css
 
 **What changed (step 1: key numbers)**
@@ -745,7 +749,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C33 – Staff sidebar menu
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.33 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.33 · **Commit:** 4f003ad
 **Files:** templates/base.html, templates/dashboard.html, static/css/style.css
 
 **What changed**
@@ -765,7 +769,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C34 – Phone layout: tables become cards
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.34 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.34 · **Commit:** a0543c0
 **Files:** static/css/style.css, templates/staff/queue.html, templates/staff/jobs.html, templates/staff/scheduler.html, templates/customer/my_tickets.html
 
 **What changed**
@@ -783,7 +787,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C35 – Priority questions and SLA deadline
-**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.35 · **Commit:** not yet
+**Date:** 14/12/2026 · **Version:** Pre-Alpha V0.35 · **Commit:** e1b4fd6
 **Files:** app.py, templates/customer/new_request.html, static/css/style.css
 
 **What changed**
@@ -1098,7 +1102,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C48 – Radio buttons checked in the browser
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.48 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.48 · **Commit:** ce9f6cb
 **Files:** static/js/validation.js, templates/customer/new_request.html, static/css/style.css
 
 **What changed**
@@ -1118,7 +1122,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C49 – Menu button on phones
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.49 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.49 · **Commit:** ce9f6cb
 **Files:** static/js/menu.js (new), templates/base.html, static/css/style.css
 
 **What changed**
@@ -1139,7 +1143,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C50 – Comments in all the code
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.50 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.50 · **Commit:** ce9f6cb
 **Files:** app.py, all templates, static/css/style.css, static/js (not Chart.js), database/schema.sql, database/seed.sql, tests/conftest.py
 
 **What changed**
@@ -1155,6 +1159,99 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 18/12/2026 (T282).**
 
 **Tests:** T282
+
+---
+
+### C51 – Staff can log a request for a customer
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.51 · **Commit:** not yet
+**Files:** app.py, templates/customer/new_request.html, templates/base.html, static/js/validation.js, static/css/style.css, tests/test_pages.py
+
+**What changed**
+- Tier 1 to 3 and managers can now open "Log a new request". It has a link in the staff menu.
+- Staff choose the customer from a list, and the question says "Can the customer still work?". Customers see the same form as before, without the list.
+- After sending, staff go straight to the new ticket, so they can assign or escalate it. The ticket's history shows who logged it.
+- The message for the Yes / Slowly / No question is now "Choose Yes, Slowly or No", because the old one ("Tell us if you can still work") was wrong for staff.
+- Dropdown lists now get the same green outline as the other boxes when they're reached with the keyboard (B191).
+- Three new automated tests.
+
+**Why:** the client's brief says the solution must "enable staff to log and manage IT support requests", and FR03 says it's for staff and customers. Only customers could use the form. Found on 18/12/2026 while checking the finished code against the brief.
+
+**Security:** a customer's company always comes from their log in, never from the form, so a customer can't log a request for another company by changing the form. Customer numbers that staff send are checked against the list.
+
+**Sources**
+- Claude (AI tutor) wrote and tested all of this change, because I asked it to.
+
+**Finished 18/12/2026 (T283–T287, T289).**
+
+**Tests:** T283–T287, T289 · **Bugs:** B191
+
+---
+
+### C52 – My jobs shows each engineer's own visits
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.52 · **Commit:** not yet
+**Files:** app.py, templates/staff/jobs.html, templates/staff/job_brief.html, templates/base.html, tests/test_pages.py
+
+**What changed**
+- Tier 2 engineers can open My jobs, the job briefs and the job sheet. Before, they could be booked for a visit but couldn't see it.
+- Engineers only see their own visits. Managers see everyone's, with the engineer's name, and the page is called "All jobs" for them.
+- An engineer who types the address of someone else's job gets "Access denied", and it's recorded in the security log.
+- The list and the brief show the date and the end time as well as the start time. A message shows if there are no visits.
+- The brief links to the ticket, which has the full problem, the customer's phone number and the history.
+- "Bring these" says "Nothing listed" when nothing was filled in (B190).
+- Three new automated tests.
+
+**Why:** the client's brief asks for "customised work schedules and job briefs for Tier 2 and Tier 3 support staff" (FR10). The page showed every engineer's visits and left tier 2 out. Found in the same check as C51.
+
+**Sources**
+- Claude (AI tutor) wrote and tested all of this change, because I asked it to.
+
+**Finished 18/12/2026 (T283, T285, T286, T288, T289).**
+
+**Tests:** T283, T285, T286, T288, T289, T292 · **Bugs:** B190, B192
+
+---
+
+### C53 – Tablet layout
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.53 · **Commit:** not yet
+**Files:** static/css/style.css
+
+**What changed**
+- The cards and the Menu button now start at 1000px wide instead of 700px. Tablets held upright get cards, like the tablet screens in my Task 1 design.
+- Cards are never wider than 600px, so each heading stays close to its value.
+- If a table is still too wide, it scrolls inside the page instead of moving the whole page. This also lets the dashboard chart shrink when a tablet is turned.
+- The knowledge base search box fits a 320px phone with the dyslexia font on.
+
+**Why:** the test in other browsers (T292) showed that All jobs was 36px too wide at 768px. My proposal says the site must work on tablets, because engineers use them. The earlier tests only used phone and computer widths.
+
+**Sources**
+- Claude (AI tutor) found the problem, wrote the fix and ran all of these tests, because I asked it to do my tests and the last features.
+
+**Finished 18/12/2026 (T290–T297).** One thing is left for a later version: the ticket queue is slow when 50 staff open it at the same moment (B195).
+
+**Tests:** T290, T291, T293–T297 · **Bugs:** B192–B195
+
+---
+
+### C54 – Final Change and Source Log, and final Test Log
+**Date:** 18/12/2026 · **Version:** Documents only · **Commit:** not in the repository
+**Files:** Task2_ChangeSource_log and Task2_TestLog, as Word and PDF, in the `Submission` folder next to the project folder
+
+**What was done**
+- Filled in the two official T Level templates from these notes. The header, footer and copyright text are unchanged. The red instruction was deleted, because it says to delete it.
+- Change Log: 35 rows. The first two are the ones I typed. Only the empty file column of the second one was filled in.
+- Source Log: 33 rows. 11 are libraries, fonts and tools, 6 are guides, standards and data, and 16 are about AI.
+- The AI rows say what I asked, what it gave me, and what I changed or kept, because the college's assignment brief asks for this.
+- Test Log: the 50 most useful rows of the 297 tests here, with the type of test, purpose, tools and data. Failed tests are included.
+- These replace a first version from earlier today, which wasn't in the templates and didn't include my prompts.
+
+**Why:** Activity B asks for both logs, and the template files were given to us for this.
+
+**Sources**
+- Claude (AI tutor) wrote the text of both logs from these notes, because I asked it to. It used Python with lxml to fill in the templates, and LibreOffice to make the PDFs.
+
+**Checked:** a script compared all 50 test results, every bug number and all 63 GitHub saves with these notes and with Git, and all 17 quoted prompts with the saved chats. Both Word files passed a format check, and every page was looked at as a picture. They haven't been opened in Microsoft Word, because it isn't on this PC.
+
+**Still to do (me):** my registration number in the file names, the three yellow parts of the Source Log, and the GitHub codes for V0.51 to V0.53 after I commit.
 
 ---
 
@@ -1449,6 +1546,21 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T280 | C48 | Radio buttons checked in the browser | Playwright + Chromium on the throwaway database, as a customer: send the form empty, then fix one field at a time, then send it complete; look at the screenshot | 4 messages and 4 red borders, form not sent, cursor on the first problem each time; the complete form sends once | As expected ✓. The first screenshot showed the red line going through the question text (B189); fixed and tested again ✓. Screenshot: evidence/T280_radio_errors.png | Pass |
 | T281 | C49 | Menu button on phones | Chromium as manager at 320, 375, 700, 701 and 1280px wide, and as customer at 375px: open, close, Enter, Tab, Escape, follow a link; larger text, high contrast and dyslexia font at 320px; JavaScript off | Button only up to 700px; every link shows when open; no sideways scrolling; links at least 40px high; menus always show without JavaScript | As expected at every width ✓. No JavaScript errors ✓. Screenshots: evidence/T281_phone_menu_closed.png, evidence/T281_phone_menu_open.png | Pass |
 | T282 | C50 | Adding comments changed nothing else | Script that removes the comments and compares 31 files with the versions from before; then pytest, T270, T280 and T281 again; look for comments in the pages sent to the browser; count the rows in the real database before and after | No code changes; every test still passes; no template comments in the pages; real database unchanged | 31 files compared, 0 with code changes ✓. 21 passed in 6.59s ✓. T270, T280 and T281 pass again ✓. No template comments in the home, log in and 404 pages ✓. Real database the same ✓ | Pass |
+| T283 | C51, C52 | New automated tests, before the features are built | Add 6 tests to tests/test_pages.py, then run pytest on the old code | The tests for the two missing features fail. The two security tests already pass, because nobody else can open these pages yet | 4 failed, 23 passed: staff can't use the form (2 tests), tier 2 can't open My jobs, and the manager's list has no engineer names. The two security tests pass ✓. Real database not changed ✓ | Fail (expected) |
+| T284 | C51 | Retest T283 after building the staff form | pytest on the project | The request tests pass. Only the two job tests still fail | 25 passed, 2 failed (the job tests, not built yet) ✓ | Pass |
+| T285 | C52 | Retest T283 after building both features | pytest on the project; count the rows in the real database before and after | 27 passed; real database not changed | 27 passed in 8.76s ✓. Real database the same: 4 tickets, 0 updates, 3 jobs, 0 security log rows ✓ | Pass |
+| T286 | C51, C52 | Do the new tests catch real mistakes? | On a copy, break app.py in 6 ways, one at a time: customer number taken from the form for everyone; made-up customers accepted; no history line; engineers see every job; manager sees only their own; engineers can open any job | Each mistake makes at least one test fail. With no mistakes, 27 pass | All 6 mistakes were caught by the test written for them ✓. With no mistakes, 27 passed ✓ | Pass |
+| T287 | C51 | Staff log a request in a real browser | Playwright + Chromium on the throwaway database: the link and page for all 6 roles and logged out; send the form empty, then fix it; fill it in with only the keyboard; log one for Acme Dental, then log in as that customer; JavaScript off; 320, 375 and 700px wide; larger text, high contrast and dyslexia font | Tier 1 to 3 and managers can use it, admin gets 403. 5 messages and red borders, form not sent, cursor on the customer list. The new ticket opens, with the right customer and priority, and the history says who logged it. The customer sees their own request but not other companies' | As expected ✓. On the first run two checks failed because my test script looked at the page before it had loaded; script corrected. The run also showed the thin outline on lists (B191), fixed and tested again ✓. Screenshots: evidence/T287_staff_request_form.png, evidence/T287_staff_request_errors.png, evidence/T287_staff_request_logged.png | Pass |
+| T288 | C52 | My jobs in a real browser | Playwright + Chromium on the throwaway database: tier 1 books the tier 2 engineer for 11/01/2027, 09:00 to 10:30; open the jobs page as tier 2, tier 3 and the manager; open the brief and its ticket link; type the address of someone else's job; save the job sheet; phone widths and accessibility settings as T287 | Tier 2 sees only job 4, tier 3 only jobs 1 to 3, the manager all 4 with names. Someone else's job gives 403 and is recorded. The list is empty after the job sheet is saved. No sideways scrolling | As expected ✓. "Access denied" for /jobs/1 as tier 2 and /jobs/4 as tier 3, and it's in the security log ✓. A missing job is still a 404 ✓. No JavaScript errors ✓. Screenshots: evidence/T288_my_jobs_tier2.png, evidence/T288_job_brief_tier2.png, evidence/T288_all_jobs_manager.png, evidence/T288_all_jobs_phone.png | Pass |
+| T289 | C51, C52 | Nothing else has broken | Run 10 older test scripts (ticket page, status, assign, escalate, history, guides, ticket guides, CSRF, secret key, security log) on the code from before and on the new code, and compare the results; then T270, T280 and T281 again, and pytest | The same results before and after; everything passes; real database not changed | All 10 gave the same results, apart from one clock time ✓. T270, T280 and T281 pass ✓ (the T280 and T281 scripts were updated for the new message and the extra menu link). 27 passed in 8.51s ✓. Real database the same, and only `servicehub` is left ✓ | Pass |
+| T290 | C53 | Speed with the amount of data in my proposal | Throwaway database with 200 customers, 1,000 tickets, 300 visits and 50 staff. Open all 16 pages 5 times each in Chromium. Then 10 staff open 6 pages each, one at a time, and 50 staff open 4 pages each with 1 to 3 seconds between pages | Every page loads in under 2 seconds, and 95% of the server's answers take under 500 ms (the targets in my proposal) | Slowest page 136 ms, the ticket queue ✓. One at a time: 95% under 32 ms ✓. 50 staff working: 95% under 40 ms ✓. Everything ran on one PC, so a real network would add some time. Results: evidence/T290_speed_results.txt | Pass |
+| T291 | C53 | 50 staff open the same page at the same moment | The same data. 50 requests at once for a ticket, the knowledge base, the request form and the ticket queue | 95% of answers under 500 ms | Ticket 362 ms ✓, knowledge base 343 ms ✓, request form 384 ms ✓. **Ticket queue 884 ms**, because it lists all 1,000 tickets on one page (B195). Nothing failed or crashed | Fail |
+| T292 | C52 | The main jobs in other browsers | Playwright with Firefox 162.0 and WebKit 27.2 (the engine in Safari). 73 checks each: log in, staff request, assign, book a visit, job sheet, guide, chart, settings, Menu button, and 14 pages at 320, 375, 768 and 1280px | Everything works and fits | 72 of 73 in both. All jobs was 36px too wide at 768px (B192). Screenshot: evidence/T292_all_jobs_tablet_before.png | Fail |
+| T293 | C52 | Find every width that is too narrow | Chromium: all 17 pages at 23 widths from 320 to 1400px, with no setting, larger text, the dyslexia font and high contrast (68 combinations) | No page needs sideways scrolling | 25 combinations were too wide somewhere between 701 and 1000px: All jobs and My jobs (B192), the dashboard chart after the window got narrower (B193), and tables and the customer menu with larger text or the dyslexia font (B194). The knowledge base was also 16px too wide at 320px with the dyslexia font | Fail |
+| T294 | C53 | Retest T293 after the tablet layout fix | The same 17 pages, 23 widths and 4 settings | No page needs sideways scrolling, and nothing is cut off | None do ✓. At 1024px with larger text or the dyslexia font, the All jobs table scrolls inside the page, which is allowed for tables ✓. Screenshot: evidence/T294_all_jobs_tablet_after.png | Pass |
+| T295 | C53 | Retest T292 in three browsers | The same 73 checks in Firefox 162.0, WebKit 27.2 and Chromium 160 (the engine in Chrome and Edge) | Everything works and fits | 73 of 73 in all three ✓. No JavaScript errors ✓. Screenshot: evidence/T295_firefox_and_safari_engine.png. Not tested on a real iPhone, iPad or Android device | Pass |
+| T296 | C53 | Nothing else has broken | pytest, then the menu, radio button, staff request and My jobs browser tests again (T280, T281, T287, T288); count the rows in the real database | Everything passes; real database not changed | 27 passed in 8.61s ✓. All the browser tests pass ✓ (the menu test now checks 1000 and 1001px instead of 700 and 701). Real database the same ✓ | Pass |
+| T297 | C53 | Final check against my requirements | Compare the 21 functional requirements in my Task 1 proposal with the finished code | Every high priority requirement (FR01 to FR12) works, at least in its main form, and the gaps are written down | Met: 6 (FR02, FR06, FR07, FR08, FR10, FR12). Partly met: 9 (FR01, FR03, FR04, FR05, FR09, FR11, FR13, FR14, FR17). Not built: 6 (FR15, FR16, FR18 to FR21), none of them high priority. The Test Log says what is missing | Pass |
 
 ---
 
@@ -1604,7 +1716,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B146 | C31 | Booking confirmation shows the date as 2026-12-15 (minor) | The flash message joins the raw form value, which browsers send as YYYY-MM-DD | Changed with `strptime` and `strftime` to show 15/12/2026 (C43, T266) |
 | B147 | C32 | Two dashboard numbers blank | Template used `stats.tickets` and `stats.priority`; the query names them `open_tickets` and `high_open` (the AS names) | `stats.open_tickets` and `stats.high_open`, changed by Claude at my request (T210) |
 | B148 | C32 | High priority count would always be 0 | `priority = 'priority'` – compared with the word "priority" instead of the value 'High' | `priority = 'High'`, changed by Claude at my request (T210) |
-| B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | open – design says tables turn into cards and the menu becomes a hamburger on phones |
+| B149 | C33 | On a phone, tables are wider than the screen and the header is cramped | Tables keep all their columns side by side; the header has the name, "Logged in as…" and the menu in one row | Tables turn into cards (C34, T219) and phones have a Menu button (C49, T281) |
 | B150 | C34 | Pages 19–120px wider than a phone screen | Cells had `width: 100%` plus padding, which adds on top; the header and customer menu didn't wrap | `box-sizing: border-box` on table parts; `flex-wrap: wrap` on header and nav in the phone rules (T217) |
 | B151 | C34 | Queue card shows `class="nowrap" data-label="Ref">` as text; priority labelled "Badge" | An extra `>` after `<td` closed the tag early, so the rest became text; `data-label="Badge"` instead of the column heading "Priority" | Removed the extra `>` and changed the label to "Priority" (T219) |
 | B152 | C35 | First attempt at the priority code would have crashed or sent nothing | Questions were placed above the `<form>` tag (outside it, so never sent); `PRIORITY_FROM_ANSWER[priority]` and `SLA_HOURS[sla_due_at]` looked up variables that didn't exist yet; `errors.can_work-error` (a dash means minus in Jinja); INSERT still had "Other", "Medium" | Fixed by Claude at my request (T220–T224) |
@@ -1645,3 +1757,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B187 | C47 | A missing ticket still crashes the scheduler, and a customer can still be booked as the engineer | Blank 2 was `and`, so the error only shows when the ticket and the engineer are both missing. If only one is missing, the code carries on and tries to book. Found by reading the code | Changed to `or` (T279) |
 | B188 | C47 | The new test would fail even when the app is right | Blank 4 was `0`. The test database starts with 3 jobs and nothing is booked, so there are still 3. Found by reading the code | Changed to `3` (T279) |
 | B189 | C48 | The red error border goes through the question text on the radio button groups | The red border also uses a shadow, and a shadow doesn't leave a gap for the question like a normal border does. Seen in a screenshot by Claude | Radio groups use a thicker border and no shadow (T280) |
+| B190 | C31 | The job brief says "Bring these: None" for every visit booked in the Scheduler | The Scheduler doesn't ask what to bring, so the database has no value, and Jinja shows that as "None". Found by Claude while building C52 | Shows "Nothing listed" instead (C52, T288) |
+| B191 | C31 | Dropdown lists get a thin 1px outline instead of the green one when they're reached with the keyboard (minor; also on the scheduler and the ticket page) | `select` was missing from the `:focus-visible` rule in style.css. Found by Claude in T287 | Added `select:focus-visible` (C51, T287) |
+| B192 | C52 | All jobs is too wide for a tablet (up to 103px between 701 and 800px wide) | The new Engineer and Date columns need more room, and the cards only started at 700px. Found by Claude in T292 | Cards now start at 1000px (C53, T294) |
+| B193 | C32 | The dashboard chart doesn't shrink when the window gets narrower or a tablet is turned, so the page is up to 114px too wide | The page area couldn't get narrower than the chart. Found by Claude in T293 | `overflow-x: auto` on `.layout main` (C53, T294) |
+| B194 | C34 | With larger text or the dyslexia font, tables and the customer menu are too wide on a tablet, and the search box is 16px too wide on a 320px phone | Wider letters, and the same 700px limit. Only phone and computer widths had been tested. Found by Claude in T293 | Cards and the Menu button start at 1000px, and the search box can't be wider than the screen (C53, T294) |
+| B195 | C24 | The ticket queue takes 884 ms when 50 staff open it at the same moment (the target is 500 ms) | It lists every ticket on one page. Found by Claude in T291 | **Open.** Show 50 tickets at a time in a later version |
