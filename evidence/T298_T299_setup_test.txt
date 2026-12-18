@@ -1,0 +1,39 @@
+T298 and T299: set-up test, 18/12/2026
+Written and run by Claude (AI). It used a copy of the folder to hand in, and every command exactly as it is in README.md.
+A small add-on in the copy's virtual environment sent the app to an empty temporary database, so my real one wasn't touched.
+The app's code wasn't changed. The text after | is what the page or the program showed.
+
+T298: follow README.md in a new folder
+commands in README.md:
+    python -m venv venv
+    venv\Scripts\python -m pip install -r requirements.txt
+    python -c "import secrets; open('.env', 'w').write('SECRET_KEY=' + secrets.token_hex(32))"
+    venv\Scripts\python app.py
+    venv\Scripts\python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('your-new-password'))"
+    venv\Scripts\python -m pytest
+PASS step 2: import schema.sql in phpMyAdmin | Import has been successfully finished, 9 queries executed. (schema.sql)
+PASS step 2: import seed.sql in phpMyAdmin | Import has been successfully finished, 6 queries executed. (seed.sql)
+PASS step 4: python -m venv venv
+PASS step 4: venv\Scripts\python -m pip install -r requirements.txt
+   Python: Python 3.14.0
+PASS without step 5 the message is KeyError: 'SECRET_KEY'
+PASS step 5: make the .env file | 75 bytes
+PASS step 6 and 7: the home page opens at 127.0.0.1:5000
+PASS log in as customer | My Tickets
+PASS log in as tier1 | Ticket queue
+PASS log in as tier2 | Ticket queue
+PASS log in as tier3 | Ticket queue
+PASS log in as manager | Dashboard
+PASS log in as admin | Dashboard
+PASS a new request is saved | Thanks – your request has been sent. Your ticket number is NET-00005
+PASS the app stops
+PASS the new password command prints a hash | scrypt:32768:8…
+PASS run the tests | 27 passed in 9.45s
+
+T299: start the five earlier versions. 200 means that the page opened, and 302 that the log in worked and which page came next
+PASS key version V0.11 starts | [('/', 200), ('/login', 200)]
+PASS key version V0.23 starts and people can log in | [('/', 200), ('/login', 200), ('customer', 302, '/my-tickets'), ('tier1', 302, '/dashboard'), ('tier3', 302, '/dashboard'), ('manager', 302, '/dashboard')]
+PASS key version V0.30 starts and people can log in | [('/', 200), ('/login', 200), ('customer', 302, '/my-tickets'), ('tier1', 302, '/queue'), ('tier3', 302, '/queue'), ('manager', 302, '/dashboard')]
+PASS key version V0.38 starts and people can log in | [('/', 200), ('/login', 200), ('customer', 302, '/my-tickets'), ('tier1', 302, '/queue'), ('tier3', 302, '/queue'), ('manager', 302, '/dashboard')]
+PASS key version V0.47 starts and people can log in | [('/', 200), ('/login', 200), ('customer', 302, '/my-tickets'), ('tier1', 302, '/queue'), ('tier3', 302, '/queue'), ('manager', 302, '/dashboard')]
+ALL PASS

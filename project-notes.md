@@ -132,8 +132,8 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 | static/css/style.css | All styles. Colour variables in `:root` |
 | static/js/ | validation.js (show/hide password, log in + new request checks), settings.js (accessibility settings), menu.js (phone Menu button), chart.umd.min.js (Chart.js 4.4.1) |
 | static/fonts/ | Self-hosted Lexend and the dyslexia-friendly font |
-| evidence/ | Test screenshots and speed results (up to T295) |
-| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C54), Test Log (T1–T297) and Bugs table (B1–B195). Add to it after every step. No passwords. |
+| evidence/ | Test screenshots, speed results and set-up test results (up to T299) |
+| log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C56), Test Log (T1–T303) and Bugs table (B1–B198). Add to it after every step. No passwords. |
 
 **Patterns already used:** label for/id, `role="alert"`, `aria-describedby` for field errors, `aria-current="page"` in the nav, `aria-pressed` on the show/hide button, `:focus-visible` outlines (amber on the green header). Only email and role go in the session, never the hash.
 
@@ -145,7 +145,7 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 
 _Last updated: 18/12/2026 (Windows PC). **Start with "Week 8" at the end of this section.**_
 
-**Finished and committed:** C1–C50 (see the summary table in log-notes.md). Latest commit: ce9f6cb "Phone menu, radio button checks and code comments". C51–C53 are finished but not committed. Tests up to T297, bugs up to B195.
+**Finished and committed:** C1–C53 (see the summary table in log-notes.md). Latest commit: 3b2e3d5 "Staff requests, engineers' own jobs and tablet layout". C55 (README.md, the evidence file) and the updated notes are waiting for the user to commit: `Set-up guide, package and screencast`. Tests up to T303, bugs up to B198 (B195 and B197 are open).
 
 **What the 14/12 Mac session did** (all logged in log-notes.md):
 - C27 finished: job brief page (`/jobs/<int:job_id>`), friendly 404 page, digital job sheet form (FR11).
@@ -219,10 +219,14 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 6. ~~Comments everywhere~~ – done (C50). New code should have comments from now on.
 ### Week 8: finishing off (the user asked Claude on 18/12/2026 to do everything left, slowly, one thing at a time)
 **Deadline:** the college's assignment brief says hand in by **18/12/2026**.
-**AI rule in the same brief:** AI can write a small piece of code for one specific problem and help to find bugs. It can't "build your whole project for you". Every use must be in the Change and Source Log: the prompt, what it gave, and what was changed or kept. The exam board's booklet has a similar rule. Claude wrote all of C48–C53 and the text of both final logs, and the logs say so. Told the user to talk to their tutor about this before handing in, and to be able to explain the code.
-1. **Final logs: finished 18/12/2026 (C54)**, in the two official templates. They're in `Netheret-Solution/Submission/`, next to the project folder and not on GitHub, as Word and PDF. Waiting for the user: registration number (file names), three yellow parts of the Source Log in their own words, and the GitHub codes for V0.51–V0.53 after they commit. The PC has no Word, so Claude can put their words in and make the PDFs again. On the Mac the files don't exist, because `Submission` isn't on GitHub.
-2. **The two gaps against the brief are built (18/12/2026, all by Claude because the user asked):** C51 staff can log a request for a customer (`/new-request`, FR03), and C52 My jobs shows each engineer's own visits and works for tier 2 (`/jobs`, FR10). C53 is a layout fix for tablets: cards and the Menu button up to 1000px wide. T283–T297, B190–B195 (B195 is open on purpose), 27 pytest tests. Not committed yet (`Staff requests, engineers' own jobs and tablet layout`).
-3. Screencast plan (the user records it), then packaging: source without `.env`, venv and `__pycache__`, set-up instructions, and copies of key versions.
+**AI rule in the same brief:** AI can write a small piece of code for one specific problem and help to find bugs. It can't "build your whole project for you". Every use must be in the Change and Source Log: the prompt, what it gave, and what was changed or kept. The exam board's booklet has a similar rule. Claude wrote all of C48–C53, C55 and C56 and the text of both final logs, and the logs say so. Told the user to talk to their tutor about this before handing in, and to be able to explain the code.
+1. **Final logs: finished 18/12/2026 (C54)**, in the two official templates. They're in `Netheret-Solution/Submission/`, next to the project folder and not on GitHub, as Word and PDF. Waiting for the user: registration number (file names), and three yellow parts of the Source Log in their own words. The PC has no Word, so Claude can put their words in and make the PDFs again. On the Mac the files don't exist, because `Submission` isn't on GitHub.
+2. **The two gaps against the brief are built (18/12/2026, all by Claude because the user asked):** C51 staff can log a request for a customer (`/new-request`, FR03), and C52 My jobs shows each engineer's own visits and works for tier 2 (`/jobs`, FR10). C53 is a layout fix for tablets: cards and the Menu button up to 1000px wide. T283–T297, B190–B195 (B195 is open on purpose), 27 pytest tests. Committed as 3b2e3d5.
+3. **Package and screencast: finished 18/12/2026 (C55, C56), all made by Claude because the user asked ("your gonna do the package and the screencast").** `Netheret-Solution/Submission/` has `Start here.pdf` (for the marker, with a made-up password for the sample accounts), both logs as PDF, the screencast (MP4), `Prototype/`, `Key versions/` (V0.11, V0.23, V0.30, V0.38, V0.47) and `Word copies/`. In the copies, the password hashes are swapped for hashes of the made-up password, and old secret keys are taken out. project-notes.md and `.env` are left out.
+   - **If any file in the project changes, make the package again**, or `Prototype/` will be out of date.
+   - The scripts are in `Netheret-Solution/Submission tools/`, next to `Submission` and not on GitHub: `logs/` (fills in the templates), `pack/` (package, throwaway MySQL on port 3307, set-up test, Start here) and `film/` (the screencast). Its README.md explains how to change the logs, add the registration number and record the screencast again. LibreOffice (for the PDFs) isn't installed on the PC, so it has to be downloaded first. Keep this folder off GitHub, because the marker's password is in it.
+   - **Still to do when the user sends their registration number:** run `pack/assemble.py ../Netheret ../Submission <number>` (see that README). It makes the folder again with the number in the five file names. Then zip the folder. It stops if the user has typed something into the Word files: put their words in `logs/content_change.py` first, or rename the files by hand.
+   - The PC's Windows uses American dates, so the date boxes in the scheduler show mm/dd/yyyy there. It isn't a bug in the app: Windows Settings > Time & language > Language & region > Regional format > English (United Kingdom).
 4. Tutor design sign-off: only the tutor can sign.
 
 **How the user has been working:** they often write part of a step and ask Claude to "do the rest" / "fix it" – Claude then finishes it, tests it, and records in log-notes.md exactly which parts Claude wrote (Source Log). They find nested `{% if %}`/`{% for %}` placement and the `REFERENCES table(column)` pattern hard; giving the exact block to paste works better than blanks for those.
@@ -236,3 +240,4 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
 - Not built yet from the design: the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.
+- When a booking is refused, the Scheduler empties the date and times, and both lists go back to their first choice (B197, open). The fix is small (send the typed values back to scheduler.html, like new_request does), but the package and the screencast would have to be made again.

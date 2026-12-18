@@ -67,10 +67,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C48 | 18/12/2026 | Pre-Alpha V0.48 | ce9f6cb | New request form: radio buttons checked in the browser (finished 18/12/2026) |
 | C49 | 18/12/2026 | Pre-Alpha V0.49 | ce9f6cb | Menu button on phones (finished 18/12/2026) |
 | C50 | 18/12/2026 | Pre-Alpha V0.50 | ce9f6cb | Comments in all the code (finished 18/12/2026) |
-| C51 | 18/12/2026 | Pre-Alpha V0.51 | not yet | Staff can log a request for a customer (finished 18/12/2026) |
-| C52 | 18/12/2026 | Pre-Alpha V0.52 | not yet | My jobs: engineers see only their own visits, and tier 2 can use it (finished 18/12/2026) |
-| C53 | 18/12/2026 | Pre-Alpha V0.53 | not yet | Tablet layout, and tests for speed and other browsers (finished 18/12/2026) |
+| C51 | 18/12/2026 | Pre-Alpha V0.51 | 3b2e3d5 | Staff can log a request for a customer (finished 18/12/2026) |
+| C52 | 18/12/2026 | Pre-Alpha V0.52 | 3b2e3d5 | My jobs: engineers see only their own visits, and tier 2 can use it (finished 18/12/2026) |
+| C53 | 18/12/2026 | Pre-Alpha V0.53 | 3b2e3d5 | Tablet layout, and tests for speed and other browsers (finished 18/12/2026) |
 | C54 | 18/12/2026 | Documents only | not in the repository | Final Change and Source Log, and final Test Log, in the official templates |
+| C55 | 18/12/2026 | Documents only | not yet | Set-up guide (README.md), and the folder to hand in with the final version and five earlier ones |
+| C56 | 18/12/2026 | Documents only | not in the repository | Screencast of the final version, and both final logs brought up to date |
 
 ---
 
@@ -1163,7 +1165,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C51 – Staff can log a request for a customer
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.51 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.51 · **Commit:** 3b2e3d5
 **Files:** app.py, templates/customer/new_request.html, templates/base.html, static/js/validation.js, static/css/style.css, tests/test_pages.py
 
 **What changed**
@@ -1188,7 +1190,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C52 – My jobs shows each engineer's own visits
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.52 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.52 · **Commit:** 3b2e3d5
 **Files:** app.py, templates/staff/jobs.html, templates/staff/job_brief.html, templates/base.html, tests/test_pages.py
 
 **What changed**
@@ -1212,7 +1214,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C53 – Tablet layout
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.53 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.53 · **Commit:** 3b2e3d5
 **Files:** static/css/style.css
 
 **What changed**
@@ -1251,7 +1253,53 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 **Checked:** a script compared all 50 test results, every bug number and all 63 GitHub saves with these notes and with Git, and all 17 quoted prompts with the saved chats. Both Word files passed a format check, and every page was looked at as a picture. They haven't been opened in Microsoft Word, because it isn't on this PC.
 
-**Still to do (me):** my registration number in the file names, the three yellow parts of the Source Log, and the GitHub codes for V0.51 to V0.53 after I commit.
+**Still to do (me):** my registration number in the file names, the three yellow parts of the Source Log, and the GitHub codes for V0.51 to V0.53 after I commit (added in C56).
+
+---
+
+### C55 – Set-up guide, and the folder to hand in
+**Date:** 18/12/2026 · **Version:** Documents only, the app didn't change · **Commit:** not yet
+**Files:** README.md (new), evidence/T298_T299_setup_test.txt (new). In the `Submission` folder, next to the project folder: `Start here.pdf`, `Prototype` and `Key versions`
+
+**What was done**
+- README.md explains how to set up the app in 7 steps, how to log in, what to do if something goes wrong, where everything is, how to change it, how to run the tests, and what it needs before real customers use it.
+- `Prototype` is a copy of the final version. `Key versions` has five earlier ones, straight from Git: V0.11, V0.23, V0.30, V0.38 and V0.47.
+- `Start here.pdf` has two pages for the person marking the work: what is in the folder, the same 7 steps, how to log in, and what the screencast shows at which time.
+- Left out on purpose: `.env` (my secret key), `venv`, Git's own files, and project-notes.md (my notes between sessions, not part of the product).
+- The password hashes in every copy were swapped for hashes of a made-up password, which is only written in `Start here.pdf`. Old secret keys were taken out of the early versions. A script then searched every file for my keys, hashes, email and folder names, and found none.
+
+**Why:** the booklet asks for a packaged, working prototype, its source code and copies of key versions. A guide also makes the app easier for somebody else to look after.
+
+**Sources**
+- Claude (AI tutor) wrote README.md and `Start here.pdf`, chose the key versions and made the folder, because I asked it to ("your gonna do the package and the screencast").
+
+**Finished 18/12/2026 (T298, T299, T302, T303).**
+
+**Tests:** T298, T299, T302, T303 · **Bugs:** B198
+
+---
+
+### C56 – Screencast of the final version
+**Date:** 18/12/2026 · **Version:** Documents only, the app didn't change · **Commit:** not in the repository
+**Files:** Task2_Screencast (MP4) in the `Submission` folder
+
+**What was done**
+- A screencast of the final version: 7 minutes 32 seconds, 11 chapters, 56 captions and no sound. It follows one broken printer from the customer's request to the manager's dashboard. Then it shows the accessibility settings, attempts to break in, the code and the automated tests.
+- A script uses the real app in a real browser (Chromium) and takes a picture after every key press, click and scroll. The address bar, captions, pointer and outlines are drawn around the page. The first card says that it was recorded this way, with a script written by Claude.
+- The code is shown in a simple viewer made for the recording. The test run is real, and is played back at its real speed.
+- It uses a temporary database. My own database, files and desktop aren't in it.
+- This PC is set to American dates, and the browser copies that in the date boxes. Only the browser used for recording was set to British dates. The app didn't change, so people see dates the way their own computer shows them.
+- The final logs were brought up to date: GitHub codes for V0.51 to V0.53, one new Change Log row, two new Source Log rows, two new Test Log rows and one known limit of the lock-out. One sentence in the Change Log was wrong and is corrected (B196).
+
+**Why:** the booklet and the college's brief both ask for a screencast that shows the project working.
+
+**Sources**
+- Claude (AI tutor) wrote the script and the captions and made the recording, because I asked it to. All the scripts for the logs, the folder and the screencast are kept in `Submission tools`, next to the project folder. They aren't part of the project.
+- Playwright 1.66.0, FFmpeg 9.0.2 (through imageio-ffmpeg 0.8.2), Pillow 13.0.0 and Pygments 2.21.0. They are only tools, and aren't part of my project.
+
+**Finished 18/12/2026 (T300, T301).**
+
+**Tests:** T300, T301 · **Bugs:** B196, B197
 
 ---
 
@@ -1561,6 +1609,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T295 | C53 | Retest T292 in three browsers | The same 73 checks in Firefox 162.0, WebKit 27.2 and Chromium 160 (the engine in Chrome and Edge) | Everything works and fits | 73 of 73 in all three ✓. No JavaScript errors ✓. Screenshot: evidence/T295_firefox_and_safari_engine.png. Not tested on a real iPhone, iPad or Android device | Pass |
 | T296 | C53 | Nothing else has broken | pytest, then the menu, radio button, staff request and My jobs browser tests again (T280, T281, T287, T288); count the rows in the real database | Everything passes; real database not changed | 27 passed in 8.61s ✓. All the browser tests pass ✓ (the menu test now checks 1000 and 1001px instead of 700 and 701). Real database the same ✓ | Pass |
 | T297 | C53 | Final check against my requirements | Compare the 21 functional requirements in my Task 1 proposal with the finished code | Every high priority requirement (FR01 to FR12) works, at least in its main form, and the gaps are written down | Met: 6 (FR02, FR06, FR07, FR08, FR10, FR12). Partly met: 9 (FR01, FR03, FR04, FR05, FR09, FR11, FR13, FR14, FR17). Not built: 6 (FR15, FR16, FR18 to FR21), none of them high priority. The Test Log says what is missing | Pass |
+| T298 | C53, C55 | Follow README.md in a new folder | A copy of the folder to hand in, Python 3.14, an empty temporary database and a new virtual environment. Every command is copied from README.md, and both database files are imported in phpMyAdmin. Then log in as all six roles, send a request and run pytest | Every step works as it's written | Both files imported ✓. Libraries installed ✓. Without step 5, the error is the one in the guide (`KeyError: 'SECRET_KEY'`) ✓. The app opens at 127.0.0.1:5000 ✓. All six roles open the right page ✓. The request was saved as NET-00005 ✓. The command for a new password gives a hash ✓. 27 passed in 9.45s ✓. The first time, pytest was still running after 4 minutes: the temporary database server only answered on 127.0.0.1, and for "localhost" Windows tries another address first. That was the set-up of this test, not the app. The Mac commands weren't tested. Results: evidence/T298_T299_setup_test.txt | Pass |
+| T299 | C11, C23, C30, C38, C47, C55 | The five earlier versions still start | Each version from `Key versions` in its own folder, with its own database. Open the home and log in pages. From V0.23, log in as a customer, tier 1, tier 3 and a manager, and open every page that has a fixed address | They all start, and people can log in | All five start ✓. Logging in works for all four roles from V0.23 on ✓ (V0.11 only has the form). No page crashed ✓ | Pass |
+| T300 | C53, C56 | One ticket from start to finish in the final version, recorded as the screencast (first two recordings) | Playwright with Chromium, temporary database. A customer reports a broken printer. Tier 1 takes the ticket, follows a guide and escalates it. Tier 2 books a visit and fills in the job sheet on a tablet. A manager checks the dashboard and the security log. Then the settings, a phone, SQL injection, five wrong passwords, a browser without JavaScript, and pytest. Watch the video and compare every caption with the code and these notes | Every step works, and every caption is true | Every step worked both times ✓, and nothing private is on the screen ✓. First recording: **four sentences weren't quite true** (two captions, the title card and the end card, B196), and logging out wasn't shown. Second recording: the end card left out emails, which T297 says to add first. Also seen: the Scheduler empties its form when a booking is refused (B197) | Fail |
+| T301 | C53, C56 | Retest T300 with the corrected sentences | The same story, recorded a third time, with logging out and the new end card. Read every frame of the file, look at a picture from every 3 seconds, and work out how long each caption is on the screen | Every step works, every caption is true, and there's time to read them | Every step worked ✓. The captions match the code and these notes ✓. 7 minutes 32 seconds, 1920 × 1080 ✓. No more than 2.5 words a second, apart from the five password guesses, where only the number changes ✓. No errors in the file ✓ | Pass |
+| T302 | C55 | Follow every suggestion in the "What to try" table of `Start here.pdf` | Playwright with Chromium and the installed copy of the final folder, temporary database. Log in as each role and do what the table says | Everything in the table can be done | **Tier 1: "Open a ticket and follow a guide" didn't work with the first ticket in the queue.** NET-00004 is about the network, and no guide has that category (B198) | Fail |
+| T303 | C55 | Retest T302, and what a refused booking leaves in the form (B197) | Same as T302, with the new suggestion. Then book the same visit twice. The set-up test (T298, T299) was also run again on the final folder | Everything in the table can be done. The set-up test still passes | All of it works ✓: new request, guide, booking a visit, My jobs, job sheet, dashboard, All jobs and Security log. After a refused booking the date and times are empty, and both lists are back on their first choice. Set-up test: all steps pass, 27 tests in 10.29 seconds ✓ | Pass |
 
 ---
 
@@ -1763,3 +1817,6 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B193 | C32 | The dashboard chart doesn't shrink when the window gets narrower or a tablet is turned, so the page is up to 114px too wide | The page area couldn't get narrower than the chart. Found by Claude in T293 | `overflow-x: auto` on `.layout main` (C53, T294) |
 | B194 | C34 | With larger text or the dyslexia font, tables and the customer menu are too wide on a tablet, and the search box is 16px too wide on a 320px phone | Wider letters, and the same 700px limit. Only phone and computer widths had been tested. Found by Claude in T293 | Cards and the Menu button start at 1000px, and the search box can't be wider than the screen (C53, T294) |
 | B195 | C24 | The ticket queue takes 884 ms when 50 staff open it at the same moment (the target is 500 ms) | It lists every ticket on one page. Found by Claude in T291 | **Open.** Show 50 tickets at a time in a later version |
+| B196 | C54, C56 | Four sentences in the first screencast, and one in the Change Log, weren't quite true. They said that every role opens on its own page, that nobody can find out who has an account, that everything is filmed in the app, and that the logs list every test | Claude wrote them without checking each one first. Tiers 1 to 3 share the ticket queue, the lock-out message does show that an account exists (a known limit, see C36), the code is shown in a viewer, and the Test Log only has the main tests. Found by Claude in T300 | Corrected, and every other caption was checked against the code and these notes (C56, T301) |
+| B197 | C31 | When a booking is refused, the Scheduler empties the date and times, and both lists go back to their first choice. Everything has to be filled in again. Somebody who only types a new time could book the wrong ticket and engineer | The page is sent back without the values that were chosen. The request form and the job sheet do keep them. Found by Claude in T300 and checked in T303 | **Open.** Keep the values in a later version. Until then, check both lists before booking again |
+| B198 | C55 | `Start here.pdf` said "Open a ticket and follow a guide", but not every ticket has one | Guides are matched by category, and the ticket at the top of the queue is in a category without guides. Claude wrote it without trying the first ticket | It now says "Open NET-00001 and follow its guide" (T303) |
