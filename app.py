@@ -573,11 +573,18 @@ def scheduler():
                 """, (engineer_id, end_time, start_time))
                 clashes = cursor.fetchone()["clashes"]
 
-                if clashes > 0:
+                cursor.execute("SELECT title FROM tickets WHERE ticket_id = %s", (ticket_id,))
+                ticket = cursor.fetchone()
+
+                cursor.execute("SELECT user_id FROM users WHERE user_id = %s AND role IN ('tier2', 'tier3')", (engineer_id,))
+                engineer = cursor.fetchone()
+
+                if ticket is None or engineer is None:
+                    error = "Choose a ticket and an engineer from the lists"
+                elif clashes > 0:
                     error = "This clashes with another job for this engineer"
                 else:
-                    cursor.execute("SELECT title FROM tickets WHERE ticket_id = %s", (ticket_id,))
-                    task = cursor.fetchone()["title"]
+                    task = ticket["title"]
 
                     cursor.execute("""
                         INSERT INTO jobs (ticket_id, engineer_id, start_time, end_time, task)

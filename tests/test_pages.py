@@ -101,3 +101,17 @@ def test_manager_sees_the_security_log(client, login):
 
     assert response.status_code == 200
     assert b"Jo Carter" in response.data
+
+def test_booking_a_ticket_that_does_not_exist_is_refused(client, login, database):
+    login("tier1")
+
+    response = client.post("/scheduler", data={
+        "ticket_id": "999",
+        "engineer_id": "4",
+        "date": "2027-01-11",
+        "start": "09:00",
+        "end": "10:00",
+    })
+
+    assert b"Choose a ticket and an engineer from the lists" in response.data
+    assert count_rows(database, "jobs") == 3

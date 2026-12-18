@@ -990,7 +990,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C44 – Red borders on fields with errors
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.44 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.44 · **Commit:** "Red borders on errors" (4dd2d08)
 **Files:** static/js/validation.js, static/css/style.css
 
 **What changed**
@@ -1009,7 +1009,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C45 – Automated tests with pytest
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.45 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.45 · **Commit:** 6151ba6, 501ed6b, 4e86cc5 and 670ec6d (conftest.py fix)
 **Files:** requirements.txt, pytest.ini, tests/conftest.py, tests/test_login.py, tests/test_tickets.py, tests/test_pages.py
 
 **What changed (Step 1)**
@@ -1052,7 +1052,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C46 – Close database connections after a crash
-**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.46 · **Commit:** not yet
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.46 · **Commit:** "Close database connections after a crash" (2568190), with the B183 and B184 fixes in 670ec6d
 **Files:** app.py
 
 **What changed**
@@ -1066,9 +1066,28 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 - Flask documentation: "Application Context" (`g`) and "Teardown callbacks" (`teardown_request`), https://flask.palletsprojects.com
 - Claude (AI tutor) wrote the change with 4 blanks and tried it on copies of the app first: before the fix, a crash left the connection open; after it, the connection was closed and all tests passed. I made the change and filled in the blanks (two were wrong at first: B183, B184). Claude ran the tests.
 
-**Finished 17/12/2026 (T276).** B182 and B185 are still open.
+**Finished 17/12/2026 (T276).** B185 was fixed later (T277). B182 is fixed in C47.
 
 **Tests:** T275–T276 · **Bugs:** B182–B185
+
+---
+
+### C47 – Scheduler checks the ticket and the engineer
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.47 · **Commit:** not yet
+**Files:** app.py, tests/test_pages.py
+
+**What changed**
+- Before booking, `scheduler()` looks up the ticket, and looks up the engineer only among tier 2 and tier 3 users. If either is missing it should show "Choose a ticket and an engineer from the lists" and book nothing.
+- One new automated test: booking ticket 999 is refused.
+
+**Why:** the dropdown lists only offer real tickets and engineers, but anyone can change a form in their browser, so the server has to check too (B182, B186).
+
+**Sources**
+- Claude (AI tutor) wrote the change and the test with 4 blanks and tried them on a copy first (3 checks failed before the fix; 23 passed after it). I put them in place and filled in the blanks (two were wrong at first: B187, B188). Claude checked the code and ran the tests.
+
+**Finished 18/12/2026 (T279).** 21 automated tests in all.
+
+**Tests:** T278–T279 · **Bugs:** B182, B186–B188
 
 ---
 
@@ -1358,6 +1377,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T275 | C46 | Connections closed after a crash | pytest on the project; then on a copy of my app.py pointed at the throwaway database: log in as tier1, send the scheduler form with ticket 999 (crashes), visit 8 pages and check every connection is closed; then log in on its own | 20 passed; the crash shows the error page and leaves no connection open; log in works | pytest: 20 passed, but only because the tests replace `get_db()` (B185). Copy: every page that uses the database crashes with "name 'db' is not defined", including log in (B183, B184) | Fail |
 | T276 | C46 | Retest T275 | Same as T275 after fixing lines 24 and 32 | As T275 | pytest: 20 passed ✓. Copy of my app.py with the real `get_db()`: log in works ✓; the scheduler crash shows "Something went wrong" (500) and its connection is closed ✓; after 8 normal pages and forms, every connection is closed ✓. Only `servicehub` left ✓ | Pass |
 | T277 | C45 | Tests now use the real `get_db()` (B185) | pytest on the project with the new conftest.py; count the rows in the real database before and after; then on a copy, put the B183 mistake (`conections`) back and run pytest again | 20 passed; real database unchanged; the copy fails | 20 passed in 6.46s ✓. Real database the same before and after (4 tickets, 0 updates, 3 jobs, 0 security log rows, same statuses) ✓. Copy with the mistake: 20 failed ✓. Only `servicehub` left ✓ | Pass |
+| T278 | C47 | Scheduler checks the ticket and the engineer | Read the code, then pytest on the project with XAMPP MySQL on | 21 passed | Reading the code: `and` is used instead of `or` (B187) and the new test expects 0 jobs instead of 3 (B188). pytest didn't finish: MySQL (MariaDB 10.4.32) got stuck deleting the test database for over 5 minutes. No other connection was open and the MySQL status shows it waiting for its own disk write, so it isn't caused by my code. Stopped the run; run it again after restarting MySQL | Not finished |
+| T279 | C47 | Retest T278 after restarting MySQL | pytest on the project; then on a copy send the scheduler form with ticket 999, with engineer 999, and with the customer (user 1) as the engineer; count the rows in the real database before and after | 21 passed; all three refused and nothing booked; real database unchanged | 21 passed in 7.08s ✓. All three refused, still 3 jobs ✓. Real database the same before and after ✓. MySQL didn't freeze again and only `servicehub` is left ✓ | Pass |
 
 ---
 
@@ -1546,8 +1567,10 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B179 | C45 | The right password test fails: expected `/dashboard`, got `/queue` | Blank 1 was `/dashboard`. In app.py tier 1, 2 and 3 go to the queue; only the manager and admin go to the dashboard | Claude changed it to `/queue` when I asked (T272) |
 | B180 | C45 | The wrong password test fails | Claude's hint said line 77 of app.py, but line 77 is the lock-out message. The wrong password message is on line 80: "Incorrect email or password". The blank was copied correctly from the wrong line | Claude changed it to `Incorrect email or password` (T272) |
 | B181 | C45 | The customer test fails: expected 1, got 403 | Blank 4 was `1`. "Access denied" is status code 403 | Claude changed it to `403` when I asked (T272) |
-| B182 | C46 | The scheduler crashes (500) if the form sends a ticket number that doesn't exist | `cursor.fetchone()` gives `None` for a missing ticket, and `None["title"]` crashes. Only possible if someone changes the form by hand. Found by Claude while testing C46 | Open (small) |
+| B182 | C46 | The scheduler crashes (500) if the form sends a ticket number that doesn't exist | `cursor.fetchone()` gives `None` for a missing ticket, and `None["title"]` crashes. Only possible if someone changes the form by hand. Found by Claude while testing C46 | The ticket is looked up first; if it's missing, an error message shows and nothing is booked (C47, T279) |
 | B183 | C46 | Every page that uses the database crashes: "name 'db' is not defined" | Blank 1 was `conections`, so the connection is saved under that name, and the next line asks for `db`, which doesn't exist | Changed to `db = pymysql.connect(` (T276) |
 | B184 | C46 | `get_db()` would hand back the wrong thing | Blank 2 was `return g.setdefault`, which sends back Flask's setdefault function instead of the connection. It should be `return db` | Changed to `return db` (T276) |
 | B185 | C45 | The 20 tests passed even though `get_db()` was broken | conftest.py swaps the app's `get_db()` for its own connection, so the real `get_db()` is never run in the tests. Claude's design gap | When I said yes, Claude changed conftest.py so the tests run the real `get_db()` and only the database name is swapped for `servicehub_test` (T277) |
-| B186 | C46 | The scheduler lets you book a customer, or an engineer that doesn't exist | Nothing checks that `engineer_id` belongs to a tier 2 or tier 3 user. A customer's number gets booked as the engineer; a number that doesn't exist crashes with a database error. Only possible if someone changes the form by hand. Found by Claude while testing the B182 fix | Open |
+| B186 | C46 | The scheduler lets you book a customer, or an engineer that doesn't exist | Nothing checks that `engineer_id` belongs to a tier 2 or tier 3 user. A customer's number gets booked as the engineer; a number that doesn't exist crashes with a database error. Only possible if someone changes the form by hand. Found by Claude while testing the B182 fix | The engineer must be a tier 2 or tier 3 user, or the same error message shows (C47, T279) |
+| B187 | C47 | A missing ticket still crashes the scheduler, and a customer can still be booked as the engineer | Blank 2 was `and`, so the error only shows when the ticket and the engineer are both missing. If only one is missing, the code carries on and tries to book. Found by reading the code | Changed to `or` (T279) |
+| B188 | C47 | The new test would fail even when the app is right | Blank 4 was `0`. The test database starts with 3 jobs and nothing is booked, so there are still 3. Found by reading the code | Changed to `3` (T279) |
