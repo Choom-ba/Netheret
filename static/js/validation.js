@@ -1,3 +1,7 @@
+// Checks the forms in the browser, so mistakes show straight away.
+// app.py checks everything again, because JavaScript can be switched off.
+// This file loads on every page, so each part first checks that its form is there
+
 // Show / hide password button
 const password = document.getElementById("password"); 
 const showButton = document.getElementById("show-password"); 
@@ -63,20 +67,39 @@ const title = document.getElementById("title");
 const description = document.getElementById("description");
 const titleError = document.getElementById("title-error");
 const descriptionError = document.getElementById("description-error");
+const categoryError = document.getElementById("category-error");
+const canWorkError = document.getElementById("can_work-error");
 
 if (requestForm) {
     requestForm.addEventListener("submit", (event) => {
         let firstProblem = null;
 
         // Clear old messages
+        categoryError.textContent = "";
+        canWorkError.textContent = "";
         titleError.textContent = "";
         descriptionError.textContent = "";
+
+        // Radio button checks: one answer chosen in each group
+        if (requestForm.querySelector('input[name="category"]:checked') === null) {
+            categoryError.textContent = "Choose what the problem is about";
+            firstProblem = requestForm.querySelector('input[name="category"]');
+        }
+
+        if (requestForm.querySelector('input[name="can_work"]:checked') === null) {
+            canWorkError.textContent = "Tell us if you can still work";
+            if (firstProblem === null) {
+                firstProblem = requestForm.querySelector('input[name="can_work"]');
+            }
+        }
 
         // Title check: 5 to 80 characters
         const titleValue = title.value.trim();
         if (titleValue.length < 5 || titleValue.length > 80) {
             titleError.textContent = "Give your request a short title";
-            firstProblem = title;
+            if (firstProblem === null) {
+                firstProblem = title;
+            }
         }
 
         // Description check: 20 to 2000 characters

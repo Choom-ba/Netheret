@@ -1,6 +1,9 @@
+-- Netheret ServiceHub database. Run this file first, then seed.sql
+
 CREATE DATABASE IF NOT EXISTS servicehub;
 USE servicehub;
 
+-- Companies that pay for IT support
 CREATE TABLE customers (
     customer_id   INT AUTO_INCREMENT PRIMARY KEY,
     company_name  VARCHAR(100) NOT NULL,
@@ -11,6 +14,8 @@ CREATE TABLE customers (
     support_plan  VARCHAR(20)  NOT NULL
 );
 
+-- Everyone who can log in. Only customers have a customer_id.
+-- Roles: customer, tier1, tier2, tier3, manager, admin
 CREATE TABLE users (
     user_id       INT AUTO_INCREMENT PRIMARY KEY,
     customer_id   INT,
@@ -24,6 +29,7 @@ CREATE TABLE users (
     FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
 );
 
+-- Problems reported by customers. assigned_to is empty until someone takes the ticket
 CREATE TABLE tickets (
     ticket_id         INT AUTO_INCREMENT PRIMARY KEY,
     ticket_ref        VARCHAR(9)  NOT NULL UNIQUE,
@@ -44,6 +50,7 @@ CREATE TABLE tickets (
     FOREIGN KEY (related_ticket_id) REFERENCES tickets(ticket_id)
 );
 
+-- The history of each ticket. is_internal marks notes meant only for staff
 CREATE TABLE ticket_updates (
     update_id   INT AUTO_INCREMENT PRIMARY KEY,
     ticket_id   INT NOT NULL,
@@ -55,6 +62,7 @@ CREATE TABLE ticket_updates (
     FOREIGN KEY (user_id)   REFERENCES users(user_id)
 );
 
+-- Knowledge base guides. Each line of steps is one step of the guide
 CREATE TABLE kb_articles (
     article_id INT AUTO_INCREMENT PRIMARY KEY,
     author_id  INT NOT NULL,
@@ -65,6 +73,7 @@ CREATE TABLE kb_articles (
     FOREIGN KEY (author_id) REFERENCES users(user_id)
 );
 
+-- Engineer visits. The job sheet columns stay empty until the visit is finished
 CREATE TABLE jobs (
     job_id         INT AUTO_INCREMENT PRIMARY KEY,
     ticket_id      INT NOT NULL,
@@ -82,6 +91,7 @@ CREATE TABLE jobs (
     FOREIGN KEY (engineer_id) REFERENCES users(user_id)
 );
 
+-- Security log: every time someone is refused a page
 CREATE TABLE access_log (
     log_id     INT AUTO_INCREMENT PRIMARY KEY,
     user_id    INT NOT NULL,

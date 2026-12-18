@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 
+    {# Log in page. validation.js checks the form before it is sent #}
     {% block title %}Log in{% endblock %}
     {% block content %}
     <h1>Log in</h1>
+    {# role="alert" makes screen readers say the message straight away #}
     {% if error %}
     <p role="alert" class="error" >{{error}}</p>
     {% endif %}
     <form id="login-form" method="post" action="{{url_for('login') }}" novalidate>
+    {# Hidden token that proves the form came from our website #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="email">Email address</label>
         <input aria-describedby="email-error" type="email" id="email" name="email">

@@ -1,3 +1,4 @@
+/* Fonts, kept in our own project so nothing loads from another website */
 @font-face {
     font-family: "Lexend";
     src: url("../fonts/Lexend/Lexend-Regular.ttf") ;
@@ -33,6 +34,7 @@
     font-display: swap;
 }
 
+/* Colours from the design, used everywhere as var(--name) */
 :root { 
     --primary: #1F5C4C;
     --background: #F4F6F5;
@@ -50,6 +52,7 @@
     --dark-green: #143D33;
 }
 
+/* Page layout: the footer stays at the bottom, even on short pages */
 body {
     font-family: "Lexend", sans-serif;
     font-size: 1rem;
@@ -90,6 +93,7 @@ header {
     font-weight: 700;
 }
 
+/* Skip link: hidden above the page until someone reaches it with the Tab key */
 .skip-link {
     position: absolute;
     top: -100px;
@@ -111,6 +115,7 @@ main {
     flex: 1;
 }
 
+/* Forms and buttons */
 form {
     display: flex;
     flex-direction: column;
@@ -125,9 +130,16 @@ input, textarea, select {
     font: inherit;
 }
 
+/* Red border on fields with an error. validation.js adds aria-invalid */
 [aria-invalid="true"] {
     border-color: var(--error);
     box-shadow: 0 0 0 1px var(--error);
+}
+
+/* A shadow would go through the question text, so radio groups get a thicker border */
+fieldset[aria-invalid="true"] {
+    border-width: 2px;
+    box-shadow: none;
 }
 
 button {
@@ -141,11 +153,13 @@ button {
     cursor: pointer;
 }
 
+/* Show keyboard users which field or button they are on */
 input:focus-visible, button:focus-visible, textarea:focus-visible, .button-link:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
 
+/* Guided diagnosis: the Yes and No links look like buttons */
 .answers {
     display: flex;
     flex-wrap: wrap;
@@ -161,6 +175,7 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, .button-link:
     text-decoration: none;
 }
 
+/* Message boxes: red for errors, green (.success) further down */
 .error { 
     background: #FDECEA;
     color: var(--error);
@@ -170,6 +185,7 @@ input:focus-visible, button:focus-visible, textarea:focus-visible, .button-link:
     max-width: 320px;
 }
 
+/* Menus */
 nav {
     display: flex;
     gap: 16px;
@@ -190,6 +206,7 @@ nav a:focus-visible {
     outline-offset:2px;
 }
 
+/* Footer */
 footer {
     background: var(--primary);
     color: var(--white);
@@ -198,11 +215,13 @@ footer {
     font-size: 0.875rem;
 }
 
+/* Yellow line under the page you are on */
 nav a[aria-current="page"] {
     border-bottom: 2px solid var(--amber) ;
     padding-bottom: 2px;
 }
 
+/* Error message under one field */
 .field-error {
     color: var(--error);
     font-size: 0.875rem;
@@ -224,6 +243,7 @@ nav a[aria-current="page"] {
     max-width: 320px;
 }
 
+/* Priority badges. The word is always shown too, not only the colour */
 .badge {
     display: inline-block;
     padding: 2px 8px;
@@ -247,6 +267,7 @@ nav a[aria-current="page"] {
     color: var(--low-text);
 }
 
+/* Ticket history list */
 .history {
     list-style: none;
     padding: 0;
@@ -259,6 +280,7 @@ nav a[aria-current="page"] {
     overflow-wrap: anywhere;
 }
 
+/* Tables */
 table {
     border-collapse: collapse;
     background: var(--white);
@@ -277,6 +299,7 @@ th {
     color: var(--white);
 }
 
+/* Knowledge base: search form and article cards */
 form[role="search"] {
     flex-direction: row;
     align-items: center;
@@ -296,6 +319,8 @@ article h2 {
     margin-top: 0; 
 }
 
+/* Accessibility settings: settings.js adds these classes to the html tag. */
+/* Sizes use rem, so changing this one size changes all the text */
 html {
     font-size: 15px;
 }
@@ -316,6 +341,7 @@ html {
     animation: none !important;
 }
 
+/* Bigger tick boxes are easier to click */
 input[type="checkbox"] {
     width: 1.2rem;
     height: 1.2rem;
@@ -325,10 +351,12 @@ input[type="checkbox"] {
     font-family: "OpenDyslexic", sans-serif;
 }
 
+/* Keep ticket numbers on one line */
 .nowrap {
     white-space: nowrap;
 }
 
+/* Dashboard: the number cards and the chart */
 .stats {
     display: flex;
     gap: 16px;
@@ -351,6 +379,7 @@ input[type="checkbox"] {
     margin-top: 16px;
 }
 
+/* Staff pages: menu on the left, page on the right */
 .layout {
     display: flex;
     flex: 1;
@@ -371,6 +400,7 @@ input[type="checkbox"] {
     flex: 1;
 }
 
+/* Groups of radio buttons and tick boxes */
 fieldset {
     border: 1px solid var(--field-border);
     border-radius: 4px;
@@ -390,11 +420,22 @@ legend {
     margin: 6px 16px 0 0;
 }
 
+/* The Menu button is only needed on phones, so it's hidden here */
+.menu-button {
+    display: none;
+    border: 1px solid var(--white);
+}
+
+.menu-button:focus-visible {
+    outline: 2px solid var(--amber);
+}
+
+/* Phones and small screens */
 @media (max-width: 700px) {
-        form[role="search"] {
+    form[role="search"] {
         flex-wrap: wrap;
     }
-    
+
     .layout {
         flex-direction: column;
     }
@@ -408,6 +449,7 @@ legend {
         flex-wrap: wrap;
     }
 
+    /* Each table row becomes a card */
     table, tbody, tr, td {
         display: block;
         width: 100%;
@@ -423,10 +465,42 @@ legend {
         flex-wrap: wrap;
     }
 
+    /* menu.js adds menu-ready when it runs and menu-open when the menu is open. */
+    /* Without JavaScript, the menus always show */
+    .menu-ready .menu-button {
+        display: block;
+    }
+
+    .menu-ready .menu {
+        display: none;
+    }
+
+    .menu-open .menu {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .menu-open .menu a {
+        display: block;
+        padding: 12px 0;
+    }
+
+    .menu-open .menu a[aria-current="page"] {
+        border-bottom: none;
+        border-left: 4px solid var(--amber);
+        padding-left: 12px;
+    }
+
+    .menu-open .sidebar nav {
+        display: block;
+    }
+
     table {
         background: none;
     }
 
+    /* Hide the headings on screen but keep them for screen readers */
     thead {
         position: absolute;
         width: 1px;
@@ -449,6 +523,7 @@ legend {
         border-bottom: none;
     }
 
+    /* Show each heading next to its value. It comes from data-label in the HTML */
     td::before {
         content: attr(data-label);
         font-weight: 600;

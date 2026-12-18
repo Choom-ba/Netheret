@@ -123,14 +123,14 @@ GitHub: Choom-ba/Netheret. The user commits and pushes in **GitHub Desktop**.
 | File | What it is |
 |---|---|
 | app.py | `get_db()` (PyMySQL → `servicehub`), `PRIORITY_FROM_ANSWER`, `SLA_HOURS`. Routes: `/`, `/login`, `/logout`, `/dashboard`, `/my-tickets`, `/new-request`, `/queue`, `/knowledge-base`, `/settings`, `/jobs`, `/jobs/<int:job_id>`, `/scheduler`; 403 and 404 handlers. No sample lists – everything comes from MySQL. |
-| templates/base.html | Shared layout: header ("Logged in as …", main menu), staff sidebar, `<main>` with flash messages, footer; loads validation.js and settings.js |
+| templates/base.html | Shared layout: header ("Logged in as …", main menu), staff sidebar, `<main>` with flash messages, footer; loads validation.js, settings.js and menu.js |
 | templates/home.html, login.html, dashboard.html, settings.html, 403.html, 404.html | Pages that extend base.html |
 | templates/customer/ | my_tickets.html, new_request.html |
 | templates/staff/ | queue.html, knowledge_base.html, jobs.html, job_brief.html, scheduler.html |
 | database/ | schema.sql (tables) and seed.sql (sample data) – run once each in phpMyAdmin |
 | templates/403.html | Access denied page |
 | static/css/style.css | All styles. Colour variables in `:root` |
-| static/js/ | validation.js (show/hide password, log in + new request checks), settings.js (accessibility settings), chart.umd.min.js (Chart.js 4.4.1) |
+| static/js/ | validation.js (show/hide password, log in + new request checks), settings.js (accessibility settings), menu.js (phone Menu button), chart.umd.min.js (Chart.js 4.4.1) |
 | static/fonts/ | Self-hosted Lexend and the dyslexia-friendly font |
 | evidence/ | Test screenshots (up to T224) |
 | log-notes.md | **The one notes file. Committed.** Summary table, Change and Source Log (C1–C35), Test Log (T1–T224) and Bugs table (B1–B152). Add to it after every step. No passwords. |
@@ -204,7 +204,8 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 **Update:** user fixed both blanks; T276 pass. **C46 finished.** Asked the user whether Claude should do the B185 conftest fix. Still open: B182, B185. Uncommitted: C44, C45, C46.
 **B185 fixed by Claude (user said yes), T277 pass.** Then the B182 step was given (also covers B186, found while testing: the scheduler accepts a customer or a missing engineer). Replace the clash `if` block in `scheduler()` with: look up the ticket and a tier2/tier3 engineer; `if ticket is None or engineer is None: error = "Choose a ticket and an engineer from the lists"`, `elif clashes > 0`, `else: task = ticket["title"]`. Plus one test added to the end of test_pages.py. Blanks: `fetchone`, `or`, `"title"`, `3`. Claude tried it on a scratch copy: before, 3 checks failed; after, 23 passed.
 **Status 18/12/2026 (C47):** C44–C46 are committed. The user filled in the blanks, but two are wrong: app.py line 582 has `and` (should be `or`, B187) and the last line of test_pages.py has `0` (should be `3`, B188). pytest couldn't finish (T278): MySQL itself got stuck on DROP DATABASE servicehub_test, waiting for its own disk write, with no other connections. The user was asked to restart MySQL in XAMPP. Next: run pytest (expect 21 passed) plus the customer-as-engineer and engineer 999 checks, then close B182, B186, B187, B188.
-**Update 18/12/2026:** user fixed both blanks and restarted MySQL; T279 pass (21 passed). **C47 finished**, B182 and B186–B188 closed. Not committed yet (`Scheduler checks the ticket and engineer`). If pytest ever sits still for over a minute, check SHOW PROCESSLIST for a stuck DROP DATABASE and have the user restart MySQL. Only must-do code left: comments (ask the user first). The user said Claude can run bash commands without asking each time.
+**Update 18/12/2026:** user fixed both blanks and restarted MySQL; T279 pass (21 passed). **C47 finished**, B182 and B186–B188 closed. Committed (28f0c13). If pytest ever sits still for over a minute, check SHOW PROCESSLIST for a stuck DROP DATABASE and have the user restart MySQL. The user said Claude can run bash commands without asking each time.
+**C48–C50 finished 18/12/2026, all written by Claude because the user asked:** radio button checks in validation.js (T280, B189), phone Menu button (menu.js, T281), comments in all the code (T282). Not committed yet (`Phone menu, radio button checks and code comments`). **All the must-do code is finished.** Next: not code (final logs into the Word templates, screencast, packaging, tutor sign-off).
 
 **Test every form after a change**, not just the page that changed (B169 was missed for two days).
 
@@ -212,22 +213,20 @@ Instead of `try … finally` in every route: `get_db()` stores each connection i
 1. ~~Account lock-out~~ – done (C36).
 2. ~~Logo and skip link~~ – done (C37).
 3. ~~Ticket details page~~ – done (C38). 
-   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). ~~Secret key and password spaces~~ – done (C41). ~~Recording 403s~~ – done (C42). ~~Error page and small fixes~~ – done (C43). ~~Red borders and `aria-invalid`~~ – done (C44, T269–T270, B177). Automated tests with pytest next (C45).
+   ~~FR08 guided diagnosis~~ – done (C39). ~~CSRF protection~~ – done (C40). ~~Secret key and password spaces~~ – done (C41). ~~Recording 403s~~ – done (C42). ~~Error page and small fixes~~ – done (C43). ~~Red borders and `aria-invalid`~~ – done (C44, T269–T270, B177). ~~Automated tests with pytest~~ – done (C45). ~~Connections after a crash~~ – done (C46). ~~Scheduler checks~~ – done (C47). ~~Radio checks, phone menu, comments~~ – done (C48–C50).
 4. **Known gaps** below (secret key from an environment variable; don't strip passwords).
-5. Small: B146 booking message shows 2026-12-15 instead of 15/12/2026; JS validation for the new request radios; hamburger menu on phones (design); ticket details page for customers (design page 10); support plan affecting the SLA.
-6. **Comments everywhere** – only when the user asks (they said to leave comments until the end).
-Then Week 7: pytest automated tests; Week 8: screencast, packaging.
+5. Optional: ticket details page for customers (design page 10); support plan affecting the SLA.
+6. ~~Comments everywhere~~ – done (C50). New code should have comments from now on.
+Then Week 8: screencast, packaging.
 
 **How the user has been working:** they often write part of a step and ask Claude to "do the rest" / "fix it" – Claude then finishes it, tests it, and records in log-notes.md exactly which parts Claude wrote (Source Log). They find nested `{% if %}`/`{% for %}` placement and the `REFERENCES table(column)` pattern hard; giving the exact block to paste works better than blanks for those.
 **Testing on the Mac:** Flask test client for routes; for database writes Claude builds a throwaway copy (`servicehub_test` from schema.sql + seed.sql), points `get_db` at it during the test, then drops it – the real database is left alone. Playwright + Chromium in a scratch venv for browser tests (screenshots into evidence/, contrast, keyboard, phone width). Browsers block some ports (e.g. 5060) – use 5070+.
 **Commit message mistake:** commit 4f003ad has pasted code as its message (it's the sidebar change). It doesn't need fixing; just note it in the Change Log as C33.
 
 **Loose ends**
-- **Code comments (user's choice, 14/12/2026):** don't add comments now and don't ask the user to; at the end the user will ask Claude to comment everything (app.py, templates, style.css, JS, database/schema.sql).
 - Week 1: tutor design sign-off and the week 1 Change Log row (Project Pack checklist).
 
 **Known gaps vs the design (fix in week 5–6 or sooner)**
-- If a page crashes halfway through a save, its database connection isn't closed, so the ticket can stay locked until the app restarts (seen in T245). `try … finally: db.close()` would fix it.
 - Error red is #B42318; the design's red is #912018 on #FEE4E2.
-- Not built yet from the design: red border + `aria-invalid` on fields with errors, the Show button sitting beside the password box.
+- Not built yet from the design: the Show button sitting beside the password box.
 - All six test users share one test password – OK for a prototype only.

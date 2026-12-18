@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+    {# Dashboard for staff: three numbers and a bar chart #}
     {% block title %}Dashboard{% endblock %}
     {% block content %}
     <h1>Dashboard</h1>
@@ -20,11 +21,13 @@
 
     <article class="chart-box">
         <h2>Tickets by type</h2>
+        {# The numbers are passed to the chart in the data- attributes #}
         <canvas id="type-chart" role="img" aria-label="Bar chart of tickets by type"
                 data-labels="{{ chart_labels | tojson | forceescape }}"
                 data-values="{{ chart_values | tojson | forceescape }}"></canvas>
     </article>
 
+    {# Chart.js draws the bar chart. It's kept in our own project #}
     <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
     <script>
         const chartCanvas = document.getElementById("type-chart");

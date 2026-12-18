@@ -10,16 +10,23 @@
 
     </head>
     <body>
+        {# The layout every page shares. Each page fills in the title and content blocks. #}
+        {# The skip link lets keyboard users jump past the menus #}
         <a class="skip-link" href="#main">Skip to main content</a>
         <header>
             <div class="brand">
                 <span class="logo" aria-hidden="true">N</span>
                 Netheret ServiceHub
-            </div> 
+            </div>
+            {# Phones only: menu.js uses this button to open and close the menus #}
+            <button type="button" id="menu-button" class="menu-button" aria-expanded="false" aria-controls="main-menu{% if session.role and session.role != "customer" %} staff-menu{% endif %}">
+                <span aria-hidden="true">&#9776;</span> Menu
+            </button>
             {% if session.role %}
             <span>Logged in as {{ session.user }} ({{ session.role }})</span>
             {% endif %}
-            <nav aria-label="Main menu">
+            {# aria-current marks the page you are on #}
+            <nav id="main-menu" class="menu" aria-label="Main menu">
                 <a href="{{url_for('home')}}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
                 {% if session.role == "customer" %}
                     <a href="{{url_for('my_tickets')}}" {% if request.endpoint == 'my_tickets' %}aria-current="page"{% endif %}>My tickets</a>
@@ -33,8 +40,9 @@
             </nav>
         </header>
         <div class="layout">
+            {# Staff menu: each role only sees the pages it can use. app.py checks this too #}
             {% if session.role and session.role != "customer" %}
-            <aside class="sidebar">
+            <aside id="staff-menu" class="sidebar menu">
                 <nav aria-label="Staff menu">
                     {% if session.role != "admin" %}
                     <a href="{{url_for('queue')}}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Ticket queue</a>
@@ -52,6 +60,7 @@
             </aside>
             {% endif %}
             <main id="main">
+                {# Messages like "Your request has been sent", shown once #}
                 {% for message in get_flashed_messages() %}
                 <p class="success" role="status">{{ message }}</p>
                 {% endfor %}
@@ -61,6 +70,7 @@
         <footer>© 2026 Netheret</footer>
         <script src="{{ url_for('static', filename='js/validation.js') }}"></script>
         <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/menu.js') }}"></script>
     </body>
 
 </html>

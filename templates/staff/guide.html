@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 
+    {# Guided diagnosis: one step at a time #}
     {% block title %}{{ article.title }}, step {{ step }}{% endblock %}
     {% block content %}
     <h1>{{ article.title }}</h1>
+    {# The page shows one of three things: fixed, not fixed, or the next step #}
     {% if result == "fixed" %}
     <h2>Problem fixed</h2>
     <p>Open the ticket and change its status to Resolved.</p>
@@ -15,6 +17,7 @@
     <h3>Did this fix it?</h3>
     <p class="answers">
         <a class="button-link" href="{{ url_for('guide', article_id=article.article_id, result='fixed') }}">Yes, it's fixed</a>
+        {# "No" goes to the next step, or to the end after the last one #}
         {% if step < total %}
         <a class="button-link" href="{{ url_for('guide', article_id=article.article_id, step=step + 1) }}">No, next step</a>
         {% else %}

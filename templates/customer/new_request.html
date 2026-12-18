@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 
+    {# Form to report a problem. What was typed stays there if there is an error #}
     {% block title %}Log a new request{% endblock %}
     {% block content %}
     <h1>Log a new request</h1>
     <form id="request-form" method="post" action="{{url_for('new_request')}}" novalidate>
+    {# Hidden token that proves the form came from our website #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <fieldset>
+        {# aria-describedby links each question to its error message for screen readers #}
+        <fieldset role="radiogroup" aria-describedby="category-error">
             <legend>What is the problem about?</legend>
             {% for option in ["Printer", "Email", "Network", "Accounts", "Other"] %}
             <label class="choice">
@@ -16,7 +19,7 @@
             <p class="field-error" id="category-error">{{ errors.category }}</p>
         </fieldset>
 
-        <fieldset>
+        <fieldset role="radiogroup" aria-describedby="can_work-error">
             <legend>Can you still work?</legend>
             {% for option in ["Yes", "Slowly", "No"] %}
             <label class="choice">

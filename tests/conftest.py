@@ -1,3 +1,6 @@
+# Set-up for the automated tests. pytest reads this file by itself.
+# Every test gets a new test database, so the real one is never used
+
 from pathlib import Path
 
 import pymysql
@@ -9,6 +12,7 @@ import app as servicehub
 TEST_DATABASE = "servicehub_test"
 TEST_PASSWORD = "made-up-for-tests"
 DATABASE_FOLDER = Path(__file__).parent.parent / "database"
+# Keep the real connect function, because client() below replaces it
 real_connect = pymysql.connect
 
 
@@ -24,6 +28,7 @@ def connect(database=None):
     )
 
 
+# Build the test database, let the test run, then delete the database
 @pytest.fixture
 def database():
     db = connect()
@@ -40,6 +45,7 @@ def database():
     db.close()
 
 
+# A pretend browser. The app's own get_db() runs, but only on the test database
 @pytest.fixture
 def client(database, monkeypatch):
     def connect_to_test_database(**settings):
@@ -48,10 +54,12 @@ def client(database, monkeypatch):
 
     monkeypatch.setattr(servicehub.pymysql, "connect", connect_to_test_database)
     monkeypatch.setitem(servicehub.app.config, "TESTING", True)
+    # The tests send forms without opening the page first, so they have no token
     monkeypatch.setitem(servicehub.app.config, "WTF_CSRF_ENABLED", False)
     return servicehub.app.test_client()
 
 
+# Log in as any role, for example login("tier1")
 @pytest.fixture
 def login(client):
     def send(role, password=TEST_PASSWORD):

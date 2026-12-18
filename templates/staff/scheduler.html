@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+    {# Booked visits, and the form to book an engineer #}
     {% block title %}Scheduler{% endblock %}
     {% block content %}
     <h1>Scheduler</h1>
@@ -31,6 +32,7 @@
     <p class="error" role="alert">{{ error }}</p>
     {% endif %}
 <form method="post" action="{{ url_for('scheduler') }}" novalidate>
+    {# Hidden token that proves the form came from our website #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="ticket_id">Ticket</label>
     <select id="ticket_id" name="ticket_id">

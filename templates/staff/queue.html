@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+    {# Every ticket, for tier 1 to 3 and managers #}
     {% block title %}Ticket queue{% endblock %}
     {% block content %}
     <h1>Ticket queue</h1>
@@ -15,6 +16,7 @@
         </tr>
     </thead>
     <tbody>
+        {# data-label is the heading shown next to each value on phones #}
         {% for ticket in tickets %}
         <tr>
             <td class="nowrap" data-label="Ref"><a href="{{ url_for('ticket_details', ticket_id=ticket.ticket_id) }}">{{ ticket.ref }}</a></td>

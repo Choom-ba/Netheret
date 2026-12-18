@@ -60,7 +60,13 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C41 | 17/12/2026 | Pre-Alpha V0.41 | efcfa1d | Secret key out of the code, and spaces in passwords (finished 17/12/2026) |
 | C42 | 17/12/2026 | Pre-Alpha V0.42 | 85e6b2e | Security log: refused pages are recorded (finished 17/12/2026) |
 | C43 | 17/12/2026 | Pre-Alpha V0.43 | 85e6b2e | Error page, debug mode off by default, booking date and phone Search button (finished 17/12/2026) |
-| C44 | 17/12/2026 | Pre-Alpha V0.44 | not yet | Red borders on fields with errors (finished 17/12/2026) |
+| C44 | 17/12/2026 | Pre-Alpha V0.44 | 4dd2d08 | Red borders on fields with errors (finished 17/12/2026) |
+| C45 | 17/12/2026 | Pre-Alpha V0.45 | 6151ba6, 501ed6b, 4e86cc5, 670ec6d | Automated tests with pytest (finished 17/12/2026) |
+| C46 | 17/12/2026 | Pre-Alpha V0.46 | 2568190, 670ec6d | Close database connections after a crash (finished 17/12/2026) |
+| C47 | 18/12/2026 | Pre-Alpha V0.47 | 28f0c13 | Scheduler checks the ticket and the engineer (finished 18/12/2026) |
+| C48 | 18/12/2026 | Pre-Alpha V0.48 | not yet | New request form: radio buttons checked in the browser (finished 18/12/2026) |
+| C49 | 18/12/2026 | Pre-Alpha V0.49 | not yet | Menu button on phones (finished 18/12/2026) |
+| C50 | 18/12/2026 | Pre-Alpha V0.50 | not yet | Comments in all the code (finished 18/12/2026) |
 
 ---
 
@@ -1073,7 +1079,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 ---
 
 ### C47 – Scheduler checks the ticket and the engineer
-**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.47 · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.47 · **Commit:** "Scheduler checks the ticket and engineer" (28f0c13)
 **Files:** app.py, tests/test_pages.py
 
 **What changed**
@@ -1088,6 +1094,67 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 18/12/2026 (T279).** 21 automated tests in all.
 
 **Tests:** T278–T279 · **Bugs:** B182, B186–B188
+
+---
+
+### C48 – Radio buttons checked in the browser
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.48 · **Commit:** not yet
+**Files:** static/js/validation.js, templates/customer/new_request.html, static/css/style.css
+
+**What changed**
+- The new request form now checks "What is the problem about?" and "Can you still work?" before it is sent, with the same messages as app.py. The cursor jumps to the first problem on the page.
+- Both groups have `role="radiogroup"` and `aria-describedby`, so they get a red border and screen readers say the error.
+
+**Why:** the two text boxes were checked in the browser, but the radio buttons were only checked after sending.
+
+**Sources**
+- WAI-ARIA 1.2, `radiogroup` role, https://www.w3.org/TR/wai-aria-1.2/#radiogroup
+- Claude (AI tutor) wrote and tested all of this change, because I asked it to.
+
+**Finished 18/12/2026 (T280).**
+
+**Tests:** T280 · **Bugs:** B189
+
+---
+
+### C49 – Menu button on phones
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.49 · **Commit:** not yet
+**Files:** static/js/menu.js (new), templates/base.html, static/css/style.css
+
+**What changed**
+- On screens up to 700px wide, the main menu and the staff menu are hidden behind a "Menu" button. Links are listed one under the other and are easier to tap.
+- It works with the keyboard: Enter opens it, and Escape closes it and goes back to the button. `aria-expanded` tells screen readers if it is open.
+- Without JavaScript the menus always show, as before. Bigger screens haven't changed.
+
+**Why:** the design has a hamburger menu on phones. Before, the menu links filled the top of every page.
+
+**Sources**
+- W3C ARIA Authoring Practices, Disclosure pattern, https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
+- Claude (AI tutor) wrote and tested all of this change, because I asked it to.
+
+**Finished 18/12/2026 (T281).**
+
+**Tests:** T281
+
+---
+
+### C50 – Comments in all the code
+**Date:** 18/12/2026 · **Version:** Pre-Alpha V0.50 · **Commit:** not yet
+**Files:** app.py, all templates, static/css/style.css, static/js (not Chart.js), database/schema.sql, database/seed.sql, tests/conftest.py
+
+**What changed**
+- Comments explain what each part is for and why it is done that way. app.py has a heading for each group of pages.
+- The templates use `{# #}` comments, which Flask removes, so visitors can't see them.
+- Only comments were added. No code changed.
+
+**Why:** comments are a non-functional requirement, and they make the code easier to look after.
+
+**Sources**
+- Claude (AI tutor) wrote these comments, because I asked it to.
+
+**Finished 18/12/2026 (T282).**
+
+**Tests:** T282
 
 ---
 
@@ -1379,6 +1446,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T277 | C45 | Tests now use the real `get_db()` (B185) | pytest on the project with the new conftest.py; count the rows in the real database before and after; then on a copy, put the B183 mistake (`conections`) back and run pytest again | 20 passed; real database unchanged; the copy fails | 20 passed in 6.46s ✓. Real database the same before and after (4 tickets, 0 updates, 3 jobs, 0 security log rows, same statuses) ✓. Copy with the mistake: 20 failed ✓. Only `servicehub` left ✓ | Pass |
 | T278 | C47 | Scheduler checks the ticket and the engineer | Read the code, then pytest on the project with XAMPP MySQL on | 21 passed | Reading the code: `and` is used instead of `or` (B187) and the new test expects 0 jobs instead of 3 (B188). pytest didn't finish: MySQL (MariaDB 10.4.32) got stuck deleting the test database for over 5 minutes. No other connection was open and the MySQL status shows it waiting for its own disk write, so it isn't caused by my code. Stopped the run; run it again after restarting MySQL | Not finished |
 | T279 | C47 | Retest T278 after restarting MySQL | pytest on the project; then on a copy send the scheduler form with ticket 999, with engineer 999, and with the customer (user 1) as the engineer; count the rows in the real database before and after | 21 passed; all three refused and nothing booked; real database unchanged | 21 passed in 7.08s ✓. All three refused, still 3 jobs ✓. Real database the same before and after ✓. MySQL didn't freeze again and only `servicehub` is left ✓ | Pass |
+| T280 | C48 | Radio buttons checked in the browser | Playwright + Chromium on the throwaway database, as a customer: send the form empty, then fix one field at a time, then send it complete; look at the screenshot | 4 messages and 4 red borders, form not sent, cursor on the first problem each time; the complete form sends once | As expected ✓. The first screenshot showed the red line going through the question text (B189); fixed and tested again ✓. Screenshot: evidence/T280_radio_errors.png | Pass |
+| T281 | C49 | Menu button on phones | Chromium as manager at 320, 375, 700, 701 and 1280px wide, and as customer at 375px: open, close, Enter, Tab, Escape, follow a link; larger text, high contrast and dyslexia font at 320px; JavaScript off | Button only up to 700px; every link shows when open; no sideways scrolling; links at least 40px high; menus always show without JavaScript | As expected at every width ✓. No JavaScript errors ✓. Screenshots: evidence/T281_phone_menu_closed.png, evidence/T281_phone_menu_open.png | Pass |
+| T282 | C50 | Adding comments changed nothing else | Script that removes the comments and compares 31 files with the versions from before; then pytest, T270, T280 and T281 again; look for comments in the pages sent to the browser; count the rows in the real database before and after | No code changes; every test still passes; no template comments in the pages; real database unchanged | 31 files compared, 0 with code changes ✓. 21 passed in 6.59s ✓. T270, T280 and T281 pass again ✓. No template comments in the home, log in and 404 pages ✓. Real database the same ✓ | Pass |
 
 ---
 
@@ -1574,3 +1644,4 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B186 | C46 | The scheduler lets you book a customer, or an engineer that doesn't exist | Nothing checks that `engineer_id` belongs to a tier 2 or tier 3 user. A customer's number gets booked as the engineer; a number that doesn't exist crashes with a database error. Only possible if someone changes the form by hand. Found by Claude while testing the B182 fix | The engineer must be a tier 2 or tier 3 user, or the same error message shows (C47, T279) |
 | B187 | C47 | A missing ticket still crashes the scheduler, and a customer can still be booked as the engineer | Blank 2 was `and`, so the error only shows when the ticket and the engineer are both missing. If only one is missing, the code carries on and tries to book. Found by reading the code | Changed to `or` (T279) |
 | B188 | C47 | The new test would fail even when the app is right | Blank 4 was `0`. The test database starts with 3 jobs and nothing is booked, so there are still 3. Found by reading the code | Changed to `3` (T279) |
+| B189 | C48 | The red error border goes through the question text on the radio button groups | The red border also uses a shadow, and a shadow doesn't leave a gap for the question like a normal border does. Seen in a screenshot by Claude | Radio groups use a thicker border and no shadow (T280) |

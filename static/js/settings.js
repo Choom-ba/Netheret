@@ -2,6 +2,7 @@
 const SETTINGS = ["large-text", "high-contrast", "reduce-motion", "dyslexia-font"];   // the 4 checkbox ids
 
 for (const name of SETTINGS) {
+    // localStorage only saves text, so "on" is saved as the word "true"
     // Every page: switch the class on <html> if this setting was saved as on
     const on = localStorage.getItem(name) === "true";
     document.documentElement.classList.toggle(name, on);

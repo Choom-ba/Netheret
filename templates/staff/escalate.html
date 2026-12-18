@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 
+    {# Form to pass a ticket up to the next tier #}
     {% block title %}Escalate {{ ticket.ref }}{% endblock %}
     {% block content %}
     <h1>Escalate {{ ticket.ref }} to tier {{ next_tier }}</h1>
     <p>{{ ticket.title }}</p>
     <form method="post" action="{{ url_for('escalate_ticket', ticket_id=ticket.ticket_id) }}" novalidate>
+    {# Hidden token that proves the form came from our website #}
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label for="reason">Why does this need tier {{ next_tier }}?</label>
         <textarea id="reason" name="reason" rows="5" aria-describedby="reason-error">{{ reason }}</textarea>

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+    {# Search the knowledge base #}
     {% block title %}Knowledge base{% endblock %}
     {% block content %}
     <h1>Knowledge base</h1>
@@ -15,6 +16,7 @@
         <p>{{ article.category }} · {{ article.summary }}</p>
         <a href="{{ url_for('guide', article_id=article.article_id) }}">Start the guide: {{ article.title }}</a>
     </article>
+    {# This shows when the search finds nothing #}
     {% else %}
     <p>No articles match "{{ search }}".</p>
     {% endfor %}
