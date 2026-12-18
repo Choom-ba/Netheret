@@ -71,8 +71,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | C52 | 18/12/2026 | Pre-Alpha V0.52 | 3b2e3d5 | My jobs: engineers see only their own visits, and tier 2 can use it (finished 18/12/2026) |
 | C53 | 18/12/2026 | Pre-Alpha V0.53 | 3b2e3d5 | Tablet layout, and tests for speed and other browsers (finished 18/12/2026) |
 | C54 | 18/12/2026 | Documents only | not in the repository | Final Change and Source Log, and final Test Log, in the official templates |
-| C55 | 18/12/2026 | Documents only | not yet | Set-up guide (README.md), and the folder to hand in with the final version and five earlier ones |
+| C55 | 18/12/2026 | Documents only | 271cfa7 | Set-up guide (README.md), and the folder to hand in with the final version and five earlier ones |
 | C56 | 18/12/2026 | Documents only | not in the repository | Screencast of the final version, and both final logs brought up to date |
+| C57 | 18/12/2026 | Documents only | not in the repository | The final file names, and one ZIP file to hand in |
 
 ---
 
@@ -1253,12 +1254,12 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 **Checked:** a script compared all 50 test results, every bug number and all 63 GitHub saves with these notes and with Git, and all 17 quoted prompts with the saved chats. Both Word files passed a format check, and every page was looked at as a picture. They haven't been opened in Microsoft Word, because it isn't on this PC.
 
-**Still to do (me):** my registration number in the file names, the three yellow parts of the Source Log, and the GitHub codes for V0.51 to V0.53 after I commit (added in C56).
+**Finished later:** the GitHub codes for V0.51 to V0.53 (C56), the file names and the three yellow parts of the Source Log (C57).
 
 ---
 
 ### C55 – Set-up guide, and the folder to hand in
-**Date:** 18/12/2026 · **Version:** Documents only, the app didn't change · **Commit:** not yet
+**Date:** 18/12/2026 · **Version:** Documents only, the app didn't change · **Commit:** 271cfa7
 **Files:** README.md (new), evidence/T298_T299_setup_test.txt (new). In the `Submission` folder, next to the project folder: `Start here.pdf`, `Prototype` and `Key versions`
 
 **What was done**
@@ -1300,6 +1301,29 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 **Finished 18/12/2026 (T300, T301).**
 
 **Tests:** T300, T301 · **Bugs:** B196, B197
+
+---
+
+### C57 – One ZIP file to hand in
+**Date:** 18/12/2026 · **Version:** Documents only, the app didn't change · **Commit:** not in the repository
+**Files:** Task2_Rogalewicz_M.zip, next to the `Submission` folder
+
+**What was done**
+- The booklet and the college's brief were read again. Everything they ask for is in the `Submission` folder, and the ZIP has the same files.
+- The registration number was left out of the file names, because I said it isn't needed.
+- The Source Log still had three yellow parts for my own words, and they were empty. They were taken out, so there are no instructions left in the log.
+- My design sign-off from 17/11/2026 was added, so my tutor can sign it. It's the Word file that says Python and Flask. The older PDFs say PHP, so they weren't used.
+- The last row of the Change Log has its GitHub code now (271cfa7).
+- `Start here.pdf` lists the sign-off, and says to extract the ZIP first.
+
+**Why:** the booklet asks for everything in one folder, and one file is easier to upload.
+
+**Sources**
+- Claude (AI tutor) made these changes and the ZIP, because I asked it what to submit.
+
+**Finished 18/12/2026 (T304).**
+
+**Tests:** T304
 
 ---
 
@@ -1615,6 +1639,7 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T301 | C53, C56 | Retest T300 with the corrected sentences | The same story, recorded a third time, with logging out and the new end card. Read every frame of the file, look at a picture from every 3 seconds, and work out how long each caption is on the screen | Every step works, every caption is true, and there's time to read them | Every step worked ✓. The captions match the code and these notes ✓. 7 minutes 32 seconds, 1920 × 1080 ✓. No more than 2.5 words a second, apart from the five password guesses, where only the number changes ✓. No errors in the file ✓ | Pass |
 | T302 | C55 | Follow every suggestion in the "What to try" table of `Start here.pdf` | Playwright with Chromium and the installed copy of the final folder, temporary database. Log in as each role and do what the table says | Everything in the table can be done | **Tier 1: "Open a ticket and follow a guide" didn't work with the first ticket in the queue.** NET-00004 is about the network, and no guide has that category (B198) | Fail |
 | T303 | C55 | Retest T302, and what a refused booking leaves in the form (B197) | Same as T302, with the new suggestion. Then book the same visit twice. The set-up test (T298, T299) was also run again on the final folder | Everything in the table can be done. The set-up test still passes | All of it works ✓: new request, guide, booking a visit, My jobs, job sheet, dashboard, All jobs and Security log. After a refused booking the date and times are empty, and both lists are back on their first choice. Set-up test: all steps pass, 27 tests in 10.29 seconds ✓ | Pass |
+| T304 | C57 | The ZIP file that I hand in | Extract it with Windows in a new folder, and compare every file with the `Submission` folder. Compare the code with the copy that passed the set-up test (T303). Look for `.env`, keys, real password hashes, my email and folder names, and for parts of the logs that still have to be filled in | Nothing is missing, changed, private or unfinished | Every file is the same ✓. The code is the same as the tested copy ✓. Nothing private, and nothing left to fill in ✓ | Pass |
 
 ---
 
