@@ -1045,7 +1045,30 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 
 **Finished 17/12/2026 (T274).** 20 automated tests in all.
 
-**Tests:** T271–T274 · **Bugs:** B178–B181
+**Later fix (B185, 17/12/2026):** conftest.py no longer replaces the app's `get_db()`. It now wraps `pymysql.connect` so that the real `get_db()` (and `close_db()`) run in every test and only the database name is changed to `servicehub_test`. Written by Claude when I said yes (T277).
+
+**Tests:** T271–T274, T277 · **Bugs:** B178–B181, B185
+
+---
+
+### C46 – Close database connections after a crash
+**Date:** 17/12/2026 · **Version:** Pre-Alpha V0.46 · **Commit:** not yet
+**Files:** app.py
+
+**What changed**
+- `get_db()` now keeps a list of every connection it opens in Flask's `g` (a box for storing things during one request).
+- New function `close_db()` with `@app.teardown_request`. Flask runs it at the end of every request, even one that crashed, and it closes any connection that is still open.
+- `g` added to the Flask import on line 1.
+
+**Why:** if a page crashed between `get_db()` and `db.close()`, the connection stayed open and could keep rows locked until the app was restarted. One teardown function fixes this for every page, without a `try … finally` in each route.
+
+**Sources**
+- Flask documentation: "Application Context" (`g`) and "Teardown callbacks" (`teardown_request`), https://flask.palletsprojects.com
+- Claude (AI tutor) wrote the change with 4 blanks and tried it on copies of the app first: before the fix, a crash left the connection open; after it, the connection was closed and all tests passed. I made the change and filled in the blanks (two were wrong at first: B183, B184). Claude ran the tests.
+
+**Finished 17/12/2026 (T276).** B182 and B185 are still open.
+
+**Tests:** T275–T276 · **Bugs:** B182–B185
 
 ---
 
@@ -1332,6 +1355,9 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | T272 | C45 | Retest T271 after the fixes | `venv\Scripts\python -m pytest -v` on the project with XAMPP MySQL on; then list the databases | 4 passed; only `servicehub` left | 4 passed in 1.66s ✓. Only `servicehub` is left, so the test database was deleted ✓ | Pass |
 | T273 | C45 | Ticket tests with pytest | First on a separate copy: run test_tickets.py, then break three things in app.py on purpose (escalate +2 tiers, reasons of 1 character allowed, assign always saves user 2). Then on the project: `venv\Scripts\python -m pytest -v` with XAMPP MySQL on | Copy: the 3 broken things make 3 tests fail. Project: 12 passed; only `servicehub` left | Copy: 3 failed as they should ✓. Project: 12 passed in 3.93s ✓. Only `servicehub` left ✓ | Pass |
 | T274 | C45 | New request, guide, scheduler and security log tests with pytest | First on a separate copy: run test_pages.py, then break four things in app.py on purpose ("No" gives Low priority, guide allows 5 extra steps, clashes ignored, 403s not saved). Then on the project: `venv\Scripts\python -m pytest -v` with XAMPP MySQL on | Copy: the broken things make tests fail. Project: 20 passed; only `servicehub` left | Copy: 5 failed as they should ✓. Project: 20 passed in 6.16s ✓. Only `servicehub` left ✓ | Pass |
+| T275 | C46 | Connections closed after a crash | pytest on the project; then on a copy of my app.py pointed at the throwaway database: log in as tier1, send the scheduler form with ticket 999 (crashes), visit 8 pages and check every connection is closed; then log in on its own | 20 passed; the crash shows the error page and leaves no connection open; log in works | pytest: 20 passed, but only because the tests replace `get_db()` (B185). Copy: every page that uses the database crashes with "name 'db' is not defined", including log in (B183, B184) | Fail |
+| T276 | C46 | Retest T275 | Same as T275 after fixing lines 24 and 32 | As T275 | pytest: 20 passed ✓. Copy of my app.py with the real `get_db()`: log in works ✓; the scheduler crash shows "Something went wrong" (500) and its connection is closed ✓; after 8 normal pages and forms, every connection is closed ✓. Only `servicehub` left ✓ | Pass |
+| T277 | C45 | Tests now use the real `get_db()` (B185) | pytest on the project with the new conftest.py; count the rows in the real database before and after; then on a copy, put the B183 mistake (`conections`) back and run pytest again | 20 passed; real database unchanged; the copy fails | 20 passed in 6.46s ✓. Real database the same before and after (4 tickets, 0 updates, 3 jobs, 0 security log rows, same statuses) ✓. Copy with the mistake: 20 failed ✓. Only `servicehub` left ✓ | Pass |
 
 ---
 
@@ -1520,3 +1546,8 @@ Old IDs: C1–C6 in the old log-notes.md are now **C12–C17**, and T1–T16 are
 | B179 | C45 | The right password test fails: expected `/dashboard`, got `/queue` | Blank 1 was `/dashboard`. In app.py tier 1, 2 and 3 go to the queue; only the manager and admin go to the dashboard | Claude changed it to `/queue` when I asked (T272) |
 | B180 | C45 | The wrong password test fails | Claude's hint said line 77 of app.py, but line 77 is the lock-out message. The wrong password message is on line 80: "Incorrect email or password". The blank was copied correctly from the wrong line | Claude changed it to `Incorrect email or password` (T272) |
 | B181 | C45 | The customer test fails: expected 1, got 403 | Blank 4 was `1`. "Access denied" is status code 403 | Claude changed it to `403` when I asked (T272) |
+| B182 | C46 | The scheduler crashes (500) if the form sends a ticket number that doesn't exist | `cursor.fetchone()` gives `None` for a missing ticket, and `None["title"]` crashes. Only possible if someone changes the form by hand. Found by Claude while testing C46 | Open (small) |
+| B183 | C46 | Every page that uses the database crashes: "name 'db' is not defined" | Blank 1 was `conections`, so the connection is saved under that name, and the next line asks for `db`, which doesn't exist | Changed to `db = pymysql.connect(` (T276) |
+| B184 | C46 | `get_db()` would hand back the wrong thing | Blank 2 was `return g.setdefault`, which sends back Flask's setdefault function instead of the connection. It should be `return db` | Changed to `return db` (T276) |
+| B185 | C45 | The 20 tests passed even though `get_db()` was broken | conftest.py swaps the app's `get_db()` for its own connection, so the real `get_db()` is never run in the tests. Claude's design gap | When I said yes, Claude changed conftest.py so the tests run the real `get_db()` and only the database name is swapped for `servicehub_test` (T277) |
+| B186 | C46 | The scheduler lets you book a customer, or an engineer that doesn't exist | Nothing checks that `engineer_id` belongs to a tier 2 or tier 3 user. A customer's number gets booked as the engineer; a number that doesn't exist crashes with a database error. Only possible if someone changes the form by hand. Found by Claude while testing the B182 fix | Open |

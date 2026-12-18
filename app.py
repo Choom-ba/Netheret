@@ -21,7 +21,7 @@ app.config["WTF_CSRF_TIME_LIMIT"] = None
 CSRFProtect(app)
 
 def get_db():
-    conections = pymysql.connect(
+    db = pymysql.connect(
         host="localhost",
         user="root",
         password="",
@@ -29,7 +29,7 @@ def get_db():
         cursorclass=pymysql.cursors.DictCursor,
     )
     g.setdefault("connections", []).append(db)
-    return g.setdefault
+    return db
 
 @app.teardown_request
 def close_db(error):

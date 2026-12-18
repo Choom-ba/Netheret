@@ -9,10 +9,11 @@ import app as servicehub
 TEST_DATABASE = "servicehub_test"
 TEST_PASSWORD = "made-up-for-tests"
 DATABASE_FOLDER = Path(__file__).parent.parent / "database"
+real_connect = pymysql.connect
 
 
 def connect(database=None):
-    return pymysql.connect(
+    return real_connect(
         host="localhost",
         user="root",
         password="",
@@ -41,7 +42,11 @@ def database():
 
 @pytest.fixture
 def client(database, monkeypatch):
-    monkeypatch.setattr(servicehub, "get_db", lambda: connect(TEST_DATABASE))
+    def connect_to_test_database(**settings):
+        settings["database"] = TEST_DATABASE
+        return real_connect(**settings)
+
+    monkeypatch.setattr(servicehub.pymysql, "connect", connect_to_test_database)
     monkeypatch.setitem(servicehub.app.config, "TESTING", True)
     monkeypatch.setitem(servicehub.app.config, "WTF_CSRF_ENABLED", False)
     return servicehub.app.test_client()
